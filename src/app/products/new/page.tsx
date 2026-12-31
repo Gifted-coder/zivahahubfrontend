@@ -1,23 +1,108 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import {
+  AlertTriangle,
   ArrowLeft,
   ArrowRight,
+  BookOpen,
+  Calendar,
   CheckCircle2,
   Circle,
   FileText,
   Image as ImageIcon,
+  Layers,
   Link2,
+  Package,
+  PlayCircle,
   Sparkles,
   Star,
+  Ticket,
   Trash2,
   UploadCloud,
+  Users,
+  X,
 } from 'lucide-react';
-import { API_BASE, apiFetch, formatMoney, getAuthToken, resolveAssetUrl } from '@/lib/api';
+import {
+  API_BASE,
+  apiFetch,
+  CURRENCIES,
+  CurrencyCode,
+  formatMoney,
+  getAuthToken,
+  resolveAssetUrl,
+} from '@/lib/api';
 import { useApp } from '@/components/AppContext';
+
+const NGN_PER_UNIT: Record<CurrencyCode, number> = {
+  NGN: 1,
+  USD: 1550,
+  GHS: 105,
+  KES: 12,
+};
+
+const PRODUCT_TYPE_CARDS = [
+  {
+    format: 'Ebooks',
+    title: 'Ebook / PDF Guide',
+    desc: 'PDF playbooks, handbooks, workbooks, and EPUB publications.',
+    deliveryType: 'Instant Download',
+    icon: BookOpen,
+    popular: true,
+  },
+  {
+    format: 'UI Kits',
+    title: 'Design Asset / UI Kit',
+    desc: 'Figma design systems, icon packs, code kits, and ZIP bundles.',
+    deliveryType: 'Instant Download',
+    icon: Layers,
+  },
+  {
+    format: 'Courses',
+    title: 'Hosted Online Course',
+    desc: 'Structured video modules, drip schedules & auto E-Certificates.',
+    deliveryType: 'Hosted Course',
+    icon: PlayCircle,
+    popular: true,
+  },
+  {
+    format: 'Templates',
+    title: 'Template & Document',
+    desc: 'Notion workspaces, spreadsheets, slide decks, and SOPs.',
+    deliveryType: 'Instant Download',
+    icon: FileText,
+  },
+  {
+    format: 'Bundles',
+    title: 'Product Bundle',
+    desc: 'Package multiple digital files or toolkits at one special price.',
+    deliveryType: 'Instant Download',
+    icon: Package,
+  },
+  {
+    format: 'Communities',
+    title: 'Paid Community',
+    desc: 'Private Telegram & WhatsApp groups with automated invites.',
+    deliveryType: 'Community Access',
+    icon: Users,
+  },
+  {
+    format: 'Event Tickets',
+    title: 'Event Ticket / Masterclass',
+    desc: 'Live workshops & webinars with scannable QR passes and check-in.',
+    deliveryType: 'Event Ticket / QR Pass',
+    icon: Ticket,
+  },
+  {
+    format: 'Bookings',
+    title: '1:1 Booking / Coaching',
+    desc: 'Paid consultations & calls with live calendar slot picking.',
+    deliveryType: '1:1 Booking Slot',
+    icon: Calendar,
+  },
+];
 
 interface UploadedAsset {
   fileName: string;
@@ -41,6 +126,10 @@ export default function NewProductPage() {
   const [submitting, setSubmitting] = useState(false);
   const [uploadingFile, setUploadingFile] = useState(false);
   const [uploadingCover, setUploadingCover] = useState(false);
+  const [pickedFormat, setPickedFormat] = useState(false);
+  const [listingCurrency, setListingCurrency] = useState<CurrencyCode>('NGN');
+  const [isFree, setIsFree] = useState(false);
+  const [leaveIntent, setLeaveIntent] = useState<'products' | 'change-format' | null>(null);
 
   const [digitalFile, setDigitalFile] = useState<UploadedAsset | null>(null);
   const [coverAsset, setCoverAsset] = useState<UploadedAsset | null>(null);
@@ -62,7 +151,39 @@ export default function NewProductPage() {
     description: '',
   });
 
-  const priceNum = Math.max(0, Number(form.priceNgn) || 0);
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const preset = new URLSearchParams(window.location.search).get('format');
+    if (preset) {
+      const card = PRODUCT_TYPE_CARDS.find(
+        (c) => c.format.toLowerCase() === preset.toLowerCase(),
+      );
+      if (card) {
+        setForm((prev) => ({ ...prev, format: card.format, deliveryType: card.deliveryType }));
+        setPickedFormat(true);
+      }
+    }
+  }, []);
+
+  const isDirty =
+    pickedFormat &&
+    (form.title.trim().length > 0 ||
+      form.description.trim().length > 0 ||
+      Boolean(digitalFile) ||
+      Boolean(coverAsset));
+
+  useEffect(() => {
+    if (!isDirty) return;
+    const handler = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = '';
+    };
+    window.addEventListener('beforeunload', handler);
+    return () => window.removeEventListener('beforeunload', handler);
+  }, [isDirty]);
+
+  const rawPrice = isFree ? 0 : Math.max(0, Number(form.priceNgn) || 0);
+  const priceNum = Math.round(rawPrice * (NGN_PER_UNIT[listingCurrency] || 1));
   const feeNum = Number((priceNum * 0.05).toFixed(2));
   const netNum = Number((priceNum - feeNum).toFixed(2));
 
@@ -124,12 +245,14 @@ export default function NewProductPage() {
           format: form.format,
           category: form.category,
           group: form.group,
-          priceNgn: priceNum || 10000,
+          priceNgn: isFree ? 0 : priceNum || 10000,
           deliveryType: form.deliveryType,
           featured: form.featured,
           description: form.description,
           status: 'active',
           metadata: {
+            listingCurrency,
+            ...(isFree ? { isFree: true } : {}),
             ...(digitalFile
               ? {
                   fileName: digitalFile.fileName,
@@ -176,20 +299,104 @@ export default function NewProductPage() {
     { label: 'Buyer description written', done: form.description.trim().length >= 10 },
   ];
 
+  const requestLeave = (intent: 'products' | 'change-format') => {
+    if (isDirty) {
+      setLeaveIntent(intent);
+      return;
+    }
+    if (intent === 'change-format') setPickedFormat(false);
+    else router.push('/products');
+  };
+
+  if (!pickedFormat) {
+    return (
+      <div className="space-y-6 max-w-5xl">
+        <div>
+          <Link
+            href="/products"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#64686F] hover:text-[#001F3F] mb-2"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" /> Back to Products
+          </Link>
+          <h1 className="text-[26px] font-bold tracking-tight text-[#16191D]">
+            What are you selling?
+          </h1>
+          <p className="text-[13.5px] text-[#64686F] mt-0.5">
+            Choose a digital format below — buyers receive access automatically after paying.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {PRODUCT_TYPE_CARDS.map((card) => {
+            const Icon = card.icon;
+            return (
+              <button
+                key={card.format}
+                type="button"
+                onClick={() => {
+                  setForm((prev) => ({
+                    ...prev,
+                    format: card.format,
+                    deliveryType: card.deliveryType,
+                  }));
+                  setPickedFormat(true);
+                }}
+                className="group text-left zivana-card p-6 hover:border-[#001F3F]/40 hover:shadow-md transition cursor-pointer flex flex-col justify-between gap-4"
+              >
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <span className="h-10 w-10 rounded-xl bg-[#E8EEF5] text-[#001F3F] flex items-center justify-center group-hover:bg-[#001F3F] group-hover:text-white transition">
+                      <Icon className="h-5 w-5" />
+                    </span>
+                    <ArrowRight className="h-4 w-4 text-[#8C9098] group-hover:text-[#001F3F] group-hover:translate-x-0.5 transition" />
+                  </div>
+                  <div>
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <h2 className="text-[15px] font-bold text-[#16191D]">{card.title}</h2>
+                      {card.popular && (
+                        <span className="px-2 py-0.5 rounded-full bg-[#001F3F] text-white text-[9.5px] font-bold">
+                          Popular
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-xs text-[#64686F] mt-1 leading-relaxed">{card.desc}</p>
+                  </div>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6">
-      <div>
-        <Link
-          href="/products"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#64686F] hover:text-[#001F3F] mb-2"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" /> Back to Products
-        </Link>
-        <h1 className="text-[26px] font-bold tracking-tight text-[#16191D]">Add New Product</h1>
-        <p className="text-[13.5px] text-[#64686F] mt-0.5">
-          Upload your e-book, UI kit, course, template, or community access — buyers get it
-          automatically after checkout
-        </p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <button
+            type="button"
+            onClick={() => requestLeave('products')}
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#64686F] hover:text-[#001F3F] mb-2 cursor-pointer bg-transparent border-0 p-0"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" /> Back to Products
+          </button>
+          <div className="flex items-center gap-3 flex-wrap">
+            <h1 className="text-[26px] font-bold tracking-tight text-[#16191D]">
+              Add New {form.format}
+            </h1>
+            <button
+              type="button"
+              onClick={() => requestLeave('change-format')}
+              className="px-3 py-1 rounded-full bg-[#E8EEF5] hover:bg-[#DAE5F2] text-[#001F3F] text-[11px] font-bold cursor-pointer"
+            >
+              Change format
+            </button>
+          </div>
+          <p className="text-[13.5px] text-[#64686F] mt-0.5">
+            Upload your files and set pricing — buyers get instant automated delivery after checkout
+          </p>
+        </div>
       </div>
 
       {/* 2-Column Responsive Studio Layout */}
@@ -210,53 +417,64 @@ export default function NewProductPage() {
             />
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-xs font-semibold text-[#16191D] mb-1.5">Format</label>
-              <select
-                value={form.format}
-                onChange={(e) => {
-                  const nextFormat = e.target.value;
-                  setForm({
-                    ...form,
-                    format: nextFormat,
-                    deliveryType:
-                      nextFormat === 'Communities'
-                        ? 'Community Access'
-                        : nextFormat === 'Courses'
-                        ? 'Hosted Course'
-                        : nextFormat === 'Event Tickets'
-                        ? 'Event Ticket / QR Pass'
-                        : nextFormat === 'Bookings'
-                        ? '1:1 Booking Slot'
-                        : 'Instant Download',
-                  });
-                }}
-                className="w-full h-10 px-3.5 rounded-xl bg-[#FAF9F6] border border-[#E7E4DA] text-sm focus:outline-none focus:border-[#001F3F]"
-              >
-                <option value="Ebooks">Ebooks</option>
-                <option value="UI Kits">UI Kits</option>
-                <option value="Courses">Courses</option>
-                <option value="Templates">Templates</option>
-                <option value="Bundles">Product Bundles</option>
-                <option value="Communities">Communities</option>
-                <option value="Event Tickets">Event Tickets</option>
-                <option value="Bookings">1:1 Bookings</option>
-              </select>
+          {/* Pricing & Currency Selector */}
+          <div className="rounded-2xl bg-[#FAF9F6] border border-[#E7E4DA] p-4 space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-bold text-[#16191D]">Pricing &amp; Currency</span>
+              <div className="inline-flex rounded-full bg-white border border-[#E7E4DA] p-0.5 text-[11px] font-bold">
+                <button
+                  type="button"
+                  onClick={() => setIsFree(false)}
+                  className={`px-3 py-1 rounded-full cursor-pointer transition ${
+                    !isFree ? 'bg-[#001F3F] text-white' : 'text-[#64686F]'
+                  }`}
+                >
+                  Paid product
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIsFree(true)}
+                  className={`px-3 py-1 rounded-full cursor-pointer transition ${
+                    isFree ? 'bg-[#001F3F] text-white' : 'text-[#64686F]'
+                  }`}
+                >
+                  Free download
+                </button>
+              </div>
             </div>
 
-            <div>
-              <label className="block text-xs font-semibold text-[#16191D] mb-1.5">
-                Price (NGN)
-              </label>
-              <input
-                type="number"
-                min={500}
-                value={form.priceNgn}
-                onChange={(e) => setForm({ ...form, priceNgn: e.target.value })}
-                className="w-full h-10 px-3.5 rounded-xl bg-[#FAF9F6] border border-[#E7E4DA] font-mono text-sm focus:outline-none focus:border-[#001F3F]"
-              />
-            </div>
+            {!isFree && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[11px] font-semibold text-[#64686F] mb-1">
+                    Sales Price ({listingCurrency})
+                  </label>
+                  <input
+                    type="number"
+                    min={listingCurrency === 'NGN' ? 500 : 1}
+                    value={form.priceNgn}
+                    onChange={(e) => setForm({ ...form, priceNgn: e.target.value })}
+                    className="w-full h-10 px-3.5 rounded-xl bg-white border border-[#E7E4DA] font-mono text-sm focus:outline-none focus:border-[#001F3F]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-semibold text-[#64686F] mb-1">
+                    Currency
+                  </label>
+                  <select
+                    value={listingCurrency}
+                    onChange={(e) => setListingCurrency(e.target.value as CurrencyCode)}
+                    className="w-full h-10 px-3 rounded-xl bg-white border border-[#E7E4DA] text-xs font-bold text-[#001F3F] focus:outline-none focus:border-[#001F3F]"
+                  >
+                    {(Object.keys(CURRENCIES) as CurrencyCode[]).map((c) => (
+                      <option key={c} value={c}>
+                        {CURRENCIES[c].flag} {c} — {CURRENCIES[c].label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+            )}
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -653,6 +871,58 @@ export default function NewProductPage() {
           </div>
         </aside>
       </div>
+
+      {/* Unsaved Changes Leave Confirmation Modal */}
+      {leaveIntent && (
+        <div
+          className="fixed inset-0 z-50 bg-black/45 backdrop-blur-xs flex items-center justify-center p-4"
+          onClick={() => setLeaveIntent(null)}
+        >
+          <div
+            className="w-full max-w-md rounded-3xl bg-white border border-[#E7E4DA] shadow-2xl p-6 space-y-4 relative"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={() => setLeaveIntent(null)}
+              className="absolute top-4 right-4 h-8 w-8 rounded-full bg-[#FAF9F6] text-[#64686F] hover:text-[#16191D] flex items-center justify-center cursor-pointer"
+            >
+              <X className="h-4 w-4" />
+            </button>
+            <span className="h-10 w-10 rounded-xl bg-[#FEF3C7] text-[#D97736] flex items-center justify-center">
+              <AlertTriangle className="h-5 w-5" />
+            </span>
+            <div>
+              <h3 className="text-lg font-extrabold text-[#16191D]">Leave product creation?</h3>
+              <p className="text-xs text-[#64686F] mt-1 leading-relaxed">
+                Your new product has not been published yet. If you leave now, your changes will be
+                discarded.
+              </p>
+            </div>
+            <div className="flex items-center justify-end gap-2.5 pt-2">
+              <button
+                type="button"
+                onClick={() => setLeaveIntent(null)}
+                className="px-4 py-2 rounded-full border border-[#DFDCD1] bg-white hover:bg-[#FAF9F6] text-xs font-bold text-[#16191D] cursor-pointer"
+              >
+                Keep editing
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const target = leaveIntent;
+                  setLeaveIntent(null);
+                  if (target === 'change-format') setPickedFormat(false);
+                  else router.push('/products');
+                }}
+                className="px-5 py-2 rounded-full bg-[#E11D48] hover:bg-[#BE123C] text-white text-xs font-bold cursor-pointer"
+              >
+                Leave and discard
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

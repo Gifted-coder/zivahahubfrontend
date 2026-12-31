@@ -332,6 +332,111 @@ export function CreatorDashboard() {
     }
   };
 
+  const [showFullOverview, setShowFullOverview] = useState(false);
+  const isFirstTimeEmpty =
+    !loading && data.kpis.activeProducts === 0 && data.recentSales.length === 0 && !showFullOverview;
+
+  if (isFirstTimeEmpty) {
+    const QUICK_FORMATS = [
+      { format: 'Ebooks', title: 'Ebook / PDF', desc: 'Playbooks, guides & digital books', popular: true },
+      { format: 'Courses', title: 'Online Course', desc: 'Video modules, drip lessons & certificates' },
+      { format: 'UI Kits', title: 'Design Kit & UI', desc: 'Figma systems, code kits & ZIP bundles' },
+      { format: 'Templates', title: 'Templates & Docs', desc: 'Notion workspaces, sheets & SOPs' },
+      { format: 'Communities', title: 'Paid Community', desc: 'Automated Telegram & WhatsApp access' },
+      { format: 'Bookings', title: '1:1 Bookings & Events', desc: 'Paid sessions & QR event tickets' },
+    ];
+
+    return (
+      <div className="space-y-7 max-w-5xl">
+        <div>
+          <p className="text-xs font-semibold text-[#64686F]">Welcome to ZivanaHub</p>
+          <div className="flex flex-wrap items-end justify-between gap-3 mt-1">
+            <div>
+              <h1 className="text-[28px] font-extrabold tracking-tight text-[#001F3F]">
+                What will you sell first?
+              </h1>
+              <p className="text-xs sm:text-sm text-[#64686F] mt-0.5">
+                Pick one format to get started — you can add more product types anytime.
+              </p>
+            </div>
+            <Link
+              href="/products/new"
+              className="text-xs font-bold text-[#001F3F] hover:underline inline-flex items-center gap-1"
+            >
+              View all product formats <ArrowUpRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {QUICK_FORMATS.map((item) => (
+            <Link
+              key={item.format}
+              href={`/products/new?format=${encodeURIComponent(item.format)}`}
+              className="group zivana-card p-5 hover:border-[#001F3F]/40 hover:shadow-md transition flex items-start justify-between gap-3"
+            >
+              <div>
+                <div className="flex items-center gap-2 flex-wrap">
+                  <p className="text-sm font-bold text-[#16191D] group-hover:text-[#001F3F]">
+                    {item.title}
+                  </p>
+                  {item.popular && (
+                    <span className="px-2 py-0.5 rounded-full bg-[#001F3F] text-white text-[9.5px] font-bold">
+                      Most popular
+                    </span>
+                  )}
+                </div>
+                <p className="text-xs text-[#64686F] mt-1">{item.desc}</p>
+              </div>
+              <ArrowUpRight className="h-4 w-4 text-[#8C9098] group-hover:text-[#001F3F] shrink-0 mt-0.5" />
+            </Link>
+          ))}
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <Link
+            href="/settings"
+            className="zivana-card p-5 hover:border-[#001F3F]/40 transition space-y-1.5"
+          >
+            <p className="text-sm font-bold text-[#001F3F]">Connect payout bank &rarr;</p>
+            <p className="text-xs text-[#64686F]">
+              Verify your 10-digit NUBAN bank via Paystack for automated T+1 splits.
+            </p>
+          </Link>
+          <Link
+            href="/storefront"
+            className="zivana-card p-5 hover:border-[#001F3F]/40 transition space-y-1.5"
+          >
+            <p className="text-sm font-bold text-[#001F3F]">Customize your storefront &rarr;</p>
+            <p className="text-xs text-[#64686F]">
+              Pick from 4 studio themes, upload your logo &amp; hero banner, and set your bio.
+            </p>
+          </Link>
+          <Link
+            href="/fan-support"
+            className="zivana-card p-5 hover:border-[#001F3F]/40 transition space-y-1.5"
+          >
+            <p className="text-sm font-bold text-[#001F3F]">Share your Fan Support link &rarr;</p>
+            <p className="text-xs text-[#64686F]">
+              No product ready yet? Start receiving direct appreciation from your audience today.
+            </p>
+          </Link>
+        </div>
+
+        <p className="text-center text-xs text-[#64686F]">
+          Your sales, customers, and earnings will show up here after your first sale.{' '}
+          <button
+            type="button"
+            onClick={() => setShowFullOverview(true)}
+            className="font-bold text-[#001F3F] underline cursor-pointer bg-transparent border-0 p-0"
+          >
+            Go to dashboard overview
+          </button>
+        </p>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6">
       {/* Page Header */}
