@@ -444,6 +444,41 @@ body {
   border: 1px solid #E2D9C6;
 }
 
+@media (max-width: 640px) {
+  .ed {
+    overflow-x: clip;
+  }
+
+  .ed-nav .ed-btn-ink {
+    padding: 7px 11px;
+    font-size: 11.5px;
+    border-radius: 9px;
+    gap: 4px;
+  }
+
+  .ed-polaroid-wrap {
+    padding: 18px 6px 24px 6px;
+  }
+
+  .ed-polaroid {
+    transform: none;
+    padding: 14px 14px 16px;
+  }
+
+  .ed-seal {
+    width: 48px;
+    height: 48px;
+    top: -14px;
+    right: 10px;
+    border-width: 2.5px;
+  }
+
+  .ed-hero-foot {
+    line-height: 1.55;
+    word-break: break-word;
+  }
+}
+
 .ed-mini-polaroid {
   position: absolute;
   bottom: -6px;

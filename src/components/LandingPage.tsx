@@ -1116,8 +1116,8 @@ export function LandingPage() {
               {/* Live Storefront Earnings Preview inside Polaroid */}
               <div className="rounded-xl bg-[#001F3F] text-white p-5 border border-[#0B335C]">
                 <div className="flex items-center justify-between text-[11px] text-white/70 mb-3">
-                  <span className="font-mono">zivanahub.com/solaris-ui</span>
-                  <span className="px-2 py-0.5 rounded-full bg-[#2A9D8F]/25 text-[#5EEAD4] font-bold">
+                  <span className="font-mono truncate">solaris-ui.zivanahub.com</span>
+                  <span className="px-2 py-0.5 rounded-full bg-[#2A9D8F]/25 text-[#5EEAD4] font-bold shrink-0">
                     Live Store
                   </span>
                 </div>
