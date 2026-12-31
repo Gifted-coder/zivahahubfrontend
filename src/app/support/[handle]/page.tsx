@@ -3,7 +3,16 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import { ArrowLeft, Check, Copy, Heart, Lock, Share2 } from 'lucide-react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  BadgeCheck,
+  Check,
+  Heart,
+  Lock,
+  Share2,
+  ShieldCheck,
+} from 'lucide-react';
 import { apiFetch, resolveAssetUrl } from '@/lib/api';
 
 interface CreatorSupportInfo {
@@ -16,13 +25,15 @@ interface CreatorSupportInfo {
   };
 }
 
+const PRESET_AMOUNTS = [1000, 2500, 5000, 10000, 25000];
+
 export default function DedicatedFanSupportPage() {
   const params = useParams<{ handle: string }>();
   const handle = params?.handle || 'kemi';
 
   const [info, setInfo] = useState<CreatorSupportInfo | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [amount, setAmount] = useState(2500);
+  const [amount, setAmount] = useState(5000);
   const [anonymous, setAnonymous] = useState(false);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -76,13 +87,13 @@ export default function DedicatedFanSupportPage() {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-[#F7F6F2] flex items-center justify-center p-6 text-center">
-        <div className="max-w-md space-y-4">
-          <h1 className="text-xl font-extrabold text-[#001F3F]">Creator Not Found</h1>
-          <p className="text-xs text-[#64686F]">{error}</p>
+      <div className="min-h-screen bg-[#FAF8F3] flex items-center justify-center p-6 text-center">
+        <div className="max-w-md rounded-2xl bg-white border border-[#E7E4DA] p-8 space-y-4">
+          <h1 className="ed-serif text-2xl font-extrabold text-[#0B1628]">Creator not found</h1>
+          <p className="text-sm text-[#475569]">{error}</p>
           <Link
             href="/"
-            className="inline-block px-5 py-2.5 rounded-full bg-[#001F3F] text-white text-xs font-bold"
+            className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#0B1628] text-white text-xs font-bold"
           >
             Back to ZivanaHub
           </Link>
@@ -93,7 +104,7 @@ export default function DedicatedFanSupportPage() {
 
   if (!info) {
     return (
-      <div className="min-h-screen bg-[#F7F6F2] flex items-center justify-center text-xs text-[#64686F]">
+      <div className="min-h-screen bg-[#FAF8F3] flex items-center justify-center text-sm text-[#475569]">
         Loading Fan Support page...
       </div>
     );
@@ -102,169 +113,299 @@ export default function DedicatedFanSupportPage() {
   const logoUrl = resolveAssetUrl(info.creator.storeLogoUrl);
 
   return (
-    <div className="min-h-screen bg-[#F7F6F2] text-[#16191D] flex flex-col items-center justify-center p-5">
-      <div className="w-full max-w-md space-y-4">
-        <div className="flex items-center justify-between">
-          <Link
-            href={`/${handle}`}
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-[#525D73] hover:text-[#001F3F]"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" /> Visit Storefront
+    <div className="min-h-screen bg-[#FAF8F3] text-[#0B1628] flex flex-col">
+      {/* Clean Minimal Topbar */}
+      <header className="sticky top-0 z-20 bg-[#FAF8F3]/90 backdrop-blur-md border-b border-[#E7E4DA]">
+        <div className="max-w-5xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-4">
+          <Link href="/" className="inline-flex items-center gap-2.5">
+            <img
+              src="/images/zivanahub-icon.png"
+              alt="ZivanaHub"
+              className="h-8 w-8 rounded-lg object-cover"
+            />
+            <span className="text-sm font-extrabold tracking-tight text-[#0B1628]">
+              Zivana<span className="text-[#0D9488]">Hub</span>
+            </span>
           </Link>
-          <button
-            type="button"
-            onClick={copyShareLink}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-[#DFDCD1] text-xs font-bold text-[#001F3F] cursor-pointer"
-          >
-            {copied ? <Check className="h-3.5 w-3.5 text-[#0F766E]" /> : <Share2 className="h-3.5 w-3.5" />}
-            {copied ? 'Link Copied!' : 'Share Link'}
-          </button>
-        </div>
 
-        <div className="rounded-3xl bg-white border border-[#E5E2D9] shadow-xl p-6 sm:p-7 space-y-5">
-          {/* Creator Header */}
-          <div className="text-center space-y-2.5">
-            {logoUrl ? (
-              <img
-                src={logoUrl}
-                alt={info.creator.studioName}
-                className="h-16 w-16 rounded-2xl object-cover mx-auto border border-[#E5E2D9]"
-              />
-            ) : (
-              <div className="h-16 w-16 rounded-2xl bg-[#001F3F] text-white font-extrabold text-xl flex items-center justify-center mx-auto">
-                {info.creator.studioName.slice(0, 1).toUpperCase()}
+          <div className="flex items-center gap-2.5">
+            <Link
+              href={`/${handle}`}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white border border-[#DFDCD1] hover:border-[#0B1628] text-xs font-semibold text-[#0B1628] transition"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" /> Visit Storefront
+            </Link>
+            <button
+              type="button"
+              onClick={copyShareLink}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white border border-[#DFDCD1] hover:border-[#0B1628] text-xs font-semibold text-[#0B1628] cursor-pointer transition"
+            >
+              {copied ? (
+                <Check className="h-3.5 w-3.5 text-[#0D9488]" />
+              ) : (
+                <Share2 className="h-3.5 w-3.5" />
+              )}
+              {copied ? 'Copied' : 'Share'}
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Main 2-Column Craft Editorial Support Layout */}
+      <main className="flex-1 flex items-center py-10 sm:py-16 px-5 sm:px-8">
+        <div className="max-w-5xl w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+          {/* Left Column: Creator Story & Trust */}
+          <div className="lg:col-span-5 space-y-6 lg:pt-2">
+            <div className="flex items-center gap-4">
+              {logoUrl ? (
+                <img
+                  src={logoUrl}
+                  alt={info.creator.studioName}
+                  className="h-16 w-16 rounded-2xl object-cover border border-[#E5E2D9] shrink-0"
+                />
+              ) : (
+                <div className="h-16 w-16 rounded-2xl bg-[#0B1628] text-white font-extrabold text-2xl flex items-center justify-center shrink-0">
+                  {info.creator.studioName.slice(0, 1).toUpperCase()}
+                </div>
+              )}
+              <div>
+                <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0D9488]">
+                  <BadgeCheck className="h-4 w-4" /> Verified ZivanaHub Creator
+                </div>
+                <p className="text-sm font-bold text-[#0B1628] mt-0.5">{info.creator.fullName}</p>
+                <p className="text-xs font-mono text-[#64748B]">zivanahub.com/{handle}</p>
               </div>
-            )}
-            <div>
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#FDF1E8] text-[#D97736] text-[11px] font-bold">
-                <Heart className="h-3 w-3 fill-[#D97736]" /> Fan Support
-              </span>
-              <h1 className="text-xl font-extrabold text-[#001F3F] mt-2">
-                Support {info.creator.studioName}
+            </div>
+
+            <div className="space-y-3">
+              <h1 className="ed-serif text-3xl sm:text-4xl font-extrabold tracking-tight text-[#0B1628] leading-[1.12]">
+                Support{' '}
+                <span className="ed-dash-accent">{info.creator.studioName}.</span>
               </h1>
-              <p className="text-xs text-[#64686F] mt-1">
-                {info.creator.storeBio || `Send direct appreciation to ${info.creator.fullName}.`}
+              <p className="text-[15px] text-[#334155] leading-relaxed">
+                {info.creator.storeBio ||
+                  `Send direct appreciation to ${info.creator.fullName} to help keep their work, guides, and community thriving.`}
               </p>
             </div>
+
+            {/* Clean Reassurance List */}
+            <div className="rounded-2xl bg-white border border-[#E7E4DA] p-5 space-y-3">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-[#64748B]">
+                Direct Creator Support
+              </p>
+              <ul className="space-y-2.5 text-[13px] text-[#1E293B]">
+                <li className="flex items-start gap-2.5">
+                  <Check className="h-4 w-4 text-[#0D9488] shrink-0 mt-0.5" />
+                  <span>Goes directly to {info.creator.studioName}&apos;s payout balance</span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <Check className="h-4 w-4 text-[#0D9488] shrink-0 mt-0.5" />
+                  <span>Pay with Card, Bank Transfer, or USSD via Paystack</span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <Check className="h-4 w-4 text-[#0D9488] shrink-0 mt-0.5" />
+                  <span>Optional personal note delivered straight to the creator</span>
+                </li>
+              </ul>
+            </div>
+
+            <Link
+              href={`/${handle}`}
+              className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0B1628] hover:text-[#0D9488] transition"
+            >
+              Browse {info.creator.studioName}&apos;s digital products{' '}
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
           </div>
 
-          {sentRef ? (
-            <div className="rounded-2xl bg-[#E6F8F5] border border-[#B5E8DF] p-5 text-center space-y-2">
-              <Check className="h-8 w-8 text-[#0F766E] mx-auto" />
-              <p className="text-sm font-extrabold text-[#0F766E]">Thank you for your support!</p>
-              <p className="text-xs text-[#4B5563]">
-                Reference <strong className="font-mono">{sentRef}</strong> has been recorded.
-              </p>
-              <Link
-                href={`/${handle}`}
-                className="inline-block mt-2 px-5 py-2 rounded-full bg-[#001F3F] text-white text-xs font-bold"
-              >
-                Explore {info.creator.studioName}
-              </Link>
-            </div>
-          ) : (
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div>
-                <label className="block text-xs font-bold text-[#001F3F] mb-2">
-                  Choose an amount (NGN)
-                </label>
-                <div className="grid grid-cols-4 gap-2 mb-2.5">
-                  {[1000, 2500, 5000, 10000].map((amt) => (
-                    <button
-                      key={amt}
-                      type="button"
-                      onClick={() => setAmount(amt)}
-                      className={`h-9 rounded-xl text-xs font-extrabold font-mono border cursor-pointer transition ${
-                        amount === amt
-                          ? 'bg-[#001F3F] text-white border-[#001F3F]'
-                          : 'bg-[#FAF8F3] text-[#141D38] border-[#DFDCD1] hover:border-[#001F3F]'
-                      }`}
+          {/* Right Column: Clean Tip Checkout Card */}
+          <div className="lg:col-span-7">
+            <div className="rounded-2xl bg-white border border-[#E7E4DA] p-6 sm:p-8 shadow-[0_14px_38px_-24px_rgba(11,22,40,0.2)]">
+              {sentRef ? (
+                <div className="py-8 text-center space-y-4">
+                  <span className="h-12 w-12 rounded-2xl bg-[#E6F8F5] text-[#0D9488] inline-flex items-center justify-center mx-auto">
+                    <Check className="h-6 w-6" />
+                  </span>
+                  <div className="space-y-1.5">
+                    <h2 className="ed-serif text-2xl font-extrabold text-[#0B1628]">
+                      Thank you for your support!
+                    </h2>
+                    <p className="text-sm text-[#475569]">
+                      Your appreciation for <strong className="text-[#0B1628]">{info.creator.studioName}</strong>{' '}
+                      has been recorded under reference{' '}
+                      <strong className="font-mono text-[#0B1628]">{sentRef}</strong>.
+                    </p>
+                  </div>
+                  <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
+                    <Link
+                      href={`/${handle}`}
+                      className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#0B1628] text-white text-xs font-bold"
                     >
-                      ₦{amt.toLocaleString()}
+                      Explore {info.creator.studioName} <ArrowRight className="h-3.5 w-3.5" />
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSentRef(null);
+                        setMessage('');
+                      }}
+                      className="px-4 py-2.5 rounded-xl border border-[#DFDCD1] text-xs font-bold text-[#0B1628] cursor-pointer"
+                    >
+                      Send another tip
                     </button>
-                  ))}
+                  </div>
                 </div>
-                <input
-                  type="number"
-                  min={200}
-                  required
-                  value={amount}
-                  onChange={(e) => setAmount(Number(e.target.value))}
-                  className="w-full h-11 px-3.5 rounded-xl bg-[#FAF8F3] border border-[#DFDCD1] font-mono text-sm font-bold focus:outline-none focus:border-[#001F3F]"
-                />
-              </div>
+              ) : (
+                <form onSubmit={handleSubmit} className="space-y-5">
+                  <div className="pb-4 border-b border-[#F0EDE5] flex items-center justify-between gap-2">
+                    <div>
+                      <h2 className="text-base font-bold text-[#0B1628]">Send Fan Support</h2>
+                      <p className="text-xs text-[#475569] mt-0.5">
+                        Choose a preset or enter any custom amount in NGN
+                      </p>
+                    </div>
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#F2F0EA] text-xs font-bold text-[#0B1628]">
+                      <Heart className="h-3.5 w-3.5 text-[#0D9488]" /> Fan Support
+                    </span>
+                  </div>
 
-              <label className="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-[#FAF8F3] border border-[#DFDCD1] cursor-pointer">
-                <span className="text-xs font-bold text-[#141D38]">Send anonymously</span>
-                <input
-                  type="checkbox"
-                  checked={anonymous}
-                  onChange={(e) => setAnonymous(e.target.checked)}
-                  className="h-4 w-4 accent-[#001F3F] cursor-pointer"
-                />
-              </label>
+                  {/* Preset Amount Selector */}
+                  <div className="space-y-3">
+                    <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
+                      {PRESET_AMOUNTS.map((amt) => (
+                        <button
+                          key={amt}
+                          type="button"
+                          onClick={() => setAmount(amt)}
+                          className={`h-10 rounded-xl text-xs font-bold font-mono border cursor-pointer transition ${
+                            amount === amt
+                              ? 'bg-[#0B1628] text-white border-[#0B1628]'
+                              : 'bg-[#FAF9F6] text-[#0B1628] border-[#DFDCD1] hover:border-[#0B1628]'
+                          }`}
+                        >
+                          ₦{amt.toLocaleString()}
+                        </button>
+                      ))}
+                    </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {!anonymous && (
-                  <div>
-                    <label className="block text-xs font-bold text-[#141D38] mb-1">Your name</label>
+                    <div>
+                      <label className="block text-[11px] font-semibold text-[#64748B] mb-1.5">
+                        Or enter a custom amount (min ₦200)
+                      </label>
+                      <div className="relative">
+                        <span className="absolute left-4 top-1/2 -translate-y-1/2 font-mono text-sm font-bold text-[#475569]">
+                          ₦
+                        </span>
+                        <input
+                          type="number"
+                          min={200}
+                          required
+                          value={amount}
+                          onChange={(e) => setAmount(Number(e.target.value))}
+                          placeholder="Enter custom amount"
+                          className="w-full h-12 pl-9 pr-16 rounded-xl bg-[#FAF9F6] border border-[#DFDCD1] font-mono text-base font-bold text-[#0B1628] focus:outline-none focus:border-[#0B1628] focus:bg-white transition"
+                        />
+                        <span className="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-bold text-[#64748B]">
+                          NGN
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Anonymous Switch */}
+                  <label className="flex items-center justify-between px-4 py-3 rounded-xl bg-[#FAF9F6] border border-[#E5E2D9] cursor-pointer">
+                    <div>
+                      <span className="text-xs font-bold text-[#0B1628] block">
+                        Send anonymously
+                      </span>
+                      <span className="text-[11px] text-[#64748B]">
+                        Hide your name from the creator&apos;s supporter feed
+                      </span>
+                    </div>
                     <input
-                      type="text"
-                      required
-                      value={name}
-                      onChange={(e) => setName(e.target.value)}
-                      placeholder="e.g. Chidi Obi"
-                      className="w-full h-10 px-3 rounded-xl bg-[#FAF8F3] border border-[#DFDCD1] text-xs"
+                      type="checkbox"
+                      checked={anonymous}
+                      onChange={(e) => setAnonymous(e.target.checked)}
+                      className="h-4 w-4 accent-[#0B1628] cursor-pointer"
+                    />
+                  </label>
+
+                  {/* Supporter Info */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    {!anonymous && (
+                      <div>
+                        <label className="block text-xs font-bold text-[#0B1628] mb-1.5">
+                          Your name
+                        </label>
+                        <input
+                          type="text"
+                          required
+                          value={name}
+                          onChange={(e) => setName(e.target.value)}
+                          placeholder="e.g. Chidi Obi"
+                          className="w-full h-11 px-3.5 rounded-xl bg-[#FAF9F6] border border-[#DFDCD1] text-[13px] text-[#0B1628] placeholder:text-[#64748B] focus:outline-none focus:border-[#0B1628] focus:bg-white transition"
+                        />
+                      </div>
+                    )}
+                    <div className={anonymous ? 'sm:col-span-2' : ''}>
+                      <label className="block text-xs font-bold text-[#0B1628] mb-1.5">
+                        Email address{' '}
+                        {anonymous && (
+                          <span className="font-normal text-[#64748B]">(Optional)</span>
+                        )}
+                      </label>
+                      <input
+                        type="email"
+                        required={!anonymous}
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        placeholder="chidi@email.com"
+                        className="w-full h-11 px-3.5 rounded-xl bg-[#FAF9F6] border border-[#DFDCD1] text-[13px] text-[#0B1628] placeholder:text-[#64748B] focus:outline-none focus:border-[#0B1628] focus:bg-white transition"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-[#0B1628] mb-1.5">
+                      Message for {info.creator.fullName}{' '}
+                      <span className="font-normal text-[#64748B]">(Optional)</span>
+                    </label>
+                    <textarea
+                      rows={3}
+                      value={message}
+                      onChange={(e) => setMessage(e.target.value)}
+                      placeholder="Love your work, keep shipping!"
+                      className="w-full p-3.5 rounded-xl bg-[#FAF9F6] border border-[#DFDCD1] text-[13px] text-[#0B1628] placeholder:text-[#64748B] focus:outline-none focus:border-[#0B1628] focus:bg-white transition resize-none"
                     />
                   </div>
-                )}
-                <div className={anonymous ? 'sm:col-span-2' : ''}>
-                  <label className="block text-xs font-bold text-[#141D38] mb-1">
-                    Email {anonymous && <span className="font-normal text-[#8C9098]">(Optional)</span>}
-                  </label>
-                  <input
-                    type="email"
-                    required={!anonymous}
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="chidi@email.com"
-                    className="w-full h-10 px-3 rounded-xl bg-[#FAF8F3] border border-[#DFDCD1] text-xs"
-                  />
-                </div>
-              </div>
 
-              <div>
-                <label className="block text-xs font-bold text-[#141D38] mb-1">
-                  Message for {info.creator.fullName}{' '}
-                  <span className="font-normal text-[#8C9098]">(Optional)</span>
-                </label>
-                <input
-                  type="text"
-                  value={message}
-                  onChange={(e) => setMessage(e.target.value)}
-                  placeholder="Love your work, keep shipping!"
-                  className="w-full h-10 px-3 rounded-xl bg-[#FAF8F3] border border-[#DFDCD1] text-xs"
-                />
-              </div>
+                  <button
+                    type="submit"
+                    disabled={submitting}
+                    className="w-full h-12 rounded-xl bg-[#0B1628] hover:bg-[#162642] text-white text-sm font-bold inline-flex items-center justify-center gap-2 transition cursor-pointer disabled:opacity-60"
+                  >
+                    <Heart className="h-4 w-4 text-[#5EEAD4]" />
+                    {submitting
+                      ? 'Opening Paystack...'
+                      : `Send ₦${Number(amount || 0).toLocaleString()} Fan Support`}
+                    {!submitting && <ArrowRight className="h-4 w-4" />}
+                  </button>
 
-              <button
-                type="submit"
-                disabled={submitting}
-                className="w-full h-12 rounded-full bg-[#001F3F] hover:bg-[#00152B] text-white text-xs font-extrabold inline-flex items-center justify-center gap-2 shadow-md cursor-pointer disabled:opacity-60"
-              >
-                <Heart className="h-4 w-4 text-[#F5C542] fill-[#F5C542]" />
-                {submitting
-                  ? 'Opening Paystack...'
-                  : `Send ₦${Number(amount || 0).toLocaleString()} Fan Support`}
-              </button>
-
-              <p className="text-[11px] text-center text-[#8C9098] inline-flex items-center justify-center gap-1 w-full">
-                <Lock className="h-3 w-3" /> Secured by Paystack · Powered by ZivanaHub
-              </p>
-            </form>
-          )}
+                  <div className="pt-1 flex items-center justify-center gap-4 text-[11.5px] text-[#64748B]">
+                    <span className="inline-flex items-center gap-1">
+                      <Lock className="h-3 w-3 text-[#0D9488]" /> Secured by Paystack
+                    </span>
+                    <span>&middot;</span>
+                    <span className="inline-flex items-center gap-1">
+                      <ShieldCheck className="h-3 w-3 text-[#0D9488]" /> Powered by ZivanaHub
+                    </span>
+                  </div>
+                </form>
+              )}
+            </div>
+          </div>
         </div>
-      </div>
+      </main>
     </div>
   );
 }
