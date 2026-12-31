@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { apiFetch } from '@/lib/api';
+import { apiFetch, formatMoney, resolveAssetUrl } from '@/lib/api';
 import {
   ArrowRight,
   Award,
@@ -630,12 +630,71 @@ export function LandingPage() {
     }[]
   >([]);
 
+  const [liveShops, setLiveShops] = useState<
+    {
+      handle: string;
+      studioName: string;
+      creatorName: string;
+      productsCount: number;
+      minPriceNgn: number;
+      totalSales: number;
+      topFormat: string;
+      coverUrl?: string | null;
+    }[]
+  >([]);
+
   useEffect(() => {
     apiFetch<{ items?: any[] }>('/plans')
       .then((res) => {
         if (Array.isArray(res?.items) && res.items.length > 0) {
           setApiPlans(res.items);
         }
+      })
+      .catch(() => {});
+
+    apiFetch<{ items?: any[] }>('/storefront/marketplace/all')
+      .then((res) => {
+        const items = Array.isArray(res?.items) ? res.items : [];
+        const byHandle = new Map<
+          string,
+          {
+            handle: string;
+            studioName: string;
+            creatorName: string;
+            productsCount: number;
+            minPriceNgn: number;
+            totalSales: number;
+            topFormat: string;
+            coverUrl?: string | null;
+          }
+        >();
+        for (const p of items) {
+          const handle = String(p.storeHandle || '').trim();
+          if (!handle) continue;
+          const existing = byHandle.get(handle);
+          const price = Number(p.priceNgn || p.price || 0);
+          const sales = Number(p.salesCount || 0);
+          if (!existing) {
+            byHandle.set(handle, {
+              handle,
+              studioName: p.studioName || p.creatorName || handle,
+              creatorName: p.creatorName || '',
+              productsCount: 1,
+              minPriceNgn: price,
+              totalSales: sales,
+              topFormat: p.format || 'Digital Product',
+              coverUrl: p.coverUrl || null,
+            });
+          } else {
+            existing.productsCount += 1;
+            if (price > 0 && (existing.minPriceNgn === 0 || price < existing.minPriceNgn)) {
+              existing.minPriceNgn = price;
+            }
+            existing.totalSales += sales;
+            if (!existing.coverUrl && p.coverUrl) existing.coverUrl = p.coverUrl;
+          }
+        }
+        setLiveShops(Array.from(byHandle.values()).slice(0, 6));
       })
       .catch(() => {});
   }, []);
@@ -1811,7 +1870,15 @@ export function LandingPage() {
             <div>
               <span className="ed-kicker">04 &middot; STOREFRONT GALLERY</span>
               <h2 className="ed-h2">
-                Real shops, built on <em>ZivanaHub.</em>
+                {liveShops.length > 0 ? (
+                  <>
+                    Real shops, built on <em>ZivanaHub.</em>
+                  </>
+                ) : (
+                  <>
+                    What you can build on <em>ZivanaHub.</em>
+                  </>
+                )}
               </h2>
             </div>
             <Link href="/marketplace" className="ed-btn-paper text-xs">
@@ -1820,10 +1887,78 @@ export function LandingPage() {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {MARKETPLACE_SAMPLES.map((item) => (
+            {/* Live Creator Shops from PostgreSQL */}
+            {liveShops.map((shop) => (
+              <Link
+                key={shop.handle}
+                href={`/${shop.handle}`}
+                className="group rounded-2xl border border-[#E6DEC8] bg-white p-5 shadow-sm hover:border-[#0D9488] hover:-translate-y-1 transition flex flex-col justify-between"
+              >
+                <div>
+                  <div
+                    className="h-40 rounded-xl mb-4 relative overflow-hidden border border-black/5 flex items-end justify-center bg-gradient-to-br from-[#001F3F] via-[#0B335C] to-[#0D9488]"
+                    style={
+                      shop.coverUrl
+                        ? {
+                            backgroundImage: `url(${resolveAssetUrl(shop.coverUrl)})`,
+                            backgroundSize: 'cover',
+                            backgroundPosition: 'center',
+                          }
+                        : undefined
+                    }
+                  >
+                    <span className="absolute top-2.5 left-2.5 z-10 px-2.5 py-0.5 rounded-full bg-white/95 shadow-xs text-[9.5px] font-extrabold tracking-wider text-[#001F3F] uppercase">
+                      {shop.topFormat}
+                    </span>
+                    <span className="absolute top-2.5 right-2.5 z-10 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#E7F5EE]/95 text-[#147A52] text-[9.5px] font-extrabold tracking-wider">
+                      <span className="h-1.5 w-1.5 rounded-full bg-[#147A52]" />
+                      LIVE SHOP
+                    </span>
+                    {!shop.coverUrl && (
+                      <div className="p-4 text-center">
+                        <span className="inline-flex h-12 w-12 rounded-2xl bg-white/15 border border-white/25 text-white text-lg font-extrabold items-center justify-center mb-1.5">
+                          {shop.studioName.slice(0, 2).toUpperCase()}
+                        </span>
+                        <p className="text-[11px] font-mono text-white/80">
+                          {shop.handle}.zivanahub.com
+                        </p>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <h3 className="text-[15.5px] font-extrabold text-[#141D38] leading-snug group-hover:text-[#0D9488] transition truncate">
+                        {shop.studioName}
+                      </h3>
+                      <p className="mt-0.5 text-[11.5px] font-mono text-[#64748B] truncate">
+                        {shop.handle}.zivanahub.com &middot; {shop.productsCount}{' '}
+                        {shop.productsCount === 1 ? 'product' : 'products'}
+                      </p>
+                    </div>
+                    <span className="h-8 w-8 rounded-full border border-[#E6DEC8] bg-[#FAF8F3] group-hover:bg-[#001F3F] group-hover:text-white group-hover:border-[#001F3F] flex items-center justify-center text-xs font-bold shrink-0 transition">
+                      ↗
+                    </span>
+                  </div>
+                </div>
+
+                <div className="mt-4 pt-3 border-t border-[#EFEAE0] flex items-center justify-between">
+                  <span className="font-mono text-sm font-extrabold text-[#001F3F]">
+                    {shop.minPriceNgn > 0 ? `From ${formatMoney(shop.minPriceNgn, 'NGN')}` : 'Free'}
+                  </span>
+                  <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#147A52]">
+                    <ShieldCheck className="h-3.5 w-3.5" />
+                    {shop.totalSales > 0 ? `${shop.totalSales} sales` : 'Verified Shop'}
+                  </span>
+                </div>
+              </Link>
+            ))}
+
+            {/* Format Preview fallback cards for remaining slots */}
+            {MARKETPLACE_SAMPLES.slice(0, Math.max(0, 6 - liveShops.length)).map((item) => (
               <Link
                 key={item.title}
-                href="/marketplace"
+                href="/signup"
                 className="group rounded-2xl border border-[#E6DEC8] bg-white p-5 shadow-sm hover:border-[#0D9488] hover:-translate-y-1 transition flex flex-col justify-between"
               >
                 <div>
@@ -1836,6 +1971,9 @@ export function LandingPage() {
                       style={{ color: item.badgeColor }}
                     >
                       {item.format}
+                    </span>
+                    <span className="absolute top-2.5 right-2.5 z-10 px-2 py-0.5 rounded-full bg-white/90 text-[#64748B] text-[9px] font-bold tracking-wider uppercase">
+                      Format Preview
                     </span>
 
                     {/* Bespoke Mini Editorial Cover Art per Format */}
@@ -1979,9 +2117,8 @@ export function LandingPage() {
                   <span className="font-mono text-sm font-extrabold text-[#001F3F]">
                     {item.price}
                   </span>
-                  <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#525D73]">
-                    <Star className="h-3.5 w-3.5 fill-[#F5B82E] text-[#F5B82E]" />
-                    {item.rating} &middot; {item.sales}
+                  <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#64748B]">
+                    Launch this format &rarr;
                   </span>
                 </div>
               </Link>
