@@ -436,7 +436,9 @@ export default function StorefrontCustomizerPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-[26px] font-bold tracking-tight text-[#16191D]">Storefront</h1>
+          <h1 className="ed-serif text-[28px] sm:text-[32px] font-extrabold tracking-tight text-[#0B1628] leading-[1.12]">
+            Your <span className="ed-dash-accent">Storefront.</span>
+          </h1>
           <p className="text-[13.5px] text-[#64686F] mt-0.5">
             Everything buyers see at{' '}
             <span className="font-mono font-semibold text-[#16191D]">

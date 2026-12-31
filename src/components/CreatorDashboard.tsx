@@ -352,8 +352,8 @@ export function CreatorDashboard() {
           <p className="text-xs font-semibold text-[#64686F]">Welcome to ZivanaHub</p>
           <div className="flex flex-wrap items-end justify-between gap-3 mt-1">
             <div>
-              <h1 className="text-[28px] font-extrabold tracking-tight text-[#001F3F]">
-                What will you sell first?
+              <h1 className="ed-serif text-[30px] sm:text-[34px] font-extrabold tracking-tight text-[#0B1628] leading-[1.12]">
+                What will you <span className="ed-dash-accent">sell first?</span>
               </h1>
               <p className="text-xs sm:text-sm text-[#64686F] mt-0.5">
                 Pick one format to get started — you can add more product types anytime.
@@ -442,8 +442,8 @@ export function CreatorDashboard() {
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-[26px] font-bold tracking-tight text-[#16191D]">
-            Creator Dashboard
+          <h1 className="ed-serif text-[28px] sm:text-[32px] font-extrabold tracking-tight text-[#0B1628] leading-[1.12]">
+            Creator <span className="ed-dash-accent">Dashboard.</span>
           </h1>
           <p className="text-[13.5px] text-[#64686F] mt-0.5">
             Live overview across your digital catalog, recent buyers, and automated payouts ({currency})

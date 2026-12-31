@@ -336,6 +336,26 @@ body {
   opacity: 0.8;
 }
 
+.ed-dash-accent {
+  display: inline-block;
+  font-style: italic;
+  color: #0D9488;
+  position: relative;
+  padding-bottom: 4px;
+}
+
+.ed-dash-accent::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #F5B82E, #14B8A6);
+  border-radius: 999px;
+  opacity: 0.85;
+}
+
 .ed-hero-sub {
   font-size: 15.5px;
   line-height: 1.7;

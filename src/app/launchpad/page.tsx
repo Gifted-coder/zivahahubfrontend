@@ -48,7 +48,9 @@ export default function LaunchpadPage() {
   return (
     <div className="max-w-3xl space-y-6">
       <div>
-        <h1 className="text-[26px] font-bold tracking-tight text-[#16191D]">Setup Launchpad</h1>
+        <h1 className="ed-serif text-[28px] sm:text-[32px] font-extrabold tracking-tight text-[#0B1628] leading-[1.12]">
+          Setup <span className="ed-dash-accent">Launchpad.</span>
+        </h1>
         <p className="text-[13.5px] text-[#64686F] mt-0.5">
           Complete these steps to launch your ZivanaHub creator storefront at full speed
         </p>

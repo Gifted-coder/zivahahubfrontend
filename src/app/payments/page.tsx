@@ -197,8 +197,8 @@ export default function PaymentsPage() {
       {/* Header */}
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div>
-          <h1 className="text-[26px] font-bold tracking-tight text-[#16191D]">
-            Payments &amp; Payouts
+          <h1 className="ed-serif text-[28px] sm:text-[32px] font-extrabold tracking-tight text-[#0B1628] leading-[1.12]">
+            Payments &amp; <span className="ed-dash-accent">Payouts.</span>
           </h1>
           <p className="text-[13.5px] text-[#64686F] mt-0.5">
             Payment conversion, gross volume, cleared settlements, and automated bank transfers ({currency})

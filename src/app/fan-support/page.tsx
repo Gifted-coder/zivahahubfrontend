@@ -2,18 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import {
-  ArrowRight,
-  Check,
-  Copy,
-  ExternalLink,
-  Heart,
-  MessageCircleHeart,
-  Share2,
-  Sparkles,
-  Users,
-  Wallet,
-} from 'lucide-react';
+import { ArrowRight, Check, Copy, ExternalLink, Heart, Share2, Wallet } from 'lucide-react';
 import { apiFetch, formatMoney } from '@/lib/api';
 import { useApp } from '@/components/AppContext';
 
@@ -67,9 +56,7 @@ export default function FanSupportDashboardPage() {
   }, [load]);
 
   const supportUrl =
-    typeof window !== 'undefined' &&
-    !window.location.hostname.includes('localhost') &&
-    !window.location.hostname.includes('127.0.0.1')
+    typeof window !== 'undefined'
       ? `${window.location.origin}/support/${handle}`
       : `https://zivanahub.com/support/${handle}`;
 
@@ -85,186 +72,142 @@ export default function FanSupportDashboardPage() {
   };
 
   return (
-    <div className="w-full space-y-6">
-      {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div className="w-full space-y-8">
+      {/* Header Row */}
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-[#E7E4DA]">
         <div>
-          <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-[0.14em] text-[#0D9488]">
-            <Heart className="h-3.5 w-3.5 fill-[#0D9488]" /> Show Love &amp; Direct Tips
-          </span>
-          <h1 className="text-[26px] font-extrabold tracking-tight text-[#0B1628] mt-0.5">
-            Fan Support
+          <h1 className="ed-serif text-[28px] sm:text-[32px] font-extrabold tracking-tight text-[#0B1628] leading-[1.12]">
+            Fan <span className="ed-dash-accent">Support.</span>
           </h1>
-          <p className="text-[13.5px] text-[#64748B] mt-0.5">
-            Share your direct Fan Support link so fans can appreciate your work —{' '}
-            <strong className="text-[#0B1628]">{100 - feePct}%</strong> settles straight to your
-            balance ({feePct}% platform fee).
+          <p className="text-[13.5px] text-[#64686F] mt-1">
+            Share your direct tip link so supporters can appreciate your work —{' '}
+            <strong className="text-[#16191D]">{100 - feePct}%</strong> settles to your balance (
+            {feePct}% fee).
           </p>
         </div>
 
         <Link
           href="/payments"
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#0B1628] hover:bg-[#162642] text-white text-xs font-bold shadow-sm transition self-start sm:self-auto"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#0B1628] hover:bg-[#162642] text-white text-xs font-semibold transition self-start sm:self-auto"
         >
-          <Wallet className="h-3.5 w-3.5 text-[#5EEAD4]" />
+          <Wallet className="h-3.5 w-3.5" />
           Request Payout
           <ArrowRight className="h-3.5 w-3.5" />
         </Link>
       </div>
 
-      {/* Dark-Navy Editorial Hero Share Card */}
-      <div className="relative rounded-3xl bg-[#0B1628] text-white p-6 sm:p-8 overflow-hidden shadow-[0_20px_50px_-24px_rgba(11,22,40,0.55)]">
-        <div
-          className="pointer-events-none absolute -top-24 -right-24 h-64 w-64 rounded-full opacity-30 blur-3xl"
-          style={{ background: 'radial-gradient(circle, #14B8A6 0%, transparent 70%)' }}
-        />
-        <div
-          className="pointer-events-none absolute -bottom-24 -left-16 h-56 w-56 rounded-full opacity-20 blur-3xl"
-          style={{ background: 'radial-gradient(circle, #F59E0B 0%, transparent 70%)' }}
-        />
-
-        <div className="relative space-y-5">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <span className="h-11 w-11 rounded-2xl bg-white/10 border border-white/15 flex items-center justify-center shrink-0">
-                <Heart className="h-5 w-5 text-[#F59E0B] fill-[#F59E0B]" />
-              </span>
-              <div>
-                <h2 className="text-base font-extrabold text-white">Your Direct Fan Support Link</h2>
-                <p className="text-xs text-slate-300 mt-0.5">
-                  Pin this in your Instagram bio, TikTok, X profile, WhatsApp Status, or YouTube
-                  descriptions.
-                </p>
-              </div>
-            </div>
-
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#14B8A6]/15 border border-[#14B8A6]/35 text-[#5EEAD4] text-[11px] font-bold">
-              <Sparkles className="h-3 w-3" /> Keep {100 - feePct}% of every tip
-            </span>
-          </div>
-
-          <div className="flex flex-col md:flex-row gap-2.5">
-            <div className="flex-1 h-12 px-4 rounded-2xl bg-white/10 border border-white/15 flex items-center justify-between gap-3 min-w-0">
-              <span className="font-mono text-xs sm:text-sm text-white truncate">{supportUrl}</span>
-              <span className="hidden sm:inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[#5EEAD4] shrink-0">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#14B8A6]" /> Live
-              </span>
-            </div>
-
-            <div className="flex flex-wrap gap-2 shrink-0">
-              <button
-                type="button"
-                onClick={copyLink}
-                className="h-12 px-5 rounded-2xl bg-[#14B8A6] hover:bg-[#2DD4BF] text-[#051336] text-xs font-extrabold inline-flex items-center justify-center gap-1.5 cursor-pointer transition"
-              >
-                {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-                {copied ? 'Copied!' : 'Copy Link'}
-              </button>
-              <a
-                href={`/support/${handle}`}
-                target="_blank"
-                rel="noreferrer"
-                className="h-12 px-4 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/15 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 transition"
-              >
-                Preview <ExternalLink className="h-3.5 w-3.5" />
-              </a>
-              <a
-                href={`https://wa.me/?text=${encodeURIComponent(
-                  `Support my work directly on ZivanaHub: ${supportUrl}`,
-                )}`}
-                target="_blank"
-                rel="noreferrer"
-                className="h-12 px-4 rounded-2xl bg-[#25D366]/20 hover:bg-[#25D366]/30 border border-[#25D366]/35 text-[#86EFAC] text-xs font-bold inline-flex items-center justify-center gap-1.5 transition"
-              >
-                <Share2 className="h-3.5 w-3.5" /> WhatsApp
-              </a>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* KPI Row */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="zivana-card p-5 space-y-3">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-[#64748B]">Total Support Received</span>
-            <span className="h-8 w-8 rounded-xl bg-[#FEF3C7] text-[#B45309] flex items-center justify-center">
-              <Heart className="h-4 w-4" />
-            </span>
-          </div>
-          <p className="text-2xl font-extrabold font-mono text-[#0B1628]">
+      {/* Flat 4-Column Summary Strip */}
+      <div className="rounded-2xl bg-white border border-[#E7E4DA] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#EFECE4]">
+        <div className="p-5">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-[#8C9098]">
+            Total Support Received
+          </p>
+          <p className="text-2xl font-bold font-mono text-[#16191D] mt-1">
             {formatMoney(totalGross, 'NGN')}
           </p>
-          <p className="text-[11px] text-[#94A3B8]">Gross appreciation volume</p>
+          <p className="text-xs text-[#64686F] mt-0.5">Gross appreciation volume</p>
         </div>
 
-        <div className="zivana-card p-5 space-y-3">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-[#64748B]">
-              Your Net Earnings ({100 - feePct}%)
-            </span>
-            <span className="h-8 w-8 rounded-xl bg-[#E6F8F5] text-[#0D9488] flex items-center justify-center">
-              <Wallet className="h-4 w-4" />
-            </span>
-          </div>
-          <p className="text-2xl font-extrabold font-mono text-[#0D9488]">
+        <div className="p-5">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-[#8C9098]">
+            Your Net Earnings ({100 - feePct}%)
+          </p>
+          <p className="text-2xl font-bold font-mono text-[#0D9488] mt-1">
             {formatMoney(totalNet, 'NGN')}
           </p>
-          <p className="text-[11px] text-[#94A3B8]">Settled to your payout balance</p>
+          <p className="text-xs text-[#64686F] mt-0.5">Settled to payout balance</p>
         </div>
 
-        <div className="zivana-card p-5 space-y-3">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-[#64748B]">Total Supporters</span>
-            <span className="h-8 w-8 rounded-xl bg-[#E0E7FF] text-[#3730A3] flex items-center justify-center">
-              <Users className="h-4 w-4" />
-            </span>
-          </div>
-          <p className="text-2xl font-extrabold font-mono text-[#0B1628]">{tips.length}</p>
-          <p className="text-[11px] text-[#94A3B8]">Verified tip transactions</p>
+        <div className="p-5">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-[#8C9098]">
+            Supporters
+          </p>
+          <p className="text-2xl font-bold font-mono text-[#16191D] mt-1">{tips.length}</p>
+          <p className="text-xs text-[#64686F] mt-0.5">Verified tip payments</p>
         </div>
 
-        <div className="zivana-card p-5 space-y-3">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-[#64748B]">Average Tip</span>
-            <span className="h-8 w-8 rounded-xl bg-[#FCE7F3] text-[#9D174D] flex items-center justify-center">
-              <MessageCircleHeart className="h-4 w-4" />
-            </span>
-          </div>
-          <p className="text-2xl font-extrabold font-mono text-[#0B1628]">
+        <div className="p-5">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-[#8C9098]">
+            Average Tip
+          </p>
+          <p className="text-2xl font-bold font-mono text-[#16191D] mt-1">
             {formatMoney(avgTip, 'NGN')}
           </p>
-          <p className="text-[11px] text-[#94A3B8]">Per supporter contribution</p>
+          <p className="text-xs text-[#64686F] mt-0.5">Per supporter contribution</p>
         </div>
       </div>
 
-      {/* Supporter Messages Feed */}
-      <div className="zivana-card p-6 sm:p-7 space-y-5">
-        <div className="flex items-center justify-between gap-3">
+      {/* Clean Shareable Link Card */}
+      <div className="rounded-2xl bg-white border border-[#E7E4DA] p-6 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="text-base font-extrabold text-[#0B1628]">Recent Fan Support &amp; Notes</h2>
-            <p className="text-xs text-[#64748B] mt-0.5">
-              Every tip and personal appreciation note from your audience appears here immediately.
+            <h2 className="text-sm font-bold text-[#16191D]">Direct Fan Support Link</h2>
+            <p className="text-xs text-[#64686F] mt-0.5">
+              Add to your Instagram bio, TikTok, X profile, WhatsApp Status, or YouTube description.
             </p>
           </div>
-          <span className="px-3 py-1 rounded-full bg-[#F3EFE6] text-[11px] font-bold text-[#0B1628]">
+          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#0D9488]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#0D9488]" /> Active
+          </span>
+        </div>
+
+        <div className="flex flex-col md:flex-row gap-2.5">
+          <input
+            type="text"
+            readOnly
+            value={supportUrl}
+            className="flex-1 h-10 px-3.5 rounded-lg bg-[#FAF9F6] border border-[#E5E2D9] font-mono text-xs text-[#16191D] focus:outline-none"
+          />
+          <div className="flex flex-wrap gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={copyLink}
+              className="h-10 px-4 rounded-lg bg-[#0B1628] hover:bg-[#162642] text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer transition"
+            >
+              {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+              {copied ? 'Copied' : 'Copy Link'}
+            </button>
+            <a
+              href={`/support/${handle}`}
+              target="_blank"
+              rel="noreferrer"
+              className="h-10 px-3.5 rounded-lg bg-white hover:bg-[#FAF9F6] border border-[#D8D4C8] text-[#16191D] text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition"
+            >
+              Preview <ExternalLink className="h-3.5 w-3.5" />
+            </a>
+            <a
+              href={`https://wa.me/?text=${encodeURIComponent(
+                `Support my work directly on ZivanaHub: ${supportUrl}`,
+              )}`}
+              target="_blank"
+              rel="noreferrer"
+              className="h-10 px-3.5 rounded-lg bg-white hover:bg-[#FAF9F6] border border-[#D8D4C8] text-[#16191D] text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition"
+            >
+              <Share2 className="h-3.5 w-3.5" /> WhatsApp
+            </a>
+          </div>
+        </div>
+      </div>
+
+      {/* Supporter Feed Table */}
+      <div className="rounded-2xl bg-white border border-[#E7E4DA] overflow-hidden">
+        <div className="px-6 py-4 border-b border-[#EFECE4] flex items-center justify-between">
+          <h2 className="text-sm font-bold text-[#16191D]">Recent Fan Support &amp; Notes</h2>
+          <span className="text-xs text-[#8C9098]">
             {tips.length} {tips.length === 1 ? 'entry' : 'entries'}
           </span>
         </div>
 
         {tips.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-[#DFDCD2] bg-[#FAF9F6] text-center py-14 px-6 space-y-3">
-            <span className="h-12 w-12 rounded-2xl bg-[#FEF3C7] text-[#B45309] mx-auto flex items-center justify-center">
-              <Heart className="h-5 w-5" />
-            </span>
-            <p className="text-sm font-extrabold text-[#0B1628]">No Fan Support received yet</p>
-            <p className="text-xs text-[#64748B] max-w-sm mx-auto leading-relaxed">
-              Share your link above on Instagram, X, or WhatsApp — every tip and appreciation note
-              will appear here instantly.
+          <div className="py-12 px-6 text-center space-y-2">
+            <Heart className="h-5 w-5 text-[#94A3B8] mx-auto" />
+            <p className="text-sm font-semibold text-[#16191D]">No Fan Support received yet</p>
+            <p className="text-xs text-[#64686F] max-w-sm mx-auto">
+              Share your link above — every tip and appreciation note will appear here instantly.
             </p>
           </div>
         ) : (
-          <div className="space-y-3">
+          <div className="divide-y divide-[#F2EFE8]">
             {tips.map((t) => {
               const note =
                 t.metadata?.tipMessage ||
@@ -272,51 +215,34 @@ export default function FanSupportDashboardPage() {
                   ? t.productTitle.split(':').slice(1).join(':').trim()
                   : '');
               const isAnon = t.customerName.toLowerCase().includes('anonymous');
-              const initials = t.customerName
-                .split(' ')
-                .slice(0, 2)
-                .map((w) => w[0])
-                .join('')
-                .toUpperCase();
-
               return (
                 <div
                   key={t.id}
-                  className="rounded-2xl bg-[#FAF9F6] border border-[#ECE9E0] hover:border-[#D6D1C2] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition"
+                  className="px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-[#FAF9F6] transition"
                 >
-                  <div className="flex items-start gap-3.5 min-w-0">
-                    <div className="h-10 w-10 rounded-full bg-[#0B1628] text-[#5EEAD4] text-xs font-extrabold flex items-center justify-center shrink-0">
-                      {initials || 'FS'}
-                    </div>
-                    <div className="space-y-1.5 min-w-0">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <span className="text-sm font-extrabold text-[#0B1628]">
-                          {t.customerName}
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="text-sm font-semibold text-[#16191D]">{t.customerName}</span>
+                      {isAnon && (
+                        <span className="px-2 py-0.5 rounded-md bg-[#F2F0EA] text-[10.5px] font-medium text-[#64686F]">
+                          Anonymous
                         </span>
-                        {isAnon && (
-                          <span className="px-2 py-0.5 rounded-full bg-white border border-[#E5E2D9] text-[10px] font-bold text-[#64748B]">
-                            Anonymous
-                          </span>
-                        )}
-                        <span className="text-[11px] font-mono text-[#94A3B8]">
-                          {t.reference} &middot; {t.createdAt}
-                        </span>
-                      </div>
-                      {note ? (
-                        <p className="text-xs sm:text-[13px] text-[#334155] bg-white border border-[#ECE9E0] rounded-xl px-3.5 py-2 italic">
-                          &ldquo;{note}&rdquo;
-                        </p>
-                      ) : (
-                        <p className="text-xs text-[#64748B]">Sent direct Fan Support</p>
                       )}
+                      <span className="text-[11px] font-mono text-[#8C9098]">
+                        {t.reference} &middot; {t.createdAt}
+                      </span>
                     </div>
+                    {note ? (
+                      <p className="text-xs text-[#475569] italic">&ldquo;{note}&rdquo;</p>
+                    ) : (
+                      <p className="text-xs text-[#8C9098]">Direct Fan Support</p>
+                    )}
                   </div>
-
-                  <div className="sm:text-right shrink-0 pl-13 sm:pl-0">
-                    <span className="inline-block px-3 py-1 rounded-full bg-[#E6F8F5] text-[#0D9488] text-sm font-extrabold font-mono">
+                  <div className="sm:text-right shrink-0">
+                    <p className="text-sm font-bold font-mono text-[#0D9488]">
                       +{formatMoney(t.netNgn, 'NGN')}
-                    </span>
-                    <p className="text-[11px] font-mono text-[#94A3B8] mt-1">
+                    </p>
+                    <p className="text-[11px] font-mono text-[#8C9098]">
                       Gross {formatMoney(t.grossNgn, 'NGN')} &middot; Fee {formatMoney(t.feeNgn, 'NGN')}
                     </p>
                   </div>

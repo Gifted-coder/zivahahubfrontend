@@ -77,7 +77,9 @@ export default function DisputesPage() {
     <div className="space-y-6">
       <div>
         <div className="flex items-baseline gap-2.5">
-          <h1 className="text-[26px] font-bold tracking-tight text-[#16191D]">Disputes</h1>
+          <h1 className="ed-serif text-[28px] sm:text-[32px] font-extrabold tracking-tight text-[#0B1628] leading-[1.12]">
+            Order <span className="ed-dash-accent">Disputes.</span>
+          </h1>
           <span className="text-lg font-semibold text-[#8C9098] font-mono">{items.length}</span>
         </div>
         <p className="text-[13.5px] text-[#64686F] mt-0.5">

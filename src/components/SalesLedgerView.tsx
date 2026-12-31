@@ -93,7 +93,16 @@ export function SalesLedgerView({
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <div className="flex items-baseline gap-2.5">
-            <h1 className="text-[26px] font-bold tracking-tight text-[#16191D]">{title}</h1>
+            <h1 className="ed-serif text-[28px] sm:text-[32px] font-extrabold tracking-tight text-[#0B1628] leading-[1.12]">
+              {title.includes(' ') ? (
+                <>
+                  {title.split(' ').slice(0, -1).join(' ')}{' '}
+                  <span className="ed-dash-accent">{title.split(' ').slice(-1)[0]}.</span>
+                </>
+              ) : (
+                <span className="ed-dash-accent">{title}.</span>
+              )}
+            </h1>
             <span className="text-lg font-semibold text-[#8C9098] font-mono">{items.length}</span>
           </div>
           <p className="text-[13.5px] text-[#64686F] mt-0.5">{subtitle}</p>
@@ -145,11 +154,11 @@ export function SalesLedgerView({
         </div>
       )}
 
-      {/* Search & Export Toolbar */}
-      <div className="zivana-card p-5 space-y-5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+      {/* Search & Export Toolbar + High-Contrast Table */}
+      <div className="rounded-2xl bg-white border border-[#E7E4DA] overflow-hidden">
+        <div className="px-6 py-4 border-b border-[#EFECE4] flex flex-wrap items-center justify-between gap-3">
           <div className="relative flex-1 min-w-[220px] max-w-md">
-            <Search className="h-4 w-4 text-[#8C9098] absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <Search className="h-4 w-4 text-[#64748B] absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={query}
@@ -159,7 +168,7 @@ export function SalesLedgerView({
                   ? 'Search by reference, customer, email, or product...'
                   : 'Search by product, customer, or reference...'
               }
-              className="w-full h-10 pl-9 pr-4 rounded-xl bg-[#FAF9F6] border border-[#E7E4DA] text-xs focus:outline-none focus:border-[#001F3F]"
+              className="w-full h-10 pl-10 pr-4 rounded-lg bg-[#FAF9F6] border border-[#DFDCD1] text-[13px] text-[#0B1628] placeholder:text-[#64748B] focus:outline-none focus:border-[#0B1628] focus:bg-white transition"
             />
           </div>
 
@@ -167,7 +176,7 @@ export function SalesLedgerView({
             <button
               type="button"
               onClick={handleExportCsv}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#16191D] hover:bg-[#001F3F] text-white text-xs font-semibold transition cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#0B1628] hover:bg-[#162642] text-white text-xs font-semibold transition cursor-pointer"
             >
               <Download className="h-3.5 w-3.5" />
               Export CSV
@@ -176,7 +185,7 @@ export function SalesLedgerView({
               <button
                 type="button"
                 onClick={handlePrintStatement}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#FAF9F6] border border-[#E7E4DA] hover:border-[#001F3F] text-[#16191D] text-xs font-semibold transition cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-white border border-[#D8D4C8] hover:bg-[#FAF9F6] text-[#0B1628] text-xs font-semibold transition cursor-pointer"
               >
                 <FileText className="h-3.5 w-3.5" />
                 Sales Statement
@@ -186,62 +195,81 @@ export function SalesLedgerView({
         </div>
 
         {loading ? (
-          <div className="py-12 text-center text-xs text-[#8C9098]">Loading records...</div>
+          <div className="py-12 text-center text-sm text-[#475569]">Loading records...</div>
         ) : visible.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-[#DFDCD2] bg-[#FAF9F6] py-14 px-6 text-center space-y-2.5">
-            <span className="h-11 w-11 rounded-xl bg-[#EFEBF7] text-[#5B3CC4] inline-flex items-center justify-center mx-auto">
-              <Receipt className="h-5 w-5" />
-            </span>
-            <p className="text-sm font-bold text-[#16191D]">
-              {variant === 'orders' ? 'No orders match these filters' : 'No sales match these filters'}
-            </p>
-            <p className="text-xs text-[#64686F] max-w-sm mx-auto">
-              {items.length === 0
-                ? 'Share your storefront checkout link to start receiving verified sales and instant receipts.'
-                : 'Try clearing your search filter or switching the status tab above.'}
-            </p>
+          <div className="p-6">
+            <div className="rounded-xl border border-dashed border-[#DFDCD2] bg-[#FAF9F6] py-12 px-6 text-center space-y-2.5">
+              <span className="h-11 w-11 rounded-xl bg-[#F2F0EA] text-[#0B1628] inline-flex items-center justify-center mx-auto">
+                <Receipt className="h-5 w-5" />
+              </span>
+              <p className="text-sm font-bold text-[#0B1628]">
+                {variant === 'orders' ? 'No orders match these filters' : 'No sales match these filters'}
+              </p>
+              <p className="text-xs text-[#475569] max-w-sm mx-auto">
+                {items.length === 0
+                  ? 'Share your storefront checkout link to start receiving verified sales and instant receipts.'
+                  : 'Try clearing your search filter or switching the status tab above.'}
+              </p>
+            </div>
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
+            <table className="w-full text-left">
               <thead>
-                <tr className="border-b border-[#ECE9E0] text-[#8C9098] uppercase tracking-wider text-[10.5px]">
-                  <th className="pb-3 font-semibold">Reference</th>
-                  <th className="pb-3 font-semibold">Buyer</th>
-                  <th className="pb-3 font-semibold">Product</th>
-                  <th className="pb-3 font-semibold">Channel</th>
-                  <th className="pb-3 font-semibold">Gross</th>
-                  <th className="pb-3 font-semibold">Net Proceeds</th>
-                  <th className="pb-3 font-semibold">Status</th>
-                  <th className="pb-3 font-semibold text-right">Date</th>
+                <tr className="border-b border-[#ECE9E0] bg-[#FAF9F6] text-[#475569] uppercase tracking-wider text-[11px] font-bold">
+                  <th className="py-3.5 pl-6 pr-3">Reference</th>
+                  <th className="py-3.5 px-3">Buyer</th>
+                  <th className="py-3.5 px-3">Product</th>
+                  <th className="py-3.5 px-3">Channel</th>
+                  <th className="py-3.5 px-3">Gross</th>
+                  <th className="py-3.5 px-3">Net Proceeds</th>
+                  <th className="py-3.5 px-3">Status</th>
+                  <th className="py-3.5 pl-3 pr-6 text-right">Date</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#F2EFE8]">
+              <tbody className="divide-y divide-[#F0EDE5]">
                 {visible.map((s) => (
-                  <tr key={s.id} className="hover:bg-[#FAF9F6]">
-                    <td className="py-3.5 font-mono font-semibold text-[#16191D]">{s.reference}</td>
-                    <td className="py-3.5">
-                      <p className="font-semibold text-[#16191D]">{s.customerName}</p>
-                      <p className="text-[11px] text-[#8C9098]">{s.customerEmail}</p>
+                  <tr key={s.id} className="hover:bg-[#FAF9F6] transition">
+                    <td className="py-4 pl-6 pr-3 font-mono text-[13px] font-bold text-[#0B1628] whitespace-nowrap">
+                      {s.reference}
                     </td>
-                    <td className="py-3.5 text-[#4B4F56]">{s.productTitle}</td>
-                    <td className="py-3.5 text-[#64686F]">{s.paymentMethod}</td>
-                    <td className="py-3.5 font-mono text-[#64686F]">{formatMoney(s.grossNgn, 'NGN')}</td>
-                    <td className="py-3.5 font-mono font-bold text-[#001F3F]">
+                    <td className="py-4 px-3">
+                      <p className="text-[13.5px] font-bold text-[#0B1628] leading-snug">
+                        {s.customerName}
+                      </p>
+                      <p className="text-xs text-[#475569] mt-0.5">{s.customerEmail}</p>
+                    </td>
+                    <td className="py-4 px-3 text-[13px] font-medium text-[#1E293B]">
+                      {s.productTitle}
+                    </td>
+                    <td className="py-4 px-3 text-[13px] font-medium text-[#334155] whitespace-nowrap">
+                      {s.paymentMethod}
+                    </td>
+                    <td className="py-4 px-3 font-mono text-[13px] font-medium text-[#334155] whitespace-nowrap">
+                      {formatMoney(s.grossNgn, 'NGN')}
+                    </td>
+                    <td className="py-4 px-3 font-mono text-[13.5px] font-bold text-[#0B1628] whitespace-nowrap">
                       {formatMoney(s.netNgn, 'NGN')}
                     </td>
-                    <td className="py-3.5">
+                    <td className="py-4 px-3">
                       <span
-                        className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${
+                        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold capitalize ${
                           s.status === 'paid'
-                            ? 'bg-[#E8EEF5] text-[#001F3F]'
-                            : 'bg-[#FDF1E8] text-[#D97736]'
+                            ? 'bg-[#E6F8F5] text-[#0D9488]'
+                            : 'bg-[#FEF3C7] text-[#B45309]'
                         }`}
                       >
+                        <span
+                          className={`h-1.5 w-1.5 rounded-full ${
+                            s.status === 'paid' ? 'bg-[#0D9488]' : 'bg-[#D97706]'
+                          }`}
+                        />
                         {s.status}
                       </span>
                     </td>
-                    <td className="py-3.5 text-right text-[#64686F]">{s.createdAt}</td>
+                    <td className="py-4 pl-3 pr-6 text-right font-mono text-[12.5px] font-medium text-[#334155] whitespace-nowrap">
+                      {s.createdAt}
+                    </td>
                   </tr>
                 ))}
               </tbody>

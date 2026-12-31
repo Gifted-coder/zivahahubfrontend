@@ -195,10 +195,10 @@ export default function ConnectedToolsPage() {
   ];
 
   return (
-    <div className="space-y-6 max-w-5xl">
+    <div className="space-y-6 w-full">
       <div>
-        <h1 className="text-[26px] font-bold tracking-tight text-[#16191D]">
-          Connected Tools &amp; Services
+        <h1 className="ed-serif text-[28px] sm:text-[32px] font-extrabold tracking-tight text-[#0B1628] leading-[1.12]">
+          Connected Tools &amp; <span className="ed-dash-accent">Services.</span>
         </h1>
         <p className="text-[13.5px] text-[#64686F] mt-0.5">
           Live payment, delivery, and customer receipt status synced with your ZivanaHub store settings.

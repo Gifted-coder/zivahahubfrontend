@@ -182,34 +182,70 @@ export default function SettingsPage() {
   };
 
   return (
-    <div className="max-w-5xl space-y-5">
-      <div>
-        <h1 className="text-[26px] font-bold tracking-tight text-[#16191D]">Settings</h1>
-        <p className="text-[13.5px] text-[#64686F] mt-0.5">
-          Manage your ZivanaHub account, storefront link, file delivery, settlement bank, and preferences.
-        </p>
+    <div className="w-full space-y-6">
+      {/* Header + Live Workspace Status Chips */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-[0.14em] text-[#0D9488]">
+            <SlidersHorizontal className="h-3.5 w-3.5" /> Workspace Configuration
+          </span>
+          <h1 className="ed-serif text-[28px] sm:text-[32px] font-extrabold tracking-tight text-[#0B1628] leading-[1.12] mt-0.5">
+            Workspace <span className="ed-dash-accent">Settings.</span>
+          </h1>
+          <p className="text-[13.5px] text-[#64748B] mt-0.5">
+            Manage your ZivanaHub account, storefront link, file delivery, settlement bank, and
+            preferences.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-[#E6DEC8] text-xs font-bold text-[#0B1628]">
+            <Crown className="h-3.5 w-3.5 text-[#D97736]" /> {planName} Plan
+          </span>
+          <span
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold ${
+              settings.kycStatus === 'APPROVED'
+                ? 'bg-[#E6F8F5] text-[#0D9488]'
+                : 'bg-[#FEF3C7] text-[#B45309]'
+            }`}
+          >
+            <BadgeCheck className="h-3.5 w-3.5" />
+            {settings.kycStatus === 'APPROVED' ? 'KYC Verified' : 'KYC Pending'}
+          </span>
+          {handle && (
+            <Link
+              href={`/${handle}`}
+              target="_blank"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#0B1628] hover:bg-[#162642] text-white text-xs font-bold transition"
+            >
+              Visit Store <ArrowRight className="h-3.5 w-3.5 text-[#5EEAD4]" />
+            </Link>
+          )}
+        </div>
       </div>
 
       {/* 2-Pane Tabbed Settings Container */}
-      <div className="zivana-card overflow-hidden flex flex-col md:flex-row min-h-[560px]">
+      <div className="zivana-card overflow-hidden grid grid-cols-1 md:grid-cols-12 min-h-[580px]">
         {/* Left Navigation Rail */}
-        <aside className="w-full md:w-64 shrink-0 bg-[#FAF9F6] border-b md:border-b-0 md:border-r border-[#ECE9E0] p-4 flex flex-col justify-between gap-4">
-          <div className="space-y-4">
+        <aside className="md:col-span-4 lg:col-span-3 bg-[#FAF9F6] border-b md:border-b-0 md:border-r border-[#ECE9E0] p-5 flex flex-col justify-between gap-5">
+          <div className="space-y-5">
             {/* Workspace Identity Header */}
-            <div className="flex items-center gap-3 px-2 pt-1">
-              <div className="h-9 w-9 rounded-full bg-gradient-to-br from-[#001F3F] to-[#D97736] text-white text-xs font-bold flex items-center justify-center shrink-0">
+            <div className="rounded-2xl bg-[#0B1628] text-white p-3.5 flex items-center gap-3">
+              <div className="h-10 w-10 rounded-xl bg-[#14B8A6] text-[#051336] text-xs font-extrabold flex items-center justify-center shrink-0">
                 {initials}
               </div>
               <div className="min-w-0">
-                <p className="text-xs font-bold text-[#16191D] truncate">
+                <p className="text-xs font-extrabold text-white truncate">
                   {settings.studioName || 'Your Store'}
                 </p>
-                <p className="text-[11px] text-[#64686F] truncate">{planName} Plan</p>
+                <p className="text-[11px] text-[#5EEAD4] font-semibold truncate">
+                  {planName} Workspace
+                </p>
               </div>
             </div>
 
             {/* Tab Buttons */}
-            <nav className="flex md:flex-col gap-1 overflow-x-auto md:overflow-visible pb-1 md:pb-0">
+            <nav className="flex md:flex-col gap-1.5 overflow-x-auto md:overflow-visible pb-1 md:pb-0">
               {tabs.map((tab) => {
                 const Icon = tab.icon;
                 const active = activeTab === tab.id;
@@ -218,13 +254,15 @@ export default function SettingsPage() {
                     key={tab.id}
                     type="button"
                     onClick={() => setActiveTab(tab.id)}
-                    className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold whitespace-nowrap transition cursor-pointer ${
+                    className={`flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer ${
                       active
-                        ? 'bg-white text-[#001F3F] shadow-xs border border-[#E7E4DA]'
-                        : 'text-[#555961] hover:bg-black/[0.04]'
+                        ? 'bg-[#0B1628] text-white shadow-xs'
+                        : 'text-[#475569] hover:bg-[#EFECE3] hover:text-[#0B1628]'
                     }`}
                   >
-                    <Icon className={`h-4 w-4 shrink-0 ${active ? 'text-[#001F3F]' : 'text-[#8C9098]'}`} />
+                    <Icon
+                      className={`h-4 w-4 shrink-0 ${active ? 'text-[#5EEAD4]' : 'text-[#8C9098]'}`}
+                    />
                     {tab.label}
                   </button>
                 );
@@ -232,14 +270,14 @@ export default function SettingsPage() {
             </nav>
           </div>
 
-          <div className="hidden md:flex items-center justify-between gap-2 px-2 pt-3 border-t border-[#ECE9E0] text-[11px] text-[#8C9098]">
-            <span>Workspace</span>
-            <span className="font-mono text-[#4B4F56] truncate">{handle || 'store'}</span>
+          <div className="hidden md:flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-white border border-[#ECE9E0] text-[11px] text-[#64748B]">
+            <span className="font-semibold">Handle</span>
+            <span className="font-mono font-bold text-[#0B1628] truncate">/{handle || 'store'}</span>
           </div>
         </aside>
 
         {/* Right Active Settings Pane */}
-        <div className="flex-1 p-6 md:p-8 flex flex-col justify-between gap-6 bg-white">
+        <div className="md:col-span-8 lg:col-span-9 p-6 md:p-9 flex flex-col justify-between gap-6 bg-white min-w-0">
           {/* ACCOUNT TAB */}
           {activeTab === 'account' && (
             <div className="space-y-6">

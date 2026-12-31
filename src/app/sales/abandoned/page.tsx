@@ -108,8 +108,8 @@ export default function AbandonedCheckoutsPage() {
       <div className="space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h1 className="text-[26px] font-bold tracking-tight text-[#16191D]">
-              Abandoned Checkouts
+            <h1 className="ed-serif text-[28px] sm:text-[32px] font-extrabold tracking-tight text-[#0B1628] leading-[1.12]">
+              Abandoned <span className="ed-dash-accent">Checkouts.</span>
             </h1>
             <p className="text-[13.5px] text-[#64686F] mt-0.5">
               Incomplete orders where a customer started checkout without finishing payment.

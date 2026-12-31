@@ -62,7 +62,9 @@ export default function ReferralsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-[26px] font-bold tracking-tight text-[#16191D]">Refer &amp; Earn</h1>
+        <h1 className="ed-serif text-[28px] sm:text-[32px] font-extrabold tracking-tight text-[#0B1628] leading-[1.12]">
+          Refer &amp; <span className="ed-dash-accent">Earn.</span>
+        </h1>
         <p className="text-[13.5px] text-[#64686F] mt-0.5">
           Invite other creators to launch their studio on ZivanaHub and earn{' '}
           <strong>{formatMoney(data?.bonusPerCreatorNgn || 2500, 'NGN')}</strong> for every creator
