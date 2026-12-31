@@ -40,6 +40,9 @@ export const metadata: Metadata = {
   title: 'ZivanaHub — Creator Commerce & Digital Storefront Studio',
   description:
     'Turn your knowledge into global digital income. Sell ebooks, video courses, UI kits, 1:1 bookings & paid communities with instant delivery and T+1 bank payouts.',
+  verification: {
+    google: 'eKukjB4tdQZXVH1m2N59GzwSB9Uxj0rqSs1iINPN7eU',
+  },
   openGraph: {
     type: 'website',
     siteName: 'ZivanaHub',
