@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { Suspense } from 'react';
 import { Caveat, Fraunces, Geist, Geist_Mono, Plus_Jakarta_Sans } from 'next/font/google';
 import './globals.css';
 import { AppProvider } from '@/components/AppContext';
@@ -75,7 +76,9 @@ export default function RootLayout({
     >
       <body className="min-h-full">
         <AppProvider>
-          <AppShell>{children}</AppShell>
+          <Suspense fallback={<div className="min-h-screen bg-[#F7F6F2]" />}>
+            <AppShell>{children}</AppShell>
+          </Suspense>
         </AppProvider>
       </body>
     </html>
