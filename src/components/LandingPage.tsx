@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { apiFetch } from '@/lib/api';
 import {
   ArrowRight,
   Award,
@@ -616,6 +617,28 @@ export function LandingPage() {
   const [liveIdx, setLiveIdx] = useState(0);
   const [formatIdx, setFormatIdx] = useState(0);
   const [navScrolled, setNavScrolled] = useState(false);
+  const [apiPlans, setApiPlans] = useState<
+    {
+      key: string;
+      name: string;
+      tagline: string;
+      monthlyNgn: number;
+      maxProducts: number;
+      salesFeePercent?: number;
+      fanSupportFeePercent?: number;
+      recommended?: boolean;
+    }[]
+  >([]);
+
+  useEffect(() => {
+    apiFetch<{ items?: any[] }>('/plans')
+      .then((res) => {
+        if (Array.isArray(res?.items) && res.items.length > 0) {
+          setApiPlans(res.items);
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -2258,7 +2281,30 @@ export function LandingPage() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {PRICING_PLANS.map((plan) => (
+            {(apiPlans.length > 0
+              ? apiPlans.map((p, idx) => {
+                  const fallback = PRICING_PLANS[idx] || PRICING_PLANS[0];
+                  const salesFee = p.salesFeePercent ?? 5;
+                  const supportFee = p.fanSupportFeePercent ?? 5;
+                  return {
+                    name: p.name,
+                    price: p.monthlyNgn === 0 ? '₦0' : `₦${Number(p.monthlyNgn).toLocaleString()}`,
+                    period: '/month',
+                    desc: p.tagline || fallback.desc,
+                    highlight: Boolean(p.recommended),
+                    cta: p.monthlyNgn === 0 ? 'Start for free' : `Launch ${p.name}`,
+                    href: `/signup?plan=${p.key}`,
+                    features: [
+                      p.maxProducts < 0
+                        ? 'Unlimited digital products & e-books'
+                        : `Up to ${p.maxProducts} digital products & e-books`,
+                      `${salesFee}% transaction fee on sales · ${supportFee}% on Fan Support`,
+                      ...fallback.features.slice(2),
+                    ],
+                  };
+                })
+              : PRICING_PLANS
+            ).map((plan) => (
               <div
                 key={plan.name}
                 className={`rounded-3xl p-7 flex flex-col justify-between transition ${plan.highlight
