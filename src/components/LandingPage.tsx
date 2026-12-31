@@ -240,7 +240,7 @@ const PRICING_PLANS = [
       'Instant automated file delivery',
       'T+1 bank payouts',
     ],
-    cta: 'Start for free',
+    cta: 'Start selling',
     href: '/signup',
     highlight: false,
   },
@@ -728,7 +728,7 @@ export function LandingPage() {
               Sign in
             </Link>
             <Link href="/signup" className="ed-btn-ink">
-              Start for free &rarr;
+              Start selling &rarr;
             </Link>
             <button
               type="button"
@@ -835,7 +835,7 @@ export function LandingPage() {
                 Sign in
               </Link>
               <Link href="/signup" className="ed-btn-ink flex-1 text-center text-xs py-2.5">
-                Start for free
+                Start selling
               </Link>
             </div>
           </div>
@@ -2292,7 +2292,7 @@ export function LandingPage() {
                     period: '/month',
                     desc: p.tagline || fallback.desc,
                     highlight: Boolean(p.recommended),
-                    cta: p.monthlyNgn === 0 ? 'Start for free' : `Launch ${p.name}`,
+                    cta: p.monthlyNgn === 0 ? 'Start selling' : `Launch ${p.name}`,
                     href: `/signup?plan=${p.key}`,
                     features: [
                       p.maxProducts < 0

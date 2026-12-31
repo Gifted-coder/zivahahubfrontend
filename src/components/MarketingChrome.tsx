@@ -65,7 +65,7 @@ export function MarketingNavbar({
             Sign in
           </Link>
           <Link href="/signup" className="ed-btn-ink">
-            Start for free &rarr;
+            Start selling &rarr;
           </Link>
           <button
             type="button"
@@ -97,7 +97,7 @@ export function MarketingNavbar({
               Sign in
             </Link>
             <Link href="/signup" className="ed-btn-ink flex-1 text-center text-xs py-2.5">
-              Start for free
+              Start selling
             </Link>
           </div>
         </div>
