@@ -4,7 +4,8 @@ export default function OrdersPage() {
   return (
     <SalesLedgerView
       title="Orders"
-      subtitle="Completed and clearing customer orders with automatic fulfilment status"
+      subtitle="Click any order to track payment references, fulfilment, and buyer delivery status"
+      variant="orders"
     />
   );
 }

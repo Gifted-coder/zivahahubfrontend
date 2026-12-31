@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Plus, Search, Star, Trash2 } from 'lucide-react';
+import { Package, Plus, Search, Star, Trash2 } from 'lucide-react';
 import { apiFetch, formatMoney, resolveAssetUrl } from '@/lib/api';
 import { useApp } from './AppContext';
 
@@ -131,8 +131,27 @@ export function ProductsCatalog({ featuredOnly = false }: { featuredOnly?: boole
                 </tr>
               ) : items.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="py-8 text-center text-[#8C9098]">
-                    No products found.
+                  <td colSpan={7} className="py-12">
+                    <div className="rounded-2xl border border-dashed border-[#DFDCD2] bg-[#FAF9F6] py-10 px-6 text-center space-y-3">
+                      <span className="h-11 w-11 rounded-xl bg-[#FCEBEC] text-[#C23B4B] inline-flex items-center justify-center mx-auto">
+                        <Package className="h-5 w-5" />
+                      </span>
+                      <p className="text-sm font-bold text-[#16191D]">
+                        {featuredOnly ? 'No featured products yet' : 'No published products yet'}
+                      </p>
+                      <p className="text-xs text-[#64686F] max-w-sm mx-auto">
+                        {featuredOnly
+                          ? 'Publish a digital product and star it to spotlight it at the top of your storefront.'
+                          : 'Publish your first ebook, course, template, or community pass to start selling.'}
+                      </p>
+                      <Link
+                        href="/products/new"
+                        className="inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-[#001F3F] hover:bg-[#00152B] text-white text-xs font-semibold transition"
+                      >
+                        <Plus className="h-3.5 w-3.5" />
+                        Create product
+                      </Link>
+                    </div>
                   </td>
                 </tr>
               ) : (
