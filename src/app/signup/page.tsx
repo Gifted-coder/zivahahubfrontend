@@ -325,7 +325,7 @@ export default function SignupPage() {
               </div>
 
               <div className="rounded-xl bg-[#061326]/80 border border-white/10 px-3.5 py-2.5 flex items-center justify-between text-xs font-mono">
-                <span className="text-white/90 truncate">zivanahub.com/{computedHandle}</span>
+                <span className="text-white/90 truncate">{computedHandle}.zivanahub.com</span>
                 <span
                   className={`text-[10px] font-sans font-extrabold ml-2 shrink-0 ${
                     handleStatus === 'taken' || handleStatus === 'reserved'
@@ -468,16 +468,16 @@ export default function SignupPage() {
                         Claim your storefront handle
                       </label>
                       <div className="flex items-center h-11 rounded-xl bg-[#FAF8F3] border border-[#E2D9C6] focus-within:border-[#001F3F] focus-within:bg-white overflow-hidden transition">
-                        <span className="px-3 text-xs font-mono text-[#6E768A] bg-[#F3EFE6] h-full flex items-center border-r border-[#E2D9C6]">
-                          zivanahub.com/
-                        </span>
                         <input
                           type="text"
                           value={storeHandle}
                           onChange={(e) => setStoreHandle(e.target.value)}
                           placeholder={computedHandle}
-                          className="flex-1 h-full px-3 text-sm font-mono font-semibold text-[#141D38] bg-transparent focus:outline-none"
+                          className="flex-1 h-full px-3 text-sm font-mono font-semibold text-[#141D38] bg-transparent focus:outline-none min-w-0"
                         />
+                        <span className="px-3 text-xs font-mono text-[#6E768A] bg-[#F3EFE6] h-full flex items-center border-l border-[#E2D9C6] shrink-0">
+                          .zivanahub.com
+                        </span>
                       </div>
                       {(handleStatus === 'taken' || handleStatus === 'reserved') && (
                         <div className="mt-1.5 flex items-center justify-between text-[11px] text-[#B91C1C]">
@@ -497,10 +497,21 @@ export default function SignupPage() {
                           )}
                         </div>
                       )}
-                      {handleStatus === 'available' && (
+                      {handleStatus === 'available' ? (
                         <p className="mt-1 text-[11px] font-bold text-[#0F766E]">
-                          ✓ zivanahub.com/{computedHandle} is available
+                          ✓ {computedHandle}.zivanahub.com is available{' '}
+                          <span className="font-normal text-[#6E768A]">
+                            (zivanahub.com/{computedHandle} also works)
+                          </span>
                         </p>
+                      ) : (
+                        handleStatus !== 'taken' &&
+                        handleStatus !== 'reserved' && (
+                          <p className="mt-1 text-[11px] text-[#6E768A]">
+                            Both <span className="font-mono">{computedHandle}.zivanahub.com</span> and{' '}
+                            <span className="font-mono">zivanahub.com/{computedHandle}</span> work automatically.
+                          </p>
+                        )
                       )}
                     </div>
 
