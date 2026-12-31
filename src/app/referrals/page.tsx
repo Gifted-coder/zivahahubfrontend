@@ -41,9 +41,19 @@ export default function ReferralsPage() {
     load();
   }, [load]);
 
+  const shareReferralUrl = data?.code
+    ? `${
+        typeof window !== 'undefined' &&
+        !window.location.hostname.includes('localhost') &&
+        !window.location.hostname.includes('127.0.0.1')
+          ? window.location.origin
+          : 'https://zivanahub.com'
+      }/signup?ref=${data.code}`
+    : '';
+
   const copyLink = async () => {
-    if (!data?.referralUrl) return;
-    await navigator.clipboard.writeText(data.referralUrl);
+    if (!shareReferralUrl) return;
+    await navigator.clipboard.writeText(shareReferralUrl);
     setCopied(true);
     notify('Referral link copied to clipboard!');
     setTimeout(() => setCopied(false), 2000);
@@ -78,7 +88,7 @@ export default function ReferralsPage() {
           <input
             type="text"
             readOnly
-            value={data?.referralUrl || 'Loading...'}
+            value={shareReferralUrl || 'Loading...'}
             className="flex-1 h-11 px-4 rounded-xl bg-white border border-[#DCE5F0] font-mono text-xs text-[#001F3F] font-semibold"
           />
           <button
@@ -88,10 +98,10 @@ export default function ReferralsPage() {
             {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
             {copied ? 'Copied!' : 'Copy Referral Link'}
           </button>
-          {data?.referralUrl && (
+          {shareReferralUrl && (
             <a
               href={`https://wa.me/?text=${encodeURIComponent(
-                `Launch your digital product storefront on ZivanaHub for free using my invite link: ${data.referralUrl}`,
+                `Launch your digital product storefront on ZivanaHub for free using my invite link: ${shareReferralUrl}`,
               )}`}
               target="_blank"
               rel="noreferrer"
