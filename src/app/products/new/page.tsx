@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import {
@@ -49,6 +49,9 @@ const PRODUCT_TYPE_CARDS = [
     title: 'Ebook / PDF Guide',
     desc: 'PDF playbooks, handbooks, workbooks, and EPUB publications.',
     deliveryType: 'Instant Download',
+    deliveryTag: 'Encrypted PDF / EPUB',
+    tint: '#E6F8F5',
+    color: '#0D9488',
     icon: BookOpen,
     popular: true,
   },
@@ -57,6 +60,9 @@ const PRODUCT_TYPE_CARDS = [
     title: 'Design Asset / UI Kit',
     desc: 'Figma design systems, icon packs, code kits, and ZIP bundles.',
     deliveryType: 'Instant Download',
+    deliveryTag: 'Instant ZIP Delivery',
+    tint: '#E0E7FF',
+    color: '#3730A3',
     icon: Layers,
   },
   {
@@ -64,6 +70,9 @@ const PRODUCT_TYPE_CARDS = [
     title: 'Hosted Online Course',
     desc: 'Structured video modules, drip schedules & auto E-Certificates.',
     deliveryType: 'Hosted Course',
+    deliveryTag: 'Course Player + Certs',
+    tint: '#FEF3C7',
+    color: '#B45309',
     icon: PlayCircle,
     popular: true,
   },
@@ -72,6 +81,9 @@ const PRODUCT_TYPE_CARDS = [
     title: 'Template & Document',
     desc: 'Notion workspaces, spreadsheets, slide decks, and SOPs.',
     deliveryType: 'Instant Download',
+    deliveryTag: 'File or Duplicate Link',
+    tint: '#ECFCCB',
+    color: '#3F6212',
     icon: FileText,
   },
   {
@@ -79,6 +91,9 @@ const PRODUCT_TYPE_CARDS = [
     title: 'Product Bundle',
     desc: 'Package multiple digital files or toolkits at one special price.',
     deliveryType: 'Instant Download',
+    deliveryTag: 'Multi-Asset Pack',
+    tint: '#FCE7F3',
+    color: '#9D174D',
     icon: Package,
   },
   {
@@ -86,6 +101,9 @@ const PRODUCT_TYPE_CARDS = [
     title: 'Paid Community',
     desc: 'Private Telegram & WhatsApp groups with automated invites.',
     deliveryType: 'Community Access',
+    deliveryTag: 'Auto Invite Bot',
+    tint: '#E0F2FE',
+    color: '#0369A1',
     icon: Users,
   },
   {
@@ -93,6 +111,9 @@ const PRODUCT_TYPE_CARDS = [
     title: 'Event Ticket / Masterclass',
     desc: 'Live workshops & webinars with scannable QR passes and check-in.',
     deliveryType: 'Event Ticket / QR Pass',
+    deliveryTag: 'Scannable QR Pass',
+    tint: '#F3E8FF',
+    color: '#6B21A8',
     icon: Ticket,
   },
   {
@@ -100,6 +121,9 @@ const PRODUCT_TYPE_CARDS = [
     title: '1:1 Booking / Coaching',
     desc: 'Paid consultations & calls with live calendar slot picking.',
     deliveryType: '1:1 Booking Slot',
+    deliveryTag: 'Live Slot Picker',
+    tint: '#FFEDD5',
+    color: '#C2410C',
     icon: Calendar,
   },
 ];
@@ -129,7 +153,8 @@ export default function NewProductPage() {
   const [pickedFormat, setPickedFormat] = useState(false);
   const [listingCurrency, setListingCurrency] = useState<CurrencyCode>('NGN');
   const [isFree, setIsFree] = useState(false);
-  const [leaveIntent, setLeaveIntent] = useState<'products' | 'change-format' | null>(null);
+  const [leaveIntent, setLeaveIntent] = useState<'products' | 'change-format' | { href: string } | null>(null);
+  const allowLeaveRef = useRef(false);
 
   const [digitalFile, setDigitalFile] = useState<UploadedAsset | null>(null);
   const [coverAsset, setCoverAsset] = useState<UploadedAsset | null>(null);
@@ -173,14 +198,47 @@ export default function NewProductPage() {
       Boolean(coverAsset));
 
   useEffect(() => {
-    if (!isDirty) return;
-    const handler = (e: BeforeUnloadEvent) => {
+    if (!pickedFormat || submitting) return;
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      if (allowLeaveRef.current) return;
       e.preventDefault();
       e.returnValue = '';
     };
-    window.addEventListener('beforeunload', handler);
-    return () => window.removeEventListener('beforeunload', handler);
-  }, [isDirty]);
+    const handleDocumentClick = (e: MouseEvent) => {
+      if (allowLeaveRef.current) return;
+      if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
+        return;
+      }
+      const target = e.target as HTMLElement | null;
+      const anchor = target?.closest('a[href]') as HTMLAnchorElement | null;
+      if (!anchor) return;
+      if (anchor.target && anchor.target !== '_self') return;
+      const rawHref = anchor.getAttribute('href');
+      if (!rawHref || rawHref.startsWith('#') || rawHref.startsWith('mailto:') || rawHref.startsWith('tel:')) {
+        return;
+      }
+      let nextUrl: URL;
+      try {
+        nextUrl = new URL(anchor.href, window.location.origin);
+      } catch {
+        return;
+      }
+      if (nextUrl.origin !== window.location.origin) return;
+      const currentPath = window.location.pathname;
+      if (nextUrl.pathname === currentPath) return;
+
+      e.preventDefault();
+      e.stopPropagation();
+      setLeaveIntent({ href: `${nextUrl.pathname}${nextUrl.search}${nextUrl.hash}` });
+    };
+
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    document.addEventListener('click', handleDocumentClick, true);
+    return () => {
+      window.removeEventListener('beforeunload', handleBeforeUnload);
+      document.removeEventListener('click', handleDocumentClick, true);
+    };
+  }, [pickedFormat, submitting]);
 
   const rawPrice = isFree ? 0 : Math.max(0, Number(form.priceNgn) || 0);
   const priceNum = Math.round(rawPrice * (NGN_PER_UNIT[listingCurrency] || 1));
@@ -253,6 +311,7 @@ export default function NewProductPage() {
           metadata: {
             listingCurrency,
             ...(isFree ? { isFree: true } : {}),
+            ...(form.deliveryType === 'Read-Only (No Download)' ? { readOnly: true } : {}),
             ...(digitalFile
               ? {
                   fileName: digitalFile.fileName,
@@ -275,6 +334,7 @@ export default function NewProductPage() {
           },
         }),
       });
+      allowLeaveRef.current = true;
       notify(`Published "${form.title}" to your ZivanaHub storefront!`);
       router.push('/products');
     } catch {
@@ -300,7 +360,7 @@ export default function NewProductPage() {
   ];
 
   const requestLeave = (intent: 'products' | 'change-format') => {
-    if (isDirty) {
+    if (pickedFormat) {
       setLeaveIntent(intent);
       return;
     }
@@ -310,23 +370,40 @@ export default function NewProductPage() {
 
   if (!pickedFormat) {
     return (
-      <div className="space-y-6 max-w-5xl">
-        <div>
-          <Link
-            href="/products"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#64686F] hover:text-[#001F3F] mb-2"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" /> Back to Products
-          </Link>
-          <h1 className="text-[26px] font-bold tracking-tight text-[#16191D]">
-            What are you selling?
-          </h1>
-          <p className="text-[13.5px] text-[#64686F] mt-0.5">
-            Choose a digital format below — buyers receive access automatically after paying.
-          </p>
+      <div className="w-full space-y-7">
+        {/* Header + Step Indicator */}
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-[#E7E4DA]">
+          <div className="space-y-2">
+            <Link
+              href="/products"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#64686F] hover:text-[#16191D] transition"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" /> Back to Products
+            </Link>
+            <h1 className="ed-serif text-[28px] sm:text-[32px] font-extrabold tracking-tight text-[#0B1628] leading-[1.12]">
+              What are you <span className="ed-dash-accent">selling?</span>
+            </h1>
+            <p className="text-[13.5px] text-[#64686F]">
+              Choose a digital format below — buyers receive access automatically after verified
+              checkout.
+            </p>
+          </div>
+
+          <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-white border border-[#E5E2D9] text-xs font-semibold self-start sm:self-auto">
+            <span className="h-5 w-5 rounded-md bg-[#0B1628] text-white text-[10.5px] font-bold inline-flex items-center justify-center">
+              1
+            </span>
+            <span className="text-[#16191D]">Choose format</span>
+            <ArrowRight className="h-3.5 w-3.5 text-[#94A3B8]" />
+            <span className="h-5 w-5 rounded-md bg-[#F2F0EA] text-[#8C9098] text-[10.5px] font-bold inline-flex items-center justify-center">
+              2
+            </span>
+            <span className="text-[#8C9098]">Details &amp; publish</span>
+          </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        {/* Balanced 2x4 Format Grid */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {PRODUCT_TYPE_CARDS.map((card) => {
             const Icon = card.icon;
             return (
@@ -341,30 +418,56 @@ export default function NewProductPage() {
                   }));
                   setPickedFormat(true);
                 }}
-                className="group text-left zivana-card p-6 hover:border-[#001F3F]/40 hover:shadow-md transition cursor-pointer flex flex-col justify-between gap-4"
+                className="group text-left rounded-2xl bg-white border border-[#E7E4DA] hover:border-[#0B1628] p-5 transition cursor-pointer flex flex-col justify-between gap-5"
               >
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between">
-                    <span className="h-10 w-10 rounded-xl bg-[#E8EEF5] text-[#001F3F] flex items-center justify-center group-hover:bg-[#001F3F] group-hover:text-white transition">
-                      <Icon className="h-5 w-5" />
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="h-10 w-10 rounded-xl bg-[#F5F3EE] border border-[#E7E4DA] text-[#0B1628] group-hover:bg-[#0B1628] group-hover:border-[#0B1628] group-hover:text-white flex items-center justify-center shrink-0 transition">
+                      <Icon className="h-4.5 w-4.5" />
                     </span>
-                    <ArrowRight className="h-4 w-4 text-[#8C9098] group-hover:text-[#001F3F] group-hover:translate-x-0.5 transition" />
+                    {card.popular ? (
+                      <span className="px-2 py-0.5 rounded-md bg-[#E6F8F5] text-[#0D9488] text-[10.5px] font-semibold">
+                        Popular
+                      </span>
+                    ) : (
+                      <ArrowRight className="h-4 w-4 text-[#B0B4BC] group-hover:text-[#0B1628] group-hover:translate-x-0.5 transition" />
+                    )}
                   </div>
+
                   <div>
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <h2 className="text-[15px] font-bold text-[#16191D]">{card.title}</h2>
-                      {card.popular && (
-                        <span className="px-2 py-0.5 rounded-full bg-[#001F3F] text-white text-[9.5px] font-bold">
-                          Popular
-                        </span>
-                      )}
-                    </div>
+                    <h2 className="text-[15px] font-bold text-[#16191D]">{card.title}</h2>
                     <p className="text-xs text-[#64686F] mt-1 leading-relaxed">{card.desc}</p>
                   </div>
+                </div>
+
+                <div className="pt-3.5 border-t border-[#F2EFE8] flex items-center justify-between gap-2 text-[11px]">
+                  <span className="font-medium text-[#8C9098]">{card.deliveryTag}</span>
+                  <span className="font-semibold text-[#16191D] group-hover:text-[#0D9488] inline-flex items-center gap-1 transition">
+                    Select <ArrowRight className="h-3 w-3" />
+                  </span>
                 </div>
               </button>
             );
           })}
+        </div>
+
+        {/* Calm Reassurance Footer Strip */}
+        <div className="rounded-xl bg-white border border-[#E7E4DA] px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 text-xs text-[#64686F]">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5">
+            <span className="inline-flex items-center gap-1.5">
+              <CheckCircle2 className="h-3.5 w-3.5 text-[#0D9488]" />
+              NGN, USD, GHS &amp; KES via Paystack
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <CheckCircle2 className="h-3.5 w-3.5 text-[#0D9488]" />
+              Instant automated delivery &amp; receipts
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <CheckCircle2 className="h-3.5 w-3.5 text-[#0D9488]" />
+              Automated T+1 bank payouts
+            </span>
+          </div>
+          <span className="font-semibold text-[#16191D]">Zero setup fees</span>
         </div>
       </div>
     );
@@ -382,8 +485,8 @@ export default function NewProductPage() {
             <ArrowLeft className="h-3.5 w-3.5" /> Back to Products
           </button>
           <div className="flex items-center gap-3 flex-wrap">
-            <h1 className="text-[26px] font-bold tracking-tight text-[#16191D]">
-              Add New {form.format}
+            <h1 className="ed-serif text-[28px] sm:text-[32px] font-extrabold tracking-tight text-[#0B1628] leading-[1.12]">
+              Add New <span className="ed-dash-accent">{form.format}.</span>
             </h1>
             <button
               type="button"
@@ -507,51 +610,71 @@ export default function NewProductPage() {
                 onChange={(e) => setForm({ ...form, deliveryType: e.target.value })}
                 className="w-full h-10 px-3.5 rounded-xl bg-[#FAF9F6] border border-[#E7E4DA] text-sm focus:outline-none focus:border-[#001F3F]"
               >
-                <option value="Instant Download">Instant Download</option>
-                <option value="Hosted Course">Hosted Course</option>
-                <option value="Community Access">Community Access</option>
-                <option value="Event Ticket / QR Pass">Event Ticket / QR Pass</option>
-                <option value="1:1 Booking Slot">1:1 Booking Slot</option>
-                <option value="External Redirect">External Redirect</option>
+                {(form.format === 'Ebooks'
+                  ? ['Instant Download', 'Read-Only (No Download)', 'External Redirect']
+                  : form.format === 'Courses'
+                  ? ['Hosted Course', 'Instant Download', 'External Redirect']
+                  : form.format === 'Communities'
+                  ? ['Community Access', 'External Redirect']
+                  : form.format === 'Bookings'
+                  ? ['1:1 Booking Slot', 'External Redirect']
+                  : form.format === 'Event Tickets'
+                  ? ['Event Ticket / QR Pass', 'External Redirect']
+                  : ['Instant Download', 'Read-Only (No Download)', 'External Redirect']
+                ).map((mode) => (
+                  <option key={mode} value={mode}>
+                    {mode}
+                  </option>
+                ))}
               </select>
             </div>
           </div>
 
-          {/* Billing Interval (One-Time vs Recurring Subscription) & Course Drip Schedule */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-xs font-semibold text-[#16191D] mb-1.5">
-                Billing Frequency
-              </label>
-              <select
-                value={form.billingInterval}
-                onChange={(e) => setForm({ ...form, billingInterval: e.target.value })}
-                className="w-full h-10 px-3.5 rounded-xl bg-[#FAF9F6] border border-[#E7E4DA] text-sm focus:outline-none focus:border-[#001F3F]"
-              >
-                <option value="one_time">One-Time Payment</option>
-                <option value="monthly">Monthly Subscription (Auto-Renew)</option>
-                <option value="yearly">Yearly Subscription (Auto-Renew)</option>
-              </select>
+          {form.deliveryType === 'Read-Only (No Download)' && (
+            <div className="rounded-xl bg-[#E8EEF5] border border-[#D4DFEC] px-4 py-3 text-xs text-[#001F3F]">
+              <strong>Read-Only Anti-Piracy Mode:</strong> Buyers read your PDF directly inside
+              ZivanaHub&apos;s protected browser reader with downloads disabled and their email +
+              order reference watermarked on screen.
             </div>
+          )}
 
-            {form.format === 'Courses' && (
+          {/* Billing Interval (Subscriptions) & Course Drip Schedule */}
+          {(form.format === 'Communities' || form.format === 'Courses') && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="block text-xs font-semibold text-[#16191D] mb-1.5">
-                  Lesson Drip Schedule
+                  Billing Frequency
                 </label>
                 <select
-                  value={form.dripIntervalDays}
-                  onChange={(e) => setForm({ ...form, dripIntervalDays: e.target.value })}
+                  value={form.billingInterval}
+                  onChange={(e) => setForm({ ...form, billingInterval: e.target.value })}
                   className="w-full h-10 px-3.5 rounded-xl bg-[#FAF9F6] border border-[#E7E4DA] text-sm focus:outline-none focus:border-[#001F3F]"
                 >
-                  <option value="0">Unlock all lessons immediately</option>
-                  <option value="1">Drip 1 module every day</option>
-                  <option value="3">Drip 1 module every 3 days</option>
-                  <option value="7">Drip 1 module every 7 days (Weekly)</option>
+                  <option value="one_time">One-Time Payment</option>
+                  <option value="monthly">Monthly Subscription (Auto-Renew)</option>
+                  <option value="yearly">Yearly Subscription (Auto-Renew)</option>
                 </select>
               </div>
-            )}
-          </div>
+
+              {form.format === 'Courses' && (
+                <div>
+                  <label className="block text-xs font-semibold text-[#16191D] mb-1.5">
+                    Lesson Drip Schedule
+                  </label>
+                  <select
+                    value={form.dripIntervalDays}
+                    onChange={(e) => setForm({ ...form, dripIntervalDays: e.target.value })}
+                    className="w-full h-10 px-3.5 rounded-xl bg-[#FAF9F6] border border-[#E7E4DA] text-sm focus:outline-none focus:border-[#001F3F]"
+                  >
+                    <option value="0">Unlock all lessons immediately</option>
+                    <option value="1">Drip 1 module every day</option>
+                    <option value="3">Drip 1 module every 3 days</option>
+                    <option value="7">Drip 1 module every 7 days (Weekly)</option>
+                  </select>
+                </div>
+              )}
+            </div>
+          )}
 
           {/* Digital File Upload (Ebook PDF, EPUB, ZIP, etc.) */}
           <div className="space-y-3 pt-1">
@@ -912,8 +1035,15 @@ export default function NewProductPage() {
                 onClick={() => {
                   const target = leaveIntent;
                   setLeaveIntent(null);
-                  if (target === 'change-format') setPickedFormat(false);
-                  else router.push('/products');
+                  if (target === 'change-format') {
+                    setPickedFormat(false);
+                  } else if (typeof target === 'object' && target.href) {
+                    allowLeaveRef.current = true;
+                    router.push(target.href);
+                  } else {
+                    allowLeaveRef.current = true;
+                    router.push('/products');
+                  }
                 }}
                 className="px-5 py-2 rounded-full bg-[#E11D48] hover:bg-[#BE123C] text-white text-xs font-bold cursor-pointer"
               >
