@@ -928,11 +928,11 @@ export function LandingPage() {
           }}
         />
 
-        <div className="ed-wrap relative z-10 py-16 lg:py-24 w-full">
-          <div className="max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-[11px] font-extrabold uppercase tracking-[0.14em] text-[#F5C542] mb-6">
-              <span className="h-2 w-2 rounded-full bg-[#14B8A6]" />
-              Creator Commerce &middot; Courses &middot; Paid Communities
+        <div className="ed-wrap relative z-10 w-full">
+          <div className="max-w-2xl pt-9 pb-14 sm:py-16 lg:py-24">
+            <div className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-[9.5px] sm:text-[11px] font-extrabold uppercase tracking-[0.06em] sm:tracking-[0.14em] text-[#F5C542] mb-6 whitespace-nowrap max-w-full">
+              <span className="h-1.5 w-1.5 sm:h-2 sm:w-2 rounded-full bg-[#14B8A6] shrink-0" />
+              <span>Creator Commerce &middot; Courses &middot; Paid Communities</span>
             </div>
 
             <h1
