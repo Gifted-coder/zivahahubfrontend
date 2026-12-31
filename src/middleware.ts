@@ -1,6 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server';
 
-const RESERVED_SUBDOMAINS = new Set(['www', 'app', 'admin', 'api', 'shops', 'mail']);
+const RESERVED_SUBDOMAINS = new Set([
+  'www',
+  'app',
+  'admin',
+  'controlcenter',
+  'api',
+  'shops',
+  'mail',
+]);
 const TUNNEL_SUFFIXES = [
   '.ngrok-free.dev',
   '.ngrok-free.app',
