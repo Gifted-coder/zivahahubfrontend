@@ -440,7 +440,7 @@ export default function StorefrontCustomizerPage() {
           <p className="text-[13.5px] text-[#64686F] mt-0.5">
             Everything buyers see at{' '}
             <span className="font-mono font-semibold text-[#16191D]">
-              zivanahub.com/{cleanHandle}
+              {cleanHandle}.zivanahub.com
             </span>
             . Changes go live as soon as you save.
           </p>
@@ -485,15 +485,15 @@ export default function StorefrontCustomizerPage() {
                 Store link
               </label>
               <div className="flex items-center h-10 rounded-xl bg-[#FAF9F6] border border-[#E7E4DA] focus-within:border-[#001F3F] overflow-hidden">
-                <span className="px-3 text-xs font-mono text-[#8C9098] bg-[#F2F0EA] h-full flex items-center border-r border-[#E7E4DA]">
-                  zivanahub.com/
-                </span>
                 <input
                   type="text"
                   value={config.handle}
                   onChange={(e) => setConfig({ ...config, handle: e.target.value })}
-                  className="flex-1 h-full px-3 text-sm font-mono bg-transparent focus:outline-none"
+                  className="flex-1 h-full px-3 text-sm font-mono bg-transparent focus:outline-none min-w-0"
                 />
+                <span className="px-3 text-xs font-mono text-[#8C9098] bg-[#F2F0EA] h-full flex items-center border-l border-[#E7E4DA] shrink-0">
+                  .zivanahub.com
+                </span>
               </div>
               <p className="text-[11px] text-[#8C9098] mt-1">
                 Letters, numbers, dots and dashes only.
@@ -1006,7 +1006,7 @@ export default function StorefrontCustomizerPage() {
                 </div>
                 <div className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#F7F6F2] border border-[#ECE9E0] text-[10px] font-mono text-[#64686F]">
                   <Lock className="h-2.5 w-2.5" />
-                  {config.customDomain || `zivanahub.com/${cleanHandle}`}
+                  {config.customDomain || `${cleanHandle}.zivanahub.com`}
                 </div>
                 <Link
                   href={`/${cleanHandle}`}
@@ -1055,7 +1055,7 @@ export default function StorefrontCustomizerPage() {
                   {THEME_PRESETS.find((t) => t.id === config.storeTheme)?.name || 'Editorial'}
                 </span>
                 <span className="px-2.5 py-0.5 rounded-full bg-white/15 font-mono text-[11px]">
-                  zivanahub.com/{cleanHandle}
+                  {cleanHandle}.zivanahub.com
                 </span>
               </div>
               <div className="flex items-center gap-2">

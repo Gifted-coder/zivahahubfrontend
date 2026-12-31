@@ -121,6 +121,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     '/referrals',
     '/milestones',
     '/connected-tools',
+    '/billing',
     '/settings',
     '/roadmap',
     '/launchpad',
@@ -739,7 +740,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               className="hidden xl:inline-flex items-center gap-2 h-9 px-3.5 rounded-full bg-white border border-[#E7E4DA] text-xs font-medium text-[#16191D] hover:border-[#001F3F]/40 transition"
             >
               <span className="h-2 w-2 rounded-full bg-[#2A9D8F]" />
-              <span>{creator.storeSlug}</span>
+              <span>{storeHandle ? `${storeHandle}.zivanahub.com` : 'zivanahub.com'}</span>
               <ExternalLink className="h-3 w-3 text-[#8C9098]" />
             </Link>
 
