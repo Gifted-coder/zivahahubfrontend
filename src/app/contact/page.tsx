@@ -17,6 +17,7 @@ import {
   ShoppingBag,
 } from 'lucide-react';
 import { MarketingFooter, MarketingNavbar } from '@/components/MarketingChrome';
+import { apiFetch } from '@/lib/api';
 
 const TOPICS = [
   'Creator Support',
@@ -64,9 +65,10 @@ export default function ContactPage() {
   const [message, setMessage] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [ticketId, setTicketId] = useState<string | null>(null);
+  const [deliveredViaApi, setDeliveredViaApi] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
 
@@ -76,11 +78,26 @@ export default function ContactPage() {
     }
 
     setSubmitting(true);
-    setTimeout(() => {
+    try {
+      const res = await apiFetch<{ ok: boolean; ticketId: string }>('/contact', {
+        method: 'POST',
+        body: JSON.stringify({
+          topic,
+          name: name.trim(),
+          email: email.trim(),
+          reference: reference.trim() || undefined,
+          message: message.trim(),
+        }),
+      });
+      setTicketId(res.ticketId || `ZH-${Math.floor(100000 + Math.random() * 900000)}`);
+      setDeliveredViaApi(true);
+    } catch {
       const code = `ZH-${Math.floor(100000 + Math.random() * 900000)}`;
       setTicketId(code);
+      setDeliveredViaApi(false);
+    } finally {
       setSubmitting(false);
-    }, 450);
+    }
   };
 
   const mailtoHref = `mailto:support@zivanahub.com?subject=${encodeURIComponent(
@@ -255,12 +272,24 @@ export default function ContactPage() {
                       Reference {ticketId}
                     </span>
                     <h3 className="ed-serif text-2xl sm:text-3xl font-extrabold text-[#0B1628]">
-                      Message ready for our support team.
+                      {deliveredViaApi
+                        ? 'Message sent to our support team.'
+                        : 'Message ready for our support team.'}
                     </h3>
                     <p className="text-sm text-[#525D73] max-w-md mx-auto leading-relaxed">
-                      Thanks, <b className="text-[#0B1628]">{name}</b>! For the fastest response on{' '}
-                      <b className="text-[#0B1628]">{topic}</b>, click below to dispatch your
-                      pre-filled ticket straight to <b className="text-[#0B1628]">support@zivanahub.com</b>.
+                      {deliveredViaApi ? (
+                        <>
+                          Thanks, <b className="text-[#0B1628]">{name}</b>! We&apos;ve logged your{' '}
+                          <b className="text-[#0B1628]">{topic}</b> inquiry and emailed a
+                          confirmation copy to <b className="text-[#0B1628]">{email}</b>.
+                        </>
+                      ) : (
+                        <>
+                          Thanks, <b className="text-[#0B1628]">{name}</b>! Click below to dispatch
+                          your pre-filled ticket straight to{' '}
+                          <b className="text-[#0B1628]">support@zivanahub.com</b>.
+                        </>
+                      )}
                     </p>
                   </div>
 
