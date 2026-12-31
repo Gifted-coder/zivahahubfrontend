@@ -351,6 +351,9 @@ export function MarketingFooter() {
             <Link href="/about" className="hover:text-white transition">
               About Us
             </Link>
+            <Link href="/contact" className="hover:text-white transition">
+              Contact Us
+            </Link>
             <Link href="/privacy" className="hover:text-white transition">
               Privacy Policy
             </Link>

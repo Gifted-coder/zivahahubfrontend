@@ -67,7 +67,7 @@ export const CREATOR_GUIDES: CreatorGuide[] = [
         heading: '4. Connect verified bank payouts & multi-currency checkout',
         paragraphs: [
           'Head to Settings and enter your 10-digit NUBAN bank account. ZivanaHub verifies your account name live via Paystack and creates your dedicated subaccount for automated T+1 bank splits.',
-          'Buyers can switch seamlessly between NGN, USD, GBP, GHS, and KES and pay via local cards, Bank Transfer, USSD, Stripe, or Flutterwave.',
+          'Buyers can switch seamlessly between NGN, USD, GHS, and KES and pay via local cards, Bank Transfer, USSD, or international cards via Paystack.',
         ],
       },
       {
@@ -122,7 +122,7 @@ export const CREATOR_GUIDES: CreatorGuide[] = [
         id: 'sell-borderless',
         heading: '3. Price in Naira, collect globally',
         paragraphs: [
-          'Set your base price in NGN on ZivanaHub and let international buyers toggle to USD, GBP, GHS, or KES right on your storefront. Payments route smoothly through Paystack, Stripe, and Flutterwave and settle into your local bank.',
+          'Set your base price in NGN on ZivanaHub and let international buyers toggle to USD, GHS, or KES right on your storefront. Payments route smoothly through Paystack and settle into your local bank.',
         ],
       },
     ],
