@@ -10,6 +10,7 @@ import {
   ShoppingBag,
   Users,
   Plug,
+  Crown,
   Settings,
   Store,
   Tag,
@@ -82,6 +83,7 @@ function getBreadcrumbs(pathname: string): string[] {
   if (pathname === '/referrals') return ['Refer & Earn'];
   if (pathname === '/milestones') return ['Milestones & Plaques'];
   if (pathname === '/connected-tools') return ['Workspace', 'Connected Tools'];
+  if (pathname === '/billing') return ['Workspace', 'Plan & Billing'];
   if (pathname === '/settings') return ['Workspace', 'Settings'];
   if (pathname === '/roadmap') return ['Workspace', 'Roadmap'];
   if (pathname === '/launchpad') return ['Setup Launchpad'];
@@ -240,7 +242,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <ExternalLink className="h-3 w-3" />
             </Link>
             <Link
-              href="/pricing"
+              href="/billing"
               className="px-2 py-0.5 rounded-full bg-[#E8EEF5] text-[#001F3F] text-[10px] font-extrabold uppercase tracking-wider hover:bg-[#DAE5F2]"
             >
               {planName} Plan
@@ -566,6 +568,25 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <Plug className="h-3.5 w-3.5" />
               </span>
               {!collapsed && <span>Connected Tools</span>}
+            </Link>
+
+            <Link
+              href="/billing"
+              onClick={() => setMobileOpen(false)}
+              className={`flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-[13.5px] font-medium transition ${
+                isExact('/billing')
+                  ? 'bg-white text-[#16191D] shadow-xs border border-[#E7E4DA]'
+                  : 'text-[#4B4F56] hover:bg-black/[0.04]'
+              }`}
+            >
+              <span
+                className={`h-6 w-6 rounded-lg flex items-center justify-center shrink-0 ${
+                  isExact('/billing') ? 'bg-[#001F3F] text-white' : 'text-[#64686F]'
+                }`}
+              >
+                <Crown className="h-3.5 w-3.5" />
+              </span>
+              {!collapsed && <span>Plan &amp; Billing</span>}
             </Link>
 
             <Link
