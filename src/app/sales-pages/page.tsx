@@ -127,7 +127,13 @@ export default function SalesPagesBuilderPage() {
 
   const activeProduct = products.find((p) => p.id === selectedId) || null;
   const liveUrl = activeProduct
-    ? `${typeof window !== 'undefined' ? window.location.origin : ''}/p/${storeHandle}/${activeProduct.slug}`
+    ? `${
+        typeof window !== 'undefined' &&
+        !window.location.hostname.includes('localhost') &&
+        !window.location.hostname.includes('127.0.0.1')
+          ? window.location.origin
+          : 'https://zivanahub.com'
+      }/p/${storeHandle}/${activeProduct.slug}`
     : '';
 
   const handleSave = async (e: React.FormEvent) => {
