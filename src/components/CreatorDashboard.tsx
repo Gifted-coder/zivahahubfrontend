@@ -325,10 +325,10 @@ export function CreatorDashboard() {
         method: 'POST',
         body: JSON.stringify({ amountNgn: 25000 }),
       });
-      notify('Payout request submitted to Moniepoint MFB (••••••4821)');
+      notify('Payout request submitted to your verified payout bank');
       loadDashboard();
-    } catch {
-      notify('Payout queued in preview mode');
+    } catch (err: any) {
+      notify(err?.message || 'Link a payout bank in Settings before requesting a payout');
     }
   };
 
@@ -450,7 +450,7 @@ export function CreatorDashboard() {
               </div>
               <div className="flex items-center justify-between text-[10px] font-mono text-[#001F3F]/80">
                 <span>T+1 AUTO</span>
-                <span>••4821</span>
+                <span>VERIFIED</span>
               </div>
             </div>
           </div>

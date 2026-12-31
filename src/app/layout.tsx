@@ -4,6 +4,7 @@ import { Caveat, Fraunces, Geist, Geist_Mono, Plus_Jakarta_Sans } from 'next/fon
 import './globals.css';
 import { AppProvider } from '@/components/AppContext';
 import { AppShell } from '@/components/AppShell';
+import { CookieBanner } from '@/components/CookieBanner';
 
 const geistSans = Geist({
   variable: '--font-geist-sans',
@@ -79,6 +80,7 @@ export default function RootLayout({
           <Suspense fallback={<div className="min-h-screen bg-[#F7F6F2]" />}>
             <AppShell>{children}</AppShell>
           </Suspense>
+          <CookieBanner />
         </AppProvider>
       </body>
     </html>

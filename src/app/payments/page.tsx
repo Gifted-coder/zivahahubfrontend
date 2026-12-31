@@ -90,9 +90,9 @@ const EMPTY_PAYMENTS: PaymentsData = {
   verifiedPayments: { count: 0, peakDay: 'No payments yet', delta: '0 verified', matrix: [0, 0, 0, 0, 0, 0, 0] },
   bankPayoutsSummary: {
     count: 0,
-    bankName: 'Moniepoint MFB',
-    accountMask: '••••••4821',
-    status: 'Ready',
+    bankName: 'No payout bank linked',
+    accountMask: '—',
+    status: 'Not linked',
     matrix: [0, 0, 0, 0, 0, 0, 0],
   },
   payouts: [],
@@ -149,7 +149,11 @@ export default function PaymentsPage() {
         method: 'POST',
         body: JSON.stringify({ amountNgn: Number(payoutAmount) || 25000 }),
       });
-      notify(`Payout of ${formatMoney(Number(payoutAmount) || 25000, 'NGN')} queued to Moniepoint MFB`);
+      notify(
+        `Payout of ${formatMoney(Number(payoutAmount) || 25000, 'NGN')} queued to ${
+          data.bankPayoutsSummary.bankName || 'your verified bank'
+        }`,
+      );
       setPayoutModal(false);
       loadPayments();
     } catch {

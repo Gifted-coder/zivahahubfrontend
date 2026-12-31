@@ -30,9 +30,9 @@ interface SettingsModel {
 export default function SettingsPage() {
   const { notify } = useApp();
   const [settings, setSettings] = useState<SettingsModel>({
-    creatorName: 'Kemi Adebayo',
-    studioName: 'Zivana Creative Studio',
-    storeSlug: 'zivanahub.com/kemi',
+    creatorName: '',
+    studioName: '',
+    storeSlug: '',
     defaultCurrency: 'NGN',
     payoutBank: '',
     payoutAccountMask: '',

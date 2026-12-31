@@ -99,10 +99,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [creator, setCreator] = useState<ActiveCreator>({
-    fullName: 'Kemi Adebayo',
-    role: 'Owner',
-    studioName: 'Zivana Creative Studio',
-    storeSlug: 'zivanahub.com/kemi',
+    fullName: '',
+    role: 'Creator',
+    studioName: 'Your Studio',
+    storeSlug: '',
   });
   const [planName, setPlanName] = useState<string>('Starter');
 
