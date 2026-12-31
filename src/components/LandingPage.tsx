@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { apiFetch, formatMoney, resolveAssetUrl } from '@/lib/api';
+import { apiFetch, formatMoney, getAuthToken, resolveAssetUrl } from '@/lib/api';
 import {
   ArrowRight,
   Award,
@@ -617,6 +617,7 @@ export function LandingPage() {
   const [liveIdx, setLiveIdx] = useState(0);
   const [formatIdx, setFormatIdx] = useState(0);
   const [navScrolled, setNavScrolled] = useState(false);
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [apiPlans, setApiPlans] = useState<
     {
       key: string;
@@ -714,6 +715,7 @@ export function LandingPage() {
   }, []);
 
   useEffect(() => {
+    setIsLoggedIn(Boolean(getAuthToken()));
     const onScroll = () => setNavScrolled(window.scrollY > 24);
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -783,12 +785,20 @@ export function LandingPage() {
 
           {/* Right Auth CTAs */}
           <div className="flex items-center gap-2">
-            <Link href="/login" className="ed-btn-link hidden sm:inline-block">
-              Sign in
-            </Link>
-            <Link href="/signup" className="ed-btn-ink">
-              Start selling &rarr;
-            </Link>
+            {isLoggedIn ? (
+              <Link href="/dashboard" className="ed-btn-ink">
+                Dashboard &rarr;
+              </Link>
+            ) : (
+              <>
+                <Link href="/login" className="ed-btn-link hidden sm:inline-block">
+                  Sign in
+                </Link>
+                <Link href="/signup" className="ed-btn-ink">
+                  Start selling &rarr;
+                </Link>
+              </>
+            )}
             <button
               type="button"
               aria-label="Toggle menu"
@@ -890,12 +900,24 @@ export function LandingPage() {
               Pricing
             </Link>
             <div className="pt-2 flex gap-2">
-              <Link href="/login" className="ed-btn-paper flex-1 text-center text-xs py-2.5">
-                Sign in
-              </Link>
-              <Link href="/signup" className="ed-btn-ink flex-1 text-center text-xs py-2.5">
-                Start selling
-              </Link>
+              {isLoggedIn ? (
+                <Link
+                  href="/dashboard"
+                  onClick={() => setMobileMenu(false)}
+                  className="ed-btn-ink flex-1 text-center text-xs py-2.5"
+                >
+                  Go to Dashboard &rarr;
+                </Link>
+              ) : (
+                <>
+                  <Link href="/login" className="ed-btn-paper flex-1 text-center text-xs py-2.5">
+                    Sign in
+                  </Link>
+                  <Link href="/signup" className="ed-btn-ink flex-1 text-center text-xs py-2.5">
+                    Start selling
+                  </Link>
+                </>
+              )}
             </div>
           </div>
         )}

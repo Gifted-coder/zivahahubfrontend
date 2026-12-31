@@ -1,8 +1,9 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Check, Menu, Sparkles, X } from 'lucide-react';
+import { getAuthToken } from '@/lib/api';
 
 export function MarketingNavbar({
   active,
@@ -12,6 +13,11 @@ export function MarketingNavbar({
   rightSlot?: React.ReactNode;
 }) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+
+  useEffect(() => {
+    setIsLoggedIn(Boolean(getAuthToken()));
+  }, []);
 
   return (
     <header className="ed-nav">
@@ -61,12 +67,20 @@ export function MarketingNavbar({
 
         <div className="flex items-center gap-2">
           {rightSlot}
-          <Link href="/login" className="ed-btn-link hidden sm:inline-block">
-            Sign in
-          </Link>
-          <Link href="/signup" className="ed-btn-ink">
-            Start selling &rarr;
-          </Link>
+          {isLoggedIn ? (
+            <Link href="/dashboard" className="ed-btn-ink">
+              Dashboard &rarr;
+            </Link>
+          ) : (
+            <>
+              <Link href="/login" className="ed-btn-link hidden sm:inline-block">
+                Sign in
+              </Link>
+              <Link href="/signup" className="ed-btn-ink">
+                Start selling &rarr;
+              </Link>
+            </>
+          )}
           <button
             type="button"
             aria-label="Toggle menu"
@@ -93,12 +107,24 @@ export function MarketingNavbar({
             Demo Store
           </Link>
           <div className="pt-2 flex gap-2">
-            <Link href="/login" className="ed-btn-paper flex-1 text-center text-xs py-2.5">
-              Sign in
-            </Link>
-            <Link href="/signup" className="ed-btn-ink flex-1 text-center text-xs py-2.5">
-              Start selling
-            </Link>
+            {isLoggedIn ? (
+              <Link
+                href="/dashboard"
+                onClick={() => setMobileOpen(false)}
+                className="ed-btn-ink flex-1 text-center text-xs py-2.5"
+              >
+                Go to Dashboard &rarr;
+              </Link>
+            ) : (
+              <>
+                <Link href="/login" className="ed-btn-paper flex-1 text-center text-xs py-2.5">
+                  Sign in
+                </Link>
+                <Link href="/signup" className="ed-btn-ink flex-1 text-center text-xs py-2.5">
+                  Start selling
+                </Link>
+              </>
+            )}
           </div>
         </div>
       )}
