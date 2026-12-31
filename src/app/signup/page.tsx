@@ -106,6 +106,10 @@ export default function SignupPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [agreedTerms, setAgreedTerms] = useState(true);
+  const [workspaceRole, setWorkspaceRole] = useState<'creator' | 'collaborator' | 'customer'>(
+    'creator',
+  );
   const [storeHandle, setStoreHandle] = useState('');
   const [selectedCurrency, setSelectedCurrency] = useState<CurrencyCode>('NGN');
   const [role, setRole] = useState('Digital Creator');
@@ -199,14 +203,20 @@ export default function SignupPage() {
     hasLetter &&
     hasNumber &&
     passwordsMatch &&
+    agreedTerms &&
     handleStatus !== 'taken' &&
     handleStatus !== 'reserved' &&
     handleStatus !== 'checking';
 
-  const handleFinish = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const submitRegistration = async (destination?: 'dashboard' | 'storefront' | 'library') => {
     setSubmitting(true);
     try {
+      const effectiveRole =
+        workspaceRole === 'customer'
+          ? 'Customer'
+          : workspaceRole === 'collaborator'
+          ? 'Team Collaborator'
+          : role;
       const res = await apiFetch<{ token?: string }>('/auth/signup', {
         method: 'POST',
         body: JSON.stringify({
@@ -216,7 +226,7 @@ export default function SignupPage() {
           studioName: `${fullName.trim().split(' ')[0]}'s Studio`,
           storeHandle: computedHandle,
           currency: selectedCurrency,
-          role,
+          role: effectiveRole,
           productFormats: formats,
           stage,
           referral,
@@ -224,13 +234,26 @@ export default function SignupPage() {
       });
       if (res.token) setAuthToken(res.token);
       setCurrency(selectedCurrency);
-      notify(`Welcome to ZivanaHub, ${fullName.trim().split(' ')[0]}!`);
-      router.push('/dashboard');
+      if (destination === 'library' || workspaceRole === 'customer') {
+        notify(`Welcome, ${fullName.trim().split(' ')[0]}! Opening your Buyer Library.`);
+        router.push(`/library?email=${encodeURIComponent(email.trim().toLowerCase())}`);
+      } else if (destination === 'storefront') {
+        notify(`Welcome, ${fullName.trim().split(' ')[0]}! Customize your storefront anytime.`);
+        router.push('/storefront');
+      } else {
+        notify(`Welcome to ZivanaHub, ${fullName.trim().split(' ')[0]}!`);
+        router.push('/dashboard');
+      }
     } catch {
       notify('Could not create account — check email or database connection');
     } finally {
       setSubmitting(false);
     }
+  };
+
+  const handleFinish = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await submitRegistration('storefront');
   };
 
   return (
@@ -582,6 +605,26 @@ export default function SignupPage() {
                     )}
                   </div>
 
+                  <label className="flex items-start gap-2.5 pt-1 cursor-pointer text-xs text-[#525D73]">
+                    <input
+                      type="checkbox"
+                      checked={agreedTerms}
+                      onChange={(e) => setAgreedTerms(e.target.checked)}
+                      className="mt-0.5 h-4 w-4 accent-[#001F3F] cursor-pointer"
+                    />
+                    <span>
+                      I agree to ZivanaHub&apos;s{' '}
+                      <Link href="/terms" className="font-bold text-[#001F3F] underline">
+                        Terms &amp; Conditions
+                      </Link>{' '}
+                      and{' '}
+                      <Link href="/privacy" className="font-bold text-[#001F3F] underline">
+                        Privacy Policy
+                      </Link>
+                      .
+                    </span>
+                  </label>
+
                   <div className="pt-2">
                     <button
                       type="button"
@@ -589,7 +632,7 @@ export default function SignupPage() {
                       onClick={() => setStep(2)}
                       className="w-full h-12 rounded-xl bg-[#001F3F] hover:bg-[#0B335C] disabled:opacity-45 text-white text-sm font-extrabold inline-flex items-center justify-center gap-2 shadow-md transition cursor-pointer"
                     >
-                      Continue to Studio Setup
+                      Continue to Role Selection
                       <ArrowRight className="h-4 w-4" />
                     </button>
                   </div>
@@ -603,73 +646,126 @@ export default function SignupPage() {
                       How will you use <span className="italic text-[#0D9488]">ZivanaHub?</span>
                     </h1>
                     <p className="text-sm text-[#525D73] mt-1">
-                      We’ll pre-configure your dashboard widgets and automations to match.
+                      Choose your workspace role — you can always switch or upgrade later.
                     </p>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    {ROLES.map((item) => {
-                      const Icon = item.icon;
-                      const active = role === item.id;
+                  {/* 3-Card Workspace Role Selector */}
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    {(
+                      [
+                        {
+                          id: 'creator' as const,
+                          title: "I'm a Creator",
+                          desc: 'Publish digital products, courses, bookings & collect verified payouts.',
+                        },
+                        {
+                          id: 'collaborator' as const,
+                          title: 'Team Collaborator',
+                          desc: 'Join an existing ZivanaHub studio as admin, support, or editor.',
+                        },
+                        {
+                          id: 'customer' as const,
+                          title: "I'm a Customer",
+                          desc: 'Access purchased ebooks, courses, QR passes & downloads.',
+                        },
+                      ]
+                    ).map((opt) => {
+                      const active = workspaceRole === opt.id;
                       return (
                         <button
-                          key={item.id}
+                          key={opt.id}
                           type="button"
-                          onClick={() => setRole(item.id)}
+                          onClick={() => setWorkspaceRole(opt.id)}
                           className={`text-left p-4 rounded-2xl border transition cursor-pointer ${
                             active
                               ? 'bg-[#001F3F] text-white border-[#001F3F] shadow-md'
                               : 'bg-[#FAF8F3] text-[#141D38] border-[#E6DEC8] hover:border-[#0D9488]'
                           }`}
                         >
-                          <div className="flex items-center justify-between mb-2">
-                            <span
-                              className={`h-8 w-8 rounded-xl flex items-center justify-center ${
-                                active ? 'bg-white/15 text-[#F5C542]' : 'bg-white text-[#001F3F]'
-                              }`}
-                            >
-                              <Icon className="h-4 w-4" />
-                            </span>
-                            {active && <Check className="h-4 w-4 text-[#5EEAD4]" />}
+                          <div className="flex items-center justify-between mb-1.5">
+                            <span className="text-xs font-extrabold">{opt.title}</span>
+                            {active && <Check className="h-4 w-4 text-[#5EEAD4] shrink-0" />}
                           </div>
-                          <p className="text-sm font-extrabold">{item.title}</p>
                           <p
-                            className={`text-[11.5px] mt-0.5 leading-snug ${
+                            className={`text-[11px] leading-snug ${
                               active ? 'text-white/75' : 'text-[#525D73]'
                             }`}
                           >
-                            {item.desc}
+                            {opt.desc}
                           </p>
                         </button>
                       );
                     })}
                   </div>
 
-                  <div>
-                    <p className="text-xs font-extrabold text-[#141D38] mb-2">
-                      What do you want to sell first? (Select all that apply)
-                    </p>
-                    <div className="flex flex-wrap gap-2">
-                      {PRODUCT_FORMATS.map((f) => {
-                        const active = formats.includes(f);
-                        return (
-                          <button
-                            key={f}
-                            type="button"
-                            onClick={() => toggleFormat(f)}
-                            className={`px-3.5 py-1.5 rounded-full text-xs font-bold border transition cursor-pointer ${
-                              active
-                                ? 'bg-[#E6F8F5] text-[#0F766E] border-[#0D9488]'
-                                : 'bg-[#FAF8F3] text-[#525D73] border-[#E6DEC8] hover:text-[#141D38]'
-                            }`}
-                          >
-                            {active ? '✓ ' : '+ '}
-                            {f}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
+                  {workspaceRole === 'creator' && (
+                    <>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        {ROLES.map((item) => {
+                          const Icon = item.icon;
+                          const active = role === item.id;
+                          return (
+                            <button
+                              key={item.id}
+                              type="button"
+                              onClick={() => setRole(item.id)}
+                              className={`text-left p-3.5 rounded-2xl border transition cursor-pointer ${
+                                active
+                                  ? 'bg-[#001F3F] text-white border-[#001F3F] shadow-md'
+                                  : 'bg-[#FAF8F3] text-[#141D38] border-[#E6DEC8] hover:border-[#0D9488]'
+                              }`}
+                            >
+                              <div className="flex items-center justify-between mb-1.5">
+                                <span
+                                  className={`h-7 w-7 rounded-lg flex items-center justify-center ${
+                                    active ? 'bg-white/15 text-[#F5C542]' : 'bg-white text-[#001F3F]'
+                                  }`}
+                                >
+                                  <Icon className="h-3.5 w-3.5" />
+                                </span>
+                                {active && <Check className="h-3.5 w-3.5 text-[#5EEAD4]" />}
+                              </div>
+                              <p className="text-xs font-extrabold">{item.title}</p>
+                              <p
+                                className={`text-[11px] mt-0.5 leading-snug ${
+                                  active ? 'text-white/75' : 'text-[#525D73]'
+                                }`}
+                              >
+                                {item.desc}
+                              </p>
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      <div>
+                        <p className="text-xs font-extrabold text-[#141D38] mb-2">
+                          What do you want to sell first? (Select all that apply)
+                        </p>
+                        <div className="flex flex-wrap gap-2">
+                          {PRODUCT_FORMATS.map((f) => {
+                            const active = formats.includes(f);
+                            return (
+                              <button
+                                key={f}
+                                type="button"
+                                onClick={() => toggleFormat(f)}
+                                className={`px-3.5 py-1.5 rounded-full text-xs font-bold border transition cursor-pointer ${
+                                  active
+                                    ? 'bg-[#E6F8F5] text-[#0F766E] border-[#0D9488]'
+                                    : 'bg-[#FAF8F3] text-[#525D73] border-[#E6DEC8] hover:text-[#141D38]'
+                                }`}
+                              >
+                                {active ? '✓ ' : '+ '}
+                                {f}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    </>
+                  )}
 
                   <div className="pt-2 flex items-center gap-3">
                     <button
@@ -679,14 +775,44 @@ export default function SignupPage() {
                     >
                       Back
                     </button>
-                    <button
-                      type="button"
-                      onClick={() => setStep(3)}
-                      className="flex-1 h-11 rounded-xl bg-[#001F3F] hover:bg-[#0B335C] text-white text-sm font-extrabold inline-flex items-center justify-center gap-2 transition cursor-pointer"
-                    >
-                      Next: Launch Stage
-                      <ArrowRight className="h-4 w-4" />
-                    </button>
+                    {workspaceRole === 'creator' ? (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => setStep(3)}
+                          className="flex-1 h-11 rounded-xl bg-[#001F3F] hover:bg-[#0B335C] text-white text-sm font-extrabold inline-flex items-center justify-center gap-2 transition cursor-pointer"
+                        >
+                          Continue to Store Setup
+                          <ArrowRight className="h-4 w-4" />
+                        </button>
+                        <button
+                          type="button"
+                          disabled={submitting}
+                          onClick={() => submitRegistration('dashboard')}
+                          className="h-11 px-4 rounded-xl bg-white border border-[#E2D9C6] hover:border-[#001F3F] text-xs font-bold text-[#001F3F] cursor-pointer disabled:opacity-50"
+                        >
+                          Skip
+                        </button>
+                      </>
+                    ) : (
+                      <button
+                        type="button"
+                        disabled={submitting}
+                        onClick={() =>
+                          submitRegistration(
+                            workspaceRole === 'customer' ? 'library' : 'dashboard',
+                          )
+                        }
+                        className="flex-1 h-11 rounded-xl bg-[#001F3F] hover:bg-[#0B335C] text-white text-sm font-extrabold inline-flex items-center justify-center gap-2 transition cursor-pointer disabled:opacity-60"
+                      >
+                        {submitting
+                          ? 'Setting up account...'
+                          : workspaceRole === 'customer'
+                          ? 'Continue as Customer'
+                          : 'Continue as Collaborator'}
+                        <ArrowRight className="h-4 w-4" />
+                      </button>
+                    )}
                   </div>
                 </div>
               )}
@@ -756,7 +882,7 @@ export default function SignupPage() {
                     </div>
                   </div>
 
-                  <div className="pt-2 flex items-center gap-3">
+                  <div className="pt-2 flex flex-wrap items-center gap-3">
                     <button
                       type="button"
                       onClick={() => setStep(2)}
@@ -770,7 +896,15 @@ export default function SignupPage() {
                       className="flex-1 h-12 rounded-xl bg-[#0D9488] hover:bg-[#0F766E] text-white text-sm font-extrabold inline-flex items-center justify-center gap-2 shadow-md transition cursor-pointer disabled:opacity-60"
                     >
                       <Sparkles className="h-4 w-4 text-[#F5C542]" />
-                      {submitting ? 'Creating your studio...' : 'Launch My ZivanaHub Studio'}
+                      {submitting ? 'Creating your studio...' : 'Set Up My Storefront'}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={submitting}
+                      onClick={() => submitRegistration('dashboard')}
+                      className="h-12 px-4 rounded-xl bg-white border border-[#E2D9C6] hover:border-[#001F3F] text-xs font-bold text-[#001F3F] cursor-pointer disabled:opacity-50"
+                    >
+                      Skip to Dashboard
                     </button>
                   </div>
                 </div>

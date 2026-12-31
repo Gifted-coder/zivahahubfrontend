@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
   ArrowRight,
@@ -71,6 +71,15 @@ export default function BuyerLibraryPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [filter, setFilter] = useState<'all' | 'download' | 'course' | 'pass' | 'community'>('all');
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const preset = new URLSearchParams(window.location.search).get('email');
+    if (preset && preset.includes('@')) {
+      setEmail(preset);
+      lookup(preset);
+    }
+  }, []);
 
   const lookup = async (targetEmail: string) => {
     const clean = targetEmail.trim().toLowerCase();
