@@ -2526,6 +2526,12 @@ export function LandingPage() {
               <Link href="/roadmap" className="block text-slate-300 hover:text-[#5EEAD4]">
                 Product Roadmap
               </Link>
+              <Link href="/blog" className="block text-slate-300 hover:text-[#5EEAD4]">
+                Creator Guides
+              </Link>
+              <Link href="/library" className="block text-slate-300 hover:text-[#5EEAD4]">
+                My Purchases
+              </Link>
               <a href="#faq" className="block text-slate-300 hover:text-[#5EEAD4]">
                 Help &amp; FAQs
               </a>
@@ -2565,7 +2571,7 @@ export function LandingPage() {
             </div>
           </div>
 
-          <div className="pt-5 border-t border-white/10 flex flex-col sm:flex-row justify-between gap-2 text-xs text-slate-400">
+          <div className="pt-5 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
             <span>
               Part of the{' '}
               <a
@@ -2578,7 +2584,18 @@ export function LandingPage() {
               </a>{' '}
               &middot; Built by Kingmind Technologies Ltd
             </span>
-            <span>&copy; {new Date().getFullYear()} ZivanaHub. All rights reserved.</span>
+            <div className="flex flex-wrap items-center gap-4">
+              <Link href="/about" className="hover:text-white transition">
+                About Us
+              </Link>
+              <Link href="/privacy" className="hover:text-white transition">
+                Privacy Policy
+              </Link>
+              <Link href="/terms" className="hover:text-white transition">
+                Terms &amp; Conditions
+              </Link>
+              <span>&copy; {new Date().getFullYear()} ZivanaHub</span>
+            </div>
           </div>
         </div>
       </footer>
