@@ -31,13 +31,14 @@ import {
   X,
 } from 'lucide-react';
 import { useApp } from './AppContext';
-import { apiFetch, CURRENCIES, CurrencyCode, getAuthToken, setAuthToken } from '@/lib/api';
+import { apiFetch, CURRENCIES, CurrencyCode, getAuthToken, resolveAssetUrl, setAuthToken } from '@/lib/api';
 
 interface ActiveCreator {
   fullName: string;
   role: string;
   studioName: string;
   storeSlug: string;
+  storeLogoUrl?: string | null;
 }
 
 const PRODUCT_SUBNAV = [
@@ -145,16 +146,21 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       router.replace(`/login?next=${encodeURIComponent(pathname)}`);
       return;
     }
-    apiFetch<ActiveCreator>('/auth/me')
-      .then((res) => {
-        if (res?.fullName) setCreator(res);
-      })
-      .catch(() => {});
+    const fetchProfile = () => {
+      apiFetch<ActiveCreator>('/auth/me')
+        .then((res) => {
+          if (res?.fullName) setCreator(res);
+        })
+        .catch(() => {});
+    };
+    fetchProfile();
     apiFetch<{ name: string }>('/plans/me')
       .then((res) => {
         if (res?.name) setPlanName(res.name);
       })
       .catch(() => {});
+    window.addEventListener('zivanahub:profile-updated', fetchProfile);
+    return () => window.removeEventListener('zivanahub:profile-updated', fetchProfile);
   }, [mounted, pathname, isPublicRoute, router]);
 
   const crumbs = getBreadcrumbs(pathname);
@@ -172,6 +178,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }
 
   const storeHandle = creator.storeSlug.split('/').pop() || 'kemi';
+  const creatorLogoUrl = resolveAssetUrl(creator.storeLogoUrl);
   const creatorInitials = creator.fullName
     .split(/\s+/)
     .slice(0, 2)
@@ -224,9 +231,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {!collapsed && (
         <div className="px-4 py-3.5 border-b border-[#E7E4DA]/70">
           <div className="flex items-center gap-2.5">
-            <div className="h-8 w-8 rounded-full bg-gradient-to-br from-[#001F3F] to-[#D97736] text-white text-xs font-semibold flex items-center justify-center shrink-0">
-              {creatorInitials || 'ZH'}
-            </div>
+            {creatorLogoUrl ? (
+              <img
+                src={creatorLogoUrl}
+                alt={creator.studioName || creator.fullName}
+                className="h-8 w-8 rounded-full object-cover border border-[#E7E4DA] bg-white shrink-0"
+              />
+            ) : (
+              <div className="h-8 w-8 rounded-full bg-gradient-to-br from-[#001F3F] to-[#D97736] text-white text-xs font-semibold flex items-center justify-center shrink-0">
+                {creatorInitials || 'ZH'}
+              </div>
+            )}
             <div className="min-w-0">
               <p className="text-xs font-semibold tracking-wide text-[#16191D] uppercase truncate">
                 {creator.fullName}
@@ -765,9 +780,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   </option>
                 ))}
               </select>
-              <div className="h-6 w-6 rounded-full bg-gradient-to-br from-[#001F3F] to-[#D97736] text-white text-[10px] font-bold flex items-center justify-center">
-                {creatorInitials || 'ZH'}
-              </div>
+              {creatorLogoUrl ? (
+                <img
+                  src={creatorLogoUrl}
+                  alt={creator.studioName || creator.fullName}
+                  className="h-6 w-6 rounded-full object-cover border border-[#E7E4DA] bg-white"
+                />
+              ) : (
+                <div className="h-6 w-6 rounded-full bg-gradient-to-br from-[#001F3F] to-[#D97736] text-white text-[10px] font-bold flex items-center justify-center">
+                  {creatorInitials || 'ZH'}
+                </div>
+              )}
             </div>
 
             <button

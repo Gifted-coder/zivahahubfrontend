@@ -15,7 +15,7 @@ import {
   Store,
   User,
 } from 'lucide-react';
-import { apiFetch, CURRENCIES, CurrencyCode, formatMoney } from '@/lib/api';
+import { apiFetch, CURRENCIES, CurrencyCode, formatMoney, resolveAssetUrl } from '@/lib/api';
 import { useApp } from '@/components/AppContext';
 import { PayoutBankCard } from '@/components/PayoutBankCard';
 import { KycVerificationCard } from '@/components/KycVerificationCard';
@@ -44,6 +44,7 @@ interface AuthMeSummary {
   email?: string;
   role?: string;
   fullName?: string;
+  storeLogoUrl?: string | null;
 }
 
 interface PlanSummary {
@@ -148,6 +149,7 @@ export default function SettingsPage() {
     .replace(/^zivanahub\.com\//i, '')
     .replace(/^\/+/, '');
   const workspaceId = `zvn_${handle || 'creator'}_2026`;
+  const logoUrl = resolveAssetUrl(me.storeLogoUrl);
   const initials = (settings.creatorName || me.fullName || 'ZH')
     .split(' ')
     .filter(Boolean)
@@ -231,9 +233,17 @@ export default function SettingsPage() {
           <div className="space-y-5">
             {/* Workspace Identity Header */}
             <div className="rounded-2xl bg-[#0B1628] text-white p-3.5 flex items-center gap-3">
-              <div className="h-10 w-10 rounded-xl bg-[#14B8A6] text-[#051336] text-xs font-extrabold flex items-center justify-center shrink-0">
-                {initials}
-              </div>
+              {logoUrl ? (
+                <img
+                  src={logoUrl}
+                  alt={settings.studioName || 'Store Logo'}
+                  className="h-10 w-10 rounded-xl object-cover bg-white shrink-0"
+                />
+              ) : (
+                <div className="h-10 w-10 rounded-xl bg-[#14B8A6] text-[#051336] text-xs font-extrabold flex items-center justify-center shrink-0">
+                  {initials}
+                </div>
+              )}
               <div className="min-w-0">
                 <p className="text-xs font-extrabold text-white truncate">
                   {settings.studioName || 'Your Store'}
@@ -289,9 +299,17 @@ export default function SettingsPage() {
               </div>
 
               <div className="rounded-2xl bg-[#FAF9F6] border border-[#ECE9E0] p-4 flex items-center gap-3.5">
-                <div className="h-11 w-11 rounded-full bg-gradient-to-br from-[#001F3F] to-[#D97736] text-white text-sm font-bold flex items-center justify-center shrink-0">
-                  {initials}
-                </div>
+                {logoUrl ? (
+                  <img
+                    src={logoUrl}
+                    alt={settings.studioName || 'Store Logo'}
+                    className="h-11 w-11 rounded-full object-cover border border-[#E7E4DA] bg-white shrink-0"
+                  />
+                ) : (
+                  <div className="h-11 w-11 rounded-full bg-gradient-to-br from-[#001F3F] to-[#D97736] text-white text-sm font-bold flex items-center justify-center shrink-0">
+                    {initials}
+                  </div>
+                )}
                 <div>
                   <p className="text-sm font-bold text-[#16191D]">
                     {settings.creatorName || me.fullName || 'Creator Account'}

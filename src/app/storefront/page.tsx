@@ -209,6 +209,7 @@ export default function StorefrontCustomizerPage() {
         }),
       });
       setConfig((prev) => ({ ...prev, ...updated }));
+      window.dispatchEvent(new Event('zivanahub:profile-updated'));
       notify('Storefront changes saved and live!');
     } catch {
       notify('Could not save storefront — handle may already be taken');
