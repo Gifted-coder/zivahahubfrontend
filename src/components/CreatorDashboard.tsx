@@ -33,6 +33,7 @@ interface DashboardData {
     grossVolume: number;
     cleared: number;
     clearingSoon: number;
+    nextClearAt?: string | null;
     avgOrder: number;
     activeProducts: number;
     growthPercent: number;
@@ -694,6 +695,18 @@ export function CreatorDashboard() {
                   <p className="mt-0.5 text-[15px] font-bold font-mono text-[#16191D]">
                     {formatMoney(data.kpis.clearingSoon, currency)}
                   </p>
+                  {data.kpis.clearingSoon > 0 && data.kpis.nextClearAt && (() => {
+                    const diffMs = new Date(data.kpis.nextClearAt).getTime() - Date.now();
+                    if (diffMs <= 0) return null;
+                    const hrs = Math.floor(diffMs / 3600000);
+                    const mins = Math.max(1, Math.floor((diffMs % 3600000) / 60000));
+                    const label = hrs > 0 ? `Clears in ${hrs}h ${mins}m` : `Clears in ${mins}m`;
+                    return (
+                      <p className="mt-0.5 text-[10.5px] font-semibold text-[#B85F24]">
+                        {label}
+                      </p>
+                    );
+                  })()}
                 </div>
 
                 <div className="rounded-2xl bg-white/90 border border-[#E7E4DA] px-4 py-2.5 min-w-[164px]">
