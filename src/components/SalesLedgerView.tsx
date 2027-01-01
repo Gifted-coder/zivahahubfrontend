@@ -102,10 +102,25 @@ export function SalesLedgerView({
   useEffect(() => {
     setLoading(true);
     apiFetch<{ items: SaleItem[] }>('/sales')
-      .then((res) => setItems(res.items || []))
+      .then((res) => {
+        const all = res.items || [];
+        if (variant === 'orders') {
+          // Fan Support tips belong on the dedicated Fan Support page & All Sales ledger, not Product Orders
+          setItems(
+            all.filter(
+              (s) =>
+                !s.reference?.toUpperCase().startsWith('TIP-') &&
+                s.format?.toLowerCase() !== 'fan support' &&
+                s.productTitle?.toLowerCase() !== 'fan support',
+            ),
+          );
+        } else {
+          setItems(all);
+        }
+      })
       .catch(() => setItems([]))
       .finally(() => setLoading(false));
-  }, []);
+  }, [variant]);
 
   const visible = items.filter((s) => {
     const matchesStatus = statusFilter === 'all' ? true : s.status === statusFilter;
@@ -343,10 +358,19 @@ export function SalesLedgerView({
                               <Truck className="h-3.5 w-3.5 text-[#0D9488]" />
                               <span className="font-mono">{s.trackingNumber}</span>
                             </>
-                          ) : (
+                          ) : s.format?.toLowerCase().includes('physical') ? (
                             <>
                               <PackageCheck className="h-3.5 w-3.5 text-[#64748B]" />
-                              <span className="capitalize">{s.fulfillmentStatus || 'Add Waybill'}</span>
+                              <span className="capitalize">
+                                {s.fulfillmentStatus && s.fulfillmentStatus !== 'delivered'
+                                  ? s.fulfillmentStatus
+                                  : 'Add Waybill'}
+                              </span>
+                            </>
+                          ) : (
+                            <>
+                              <PackageCheck className="h-3.5 w-3.5 text-[#0D9488]" />
+                              <span>Instant Digital</span>
                             </>
                           )}
                         </button>
