@@ -1,28 +1,31 @@
 import React from 'react';
 import Link from 'next/link';
-import { CheckCircle2, Clock } from 'lucide-react';
+import { CheckCircle2, Clock, ExternalLink } from 'lucide-react';
+
+const PLAY_STORE_URL =
+  'https://play.google.com/store/apps/details?id=com.kingmindtech.zivanahub';
 
 const AVAILABLE_NOW = [
   'Branded storefront with vanity URLs (zivanahub.com/you & you.zivanahub.com)',
   'Ebooks, PDFs, UI kits, templates, audio packs & protected Bunny CDN downloads',
-  'Hosted video courses with drip schedules & student learning portal',
+  'Hosted video courses with drip schedules, interactive quizzes & PDF completion certificates',
   '1:1 paid bookings, calendar slots & QR event check-in passes',
   'Automated Telegram & WhatsApp paid communities with expiry enforcement',
-  'Bundles, 1-click checkout order bumps, discount codes & affiliate commissions',
-  'Fan Support pages, Creator Milestones & Plaques, and Refer & Earn',
-  'Paystack, Flutterwave & Stripe multi-currency checkout + automatic bank payouts',
+  'Physical product fulfillment with buyer delivery addresses & courier Waybill tracking',
+  'Creator team seats & granular collaborator permissions (Admin, Support, Viewer)',
+  'Zapier & Make signed outbound webhooks for 5,000+ app automations',
+  'Native Android Creator Studio app on Google Play with instant sale push notifications',
+  'Paystack, Flutterwave & Stripe multi-currency checkout + Dedicated Virtual Accounts & T+1 payouts',
 ];
 
 const COMING_NEXT = [
-  'Creator team seats & granular collaborator permissions (Admin, Support, Viewer)',
-  'Native mobile apps for iOS & Android with instant sale push notifications',
-  'Physical product fulfillment with Waybill & logistics partner tracking',
-  'Interactive course quizzes, assignments & automated PDF completion certificates',
-  'Zapier & Make webhook automation templates for 5,000+ apps',
+  'Native iOS app on Apple App Store for creators on the go',
+  'Built-in email & WhatsApp buyer broadcast studio',
+  'Custom quiz builder per course module with graded assignments',
+  'Automated custom-domain SSL provisioning for Turbo creators',
 ];
 
 const FUTURE_RELEASES = [
-  'Built-in email broadcast studio & visual drip newsletter builder',
   'Multi-currency creator wallets with instant FX conversion & USD payouts',
   'AI storefront copywriter & conversion-rate A/B testing for sales pages',
   'White-label mobile learning app for top-tier academies & cohorts',
@@ -41,12 +44,23 @@ export default function RoadmapPage() {
           </p>
         </div>
 
-        <Link
-          href="/products/new"
-          className="inline-flex items-center justify-center px-5 py-2.5 rounded-full bg-[#001F3F] hover:bg-[#00152B] text-white text-xs font-semibold shadow-sm transition self-start sm:self-auto"
-        >
-          Add Digital Product
-        </Link>
+        <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-auto">
+          <a
+            href={PLAY_STORE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-white border border-[#E2D9C6] hover:border-[#001F3F] text-[#0B1628] text-xs font-semibold transition"
+          >
+            Get Android App
+            <ExternalLink className="h-3.5 w-3.5" />
+          </a>
+          <Link
+            href="/products/new"
+            className="inline-flex items-center justify-center px-5 py-2.5 rounded-full bg-[#001F3F] hover:bg-[#00152B] text-white text-xs font-semibold shadow-sm transition"
+          >
+            Add Product
+          </Link>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 items-start">

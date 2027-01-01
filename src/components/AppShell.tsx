@@ -678,6 +678,21 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       {/* Bottom Launchpad & Logout */}
       <div className="p-3 border-t border-[#E7E4DA]/70 space-y-2">
+        <a
+          href="https://play.google.com/store/apps/details?id=com.kingmindtech.zivanahub"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex items-center justify-between px-3 py-2 rounded-xl bg-[#001F3F] hover:bg-[#0B335C] text-white transition shadow-2xs"
+        >
+          <span className="flex items-center gap-2 text-[12px] font-bold">
+            <svg className="h-3.5 w-3.5 text-[#5EEAD4] shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M3.609 1.814L13.792 12 3.61 22.186a1.99 1.99 0 0 1-.61-1.436V3.25c0-.56.23-1.067.609-1.436zM15.208 13.416l2.633 2.633-11.21 6.382 8.577-9.015zm3.743-2.13c.73.415.73 1.463 0 1.878l-1.91 1.087-2.838-2.838 2.838-2.838 1.91 1.087v1.624zm-12.32-9.717l11.21 6.382-2.633 2.633-8.577-9.015z" />
+            </svg>
+            {!collapsed && <span>Get Android App</span>}
+          </span>
+          {!collapsed && <ExternalLink className="h-3 w-3 text-[#5EEAD4]" />}
+        </a>
+
         <Link
           href="/launchpad"
           onClick={() => setMobileOpen(false)}

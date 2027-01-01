@@ -955,6 +955,25 @@ export default function SettingsPage() {
               </button>
             </div>
           )}
+
+          {/* Danger Zone: Permanent Account Deletion */}
+          <div className="pt-5 mt-2 border-t border-[#F0EDE5] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <p className="text-xs font-extrabold text-red-700 uppercase tracking-wider">
+                Danger Zone
+              </p>
+              <p className="text-xs text-[#64748B] mt-0.5">
+                Permanently delete your ZivanaHub creator account, products, and studio data.
+              </p>
+            </div>
+            <Link
+              href="/delete-account"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-red-50 border border-red-200 hover:bg-red-600 hover:text-white text-red-700 text-xs font-bold transition self-start sm:self-auto"
+            >
+              <Trash2 className="h-3.5 w-3.5" />
+              Delete Account
+            </Link>
+          </div>
         </div>
       </div>
     </div>
