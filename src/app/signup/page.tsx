@@ -93,6 +93,17 @@ const REFERRALS = [
   'Google Search',
 ];
 
+const COUNTRIES: Array<{ name: string; defaultCurrency: CurrencyCode }> = [
+  { name: 'Nigeria', defaultCurrency: 'NGN' },
+  { name: 'Ghana', defaultCurrency: 'GHS' },
+  { name: 'Kenya', defaultCurrency: 'KES' },
+  { name: 'South Africa', defaultCurrency: 'USD' },
+  { name: 'United Kingdom', defaultCurrency: 'USD' },
+  { name: 'United States', defaultCurrency: 'USD' },
+  { name: 'Canada', defaultCurrency: 'USD' },
+  { name: 'Other / International', defaultCurrency: 'USD' },
+];
+
 export default function SignupPage() {
   const router = useRouter();
   const { setCurrency, notify } = useApp();
@@ -111,6 +122,7 @@ export default function SignupPage() {
     'creator',
   );
   const [storeHandle, setStoreHandle] = useState('');
+  const [country, setCountry] = useState('Nigeria');
   const [selectedCurrency, setSelectedCurrency] = useState<CurrencyCode>('NGN');
   const [role, setRole] = useState('Digital Creator');
   const [formats, setFormats] = useState<string[]>(['Ebooks & Guides', 'Online Courses']);
@@ -225,6 +237,7 @@ export default function SignupPage() {
           password,
           studioName: `${fullName.trim().split(' ')[0]}'s Studio`,
           storeHandle: computedHandle,
+          country,
           currency: selectedCurrency,
           role: effectiveRole,
           productFormats: formats,
@@ -513,6 +526,28 @@ export default function SignupPage() {
                           </p>
                         )
                       )}
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-extrabold text-[#141D38] mb-1.5">
+                        Country
+                      </label>
+                      <select
+                        value={country}
+                        onChange={(e) => {
+                          const next = e.target.value;
+                          setCountry(next);
+                          const match = COUNTRIES.find((c) => c.name === next);
+                          if (match) setSelectedCurrency(match.defaultCurrency);
+                        }}
+                        className="w-full h-11 px-3 rounded-xl bg-[#FAF8F3] border border-[#E2D9C6] text-sm font-bold text-[#141D38] focus:outline-none focus:border-[#001F3F]"
+                      >
+                        {COUNTRIES.map((c) => (
+                          <option key={c.name} value={c.name}>
+                            {c.name}
+                          </option>
+                        ))}
+                      </select>
                     </div>
 
                     <div>
