@@ -69,7 +69,7 @@ export default function ReferralsPage() {
         <p className="text-[13.5px] text-[#475569] mt-1">
           Invite other creators to launch on ZivanaHub and earn{' '}
           <strong className="text-[#0B1628]">
-            {formatMoney(data?.bonusPerCreatorNgn || 2500, 'NGN')}
+            {formatMoney(data?.bonusPerCreatorNgn || 1500, 'NGN')}
           </strong>{' '}
           for every creator who joins with your link.
         </p>
@@ -92,7 +92,7 @@ export default function ReferralsPage() {
             Bonus Per Creator
           </p>
           <p className="text-2xl font-bold font-mono text-[#0B1628] mt-1">
-            {formatMoney(data?.bonusPerCreatorNgn || 2500, 'NGN')}
+            {formatMoney(data?.bonusPerCreatorNgn || 1500, 'NGN')}
           </p>
           <p className="text-xs text-[#475569] mt-0.5">Credited per qualified signup</p>
         </div>
