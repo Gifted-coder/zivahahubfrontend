@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { Download, FileText, PackageCheck, Receipt, Search, Truck, X } from 'lucide-react';
+import { Copy, CreditCard, Download, FileText, Mail, PackageCheck, Receipt, Search, Truck, X } from 'lucide-react';
 import { apiFetch, formatMoney } from '@/lib/api';
 import { downloadCsv } from '@/lib/csv';
 import { useApp } from '@/components/AppContext';
@@ -45,6 +45,20 @@ export function SalesLedgerView({
   const [trackingNumber, setTrackingNumber] = useState('');
   const [shippingAddress, setShippingAddress] = useState('');
   const [savingTracking, setSavingTracking] = useState(false);
+  const [installmentPlans, setInstallmentPlans] = useState<
+    Array<{
+      id: string;
+      productTitle: string;
+      customerName: string;
+      customerEmail: string;
+      totalInstallments: number;
+      paidInstallments: number;
+      amountPerInstallmentNgn: number;
+      status: string;
+      payUrl: string;
+    }>
+  >([]);
+  const [remindingPlanId, setRemindingPlanId] = useState<string | null>(null);
 
   const openTrackingModal = (order: SaleItem) => {
     setTrackingOrder(order);
@@ -120,7 +134,26 @@ export function SalesLedgerView({
       })
       .catch(() => setItems([]))
       .finally(() => setLoading(false));
+    if (variant === 'orders') {
+      apiFetch<{ items?: typeof installmentPlans }>('/workspace/installments')
+        .then((res) => setInstallmentPlans(res.items || []))
+        .catch(() => setInstallmentPlans([]));
+    }
   }, [variant]);
+
+  const sendInstallmentReminder = async (planId: string) => {
+    setRemindingPlanId(planId);
+    try {
+      const res = await apiFetch<{ message?: string }>(`/workspace/installments/${planId}/remind`, {
+        method: 'POST',
+      });
+      notify(res.message || 'Payment link reminder emailed to buyer!');
+    } catch (err) {
+      notify(err instanceof Error ? err.message : 'Could not send reminder email.');
+    } finally {
+      setRemindingPlanId(null);
+    }
+  };
 
   const visible = items.filter((s) => {
     const matchesStatus = statusFilter === 'all' ? true : s.status === statusFilter;
@@ -229,6 +262,77 @@ export function SalesLedgerView({
               </button>
             );
           })}
+        </div>
+      )}
+
+      {/* Active Split Payment / Instalment Plans (Orders view) */}
+      {variant === 'orders' && installmentPlans.length > 0 && (
+        <div className="rounded-2xl bg-white border border-[#E7E4DA] p-5 space-y-3.5">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <CreditCard className="h-4 w-4 text-[#0D9488]" />
+              <h2 className="text-sm font-extrabold text-[#0B1628]">
+                Active Split Payment Plans ({installmentPlans.length})
+              </h2>
+            </div>
+            <span className="text-[11px] text-[#64748B]">
+              Copy a buyer&apos;s link for WhatsApp or email them a reminder in 1 click
+            </span>
+          </div>
+          <div className="space-y-2.5">
+            {installmentPlans.map((plan) => {
+              const done =
+                plan.status === 'completed' || plan.paidInstallments >= plan.totalInstallments;
+              return (
+                <div
+                  key={plan.id}
+                  className="rounded-xl border border-[#ECE9E0] bg-[#FAF9F6] px-4 py-3 flex flex-wrap items-center justify-between gap-3"
+                >
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2">
+                      <p className="text-xs font-extrabold text-[#0B1628]">{plan.productTitle}</p>
+                      <span
+                        className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                          done ? 'bg-[#E6F8F5] text-[#0F766E]' : 'bg-[#FEF3C7] text-[#B45309]'
+                        }`}
+                      >
+                        {plan.paidInstallments}/{plan.totalInstallments} Paid
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-[#64748B]">
+                      {plan.customerName} ({plan.customerEmail}) ·{' '}
+                      <span className="font-mono font-bold text-[#0B1628]">
+                        {formatMoney(plan.amountPerInstallmentNgn, 'NGN')}/instalment
+                      </span>
+                    </p>
+                  </div>
+                  {!done && (
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          navigator.clipboard?.writeText(plan.payUrl);
+                          notify('Buyer instalment link copied — ready to paste on WhatsApp!');
+                        }}
+                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-white border border-[#E2D9C6] hover:border-[#001F3F] text-[11px] font-semibold text-[#0B1628] cursor-pointer"
+                      >
+                        <Copy className="h-3 w-3" /> Copy Pay Link
+                      </button>
+                      <button
+                        type="button"
+                        disabled={remindingPlanId === plan.id}
+                        onClick={() => sendInstallmentReminder(plan.id)}
+                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#001F3F] hover:bg-[#0B335C] text-white text-[11px] font-bold cursor-pointer disabled:opacity-50"
+                      >
+                        <Mail className="h-3 w-3" />
+                        {remindingPlanId === plan.id ? 'Sending...' : 'Email Reminder'}
+                      </button>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
         </div>
       )}
 

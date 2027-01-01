@@ -33,6 +33,19 @@ interface LibraryItem {
   accessUrl: string;
 }
 
+interface LibraryInstallmentPlan {
+  id: string;
+  productTitle: string;
+  studioName: string;
+  totalAmountNgn: number;
+  totalInstallments: number;
+  paidInstallments: number;
+  amountPerInstallmentNgn: number;
+  status: string;
+  nextDueAt: string | null;
+  payUrl: string;
+}
+
 const LIBRARY_HIGHLIGHTS = [
   {
     icon: Download,
@@ -68,6 +81,7 @@ export default function BuyerLibraryPage() {
   const [email, setEmail] = useState('');
   const [searchedEmail, setSearchedEmail] = useState<string | null>(null);
   const [items, setItems] = useState<LibraryItem[]>([]);
+  const [installmentPlans, setInstallmentPlans] = useState<LibraryInstallmentPlan[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [filter, setFilter] = useState<'all' | 'download' | 'course' | 'pass' | 'community'>('all');
@@ -90,14 +104,21 @@ export default function BuyerLibraryPage() {
     setLoading(true);
     setError(null);
     try {
-      const res = await apiFetch<{ email: string; total: number; items: LibraryItem[] }>(
+      const res = await apiFetch<{
+        email: string;
+        total: number;
+        items: LibraryItem[];
+        installmentPlans?: LibraryInstallmentPlan[];
+      }>(
         `/storefront/library/lookup?email=${encodeURIComponent(clean)}`
       );
       setItems(res.items || []);
+      setInstallmentPlans(res.installmentPlans || []);
       setSearchedEmail(res.email);
     } catch (err: any) {
       setError(err?.message || 'Could not look up purchases.');
       setItems([]);
+      setInstallmentPlans([]);
     } finally {
       setLoading(false);
     }
@@ -268,6 +289,80 @@ export default function BuyerLibraryPage() {
                 ))}
               </div>
             </div>
+
+            {installmentPlans.length > 0 && (
+              <div className="mb-8 rounded-3xl bg-white border border-[#CBEAD9] p-6 space-y-4 shadow-2xs">
+                <div className="flex items-center justify-between gap-2">
+                  <div>
+                    <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#0F766E]">
+                      Your Split Payment Plans
+                    </p>
+                    <p className="text-xs text-[#525D73]">
+                      Never lose your instalment link — pay your next instalment right here anytime.
+                    </p>
+                  </div>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {installmentPlans.map((plan) => {
+                    const pct = Math.min(
+                      100,
+                      Math.round(
+                        (plan.paidInstallments / Math.max(1, plan.totalInstallments)) * 100,
+                      ),
+                    );
+                    const done =
+                      plan.status === 'completed' ||
+                      plan.paidInstallments >= plan.totalInstallments;
+                    return (
+                      <div
+                        key={plan.id}
+                        className="rounded-2xl bg-[#FAF8F3] border border-[#E6DEC8] p-4 space-y-3"
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <div>
+                            <p className="text-sm font-extrabold text-[#141D38]">
+                              {plan.productTitle}
+                            </p>
+                            <p className="text-[11px] text-[#64748B]">by {plan.studioName}</p>
+                          </div>
+                          <span
+                            className={`px-2.5 py-0.5 rounded-full text-[10.5px] font-bold ${
+                              done
+                                ? 'bg-[#E6F8F5] text-[#0F766E]'
+                                : 'bg-[#FEF3C7] text-[#B45309]'
+                            }`}
+                          >
+                            {done
+                              ? 'Fully Paid'
+                              : `${plan.paidInstallments}/${plan.totalInstallments} Paid`}
+                          </span>
+                        </div>
+                        <div className="h-2 w-full rounded-full bg-[#E6DEC8] overflow-hidden">
+                          <div
+                            className="h-full rounded-full bg-[#0D9488]"
+                            style={{ width: `${pct}%` }}
+                          />
+                        </div>
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-xs font-mono font-bold text-[#001F3F]">
+                            {formatMoney(plan.amountPerInstallmentNgn, 'NGN')} / instalment
+                          </span>
+                          {!done && (
+                            <Link
+                              href={`/pay-installment/${plan.id}`}
+                              className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full bg-[#001F3F] hover:bg-[#0B335C] text-white text-[11px] font-bold transition"
+                            >
+                              Pay Instalment {plan.paidInstallments + 1}
+                              <ArrowRight className="h-3 w-3" />
+                            </Link>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
 
             {filtered.length === 0 ? (
               <div className="rounded-3xl bg-white border border-[#E6DEC8] p-12 text-center space-y-3">
