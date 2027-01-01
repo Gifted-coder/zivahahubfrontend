@@ -373,10 +373,7 @@ export function GoogleAuthButton({ label = 'continue_with' }: { label?: 'signin_
                 <label className="block text-xs font-extrabold text-[#141D38] mb-1">
                   Storefront Handle
                 </label>
-                <div className="flex items-center rounded-xl bg-[#FAF8F3] border border-[#E2D9C6] px-3 h-10">
-                  <span className="text-xs font-mono text-[#6E768A]">
-                    zivanahub.com/
-                  </span>
+                <div className="flex items-center rounded-xl bg-[#FAF8F3] border border-[#E2D9C6] overflow-hidden h-10 focus-within:border-[#001F3F] focus-within:bg-white transition">
                   <input
                     type="text"
                     required
@@ -389,8 +386,11 @@ export function GoogleAuthButton({ label = 'continue_with' }: { label?: 'signin_
                       )
                     }
                     placeholder="your-handle"
-                    className="flex-1 bg-transparent text-xs font-mono font-bold text-[#141D38] focus:outline-none ml-1"
+                    className="flex-1 bg-transparent px-3 text-xs font-mono font-bold text-[#141D38] focus:outline-none min-w-0"
                   />
+                  <span className="px-3 text-xs font-mono text-[#6E768A] bg-[#F3EFE6] h-full flex items-center border-l border-[#E2D9C6] shrink-0">
+                    .zivanahub.com
+                  </span>
                 </div>
               </div>
 
