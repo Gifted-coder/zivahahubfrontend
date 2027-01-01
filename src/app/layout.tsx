@@ -49,6 +49,15 @@ export const metadata: Metadata = {
   title: 'ZivanaHub — Creator Commerce & Digital Storefront Studio',
   description:
     'Turn your knowledge into global digital income. Sell ebooks, video courses, UI kits, 1:1 bookings & paid communities with instant delivery and T+1 bank payouts.',
+  icons: {
+    icon: [
+      { url: '/favicon.ico', sizes: 'any' },
+      { url: '/icon-48x48.png', type: 'image/png', sizes: '48x48' },
+      { url: '/icon-192x192.png', type: 'image/png', sizes: '192x192' },
+    ],
+    shortcut: ['/favicon.ico'],
+    apple: [{ url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
+  },
   verification: {
     google: 'eKukjB4tdQZXVH1m2N59GzwSB9Uxj0rqSs1iINPN7eU',
   },
