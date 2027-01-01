@@ -11,8 +11,8 @@ import { GoogleAuthButton } from '@/components/GoogleAuthButton';
 export default function LoginPage() {
   const router = useRouter();
   const { notify } = useApp();
-  const [email, setEmail] = useState('kemi@zivanahub.com');
-  const [password, setPassword] = useState('zivana123');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [needs2fa, setNeeds2fa] = useState(false);
@@ -222,6 +222,8 @@ export default function LoginPage() {
                     <input
                       type="email"
                       required
+                      autoComplete="email"
+                      placeholder="you@example.com"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       className="w-full h-11 px-3.5 rounded-xl bg-[#FAF8F3] border border-[#E2D9C6] text-sm text-[#141D38] focus:outline-none focus:border-[#001F3F] focus:bg-white transition"
