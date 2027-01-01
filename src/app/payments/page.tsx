@@ -172,7 +172,11 @@ export default function PaymentsPage() {
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Unable to request payout right now.';
       notify(msg);
-      if (msg.toLowerCase().includes('bank')) {
+      const lower = msg.toLowerCase();
+      if (lower.includes('kyc') && !lower.includes('under review')) {
+        setPayoutModal(false);
+        router.push('/settings?tab=kyc');
+      } else if (lower.includes('bank')) {
         setPayoutModal(false);
         router.push('/settings?tab=payouts');
       }

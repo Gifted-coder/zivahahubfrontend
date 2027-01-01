@@ -351,7 +351,10 @@ export function CreatorDashboard() {
     } catch (err: any) {
       const msg = err?.message || 'Link a payout bank in Settings before requesting a payout';
       notify(msg);
-      if (msg.toLowerCase().includes('bank')) {
+      const lower = msg.toLowerCase();
+      if (lower.includes('kyc') && !lower.includes('under review')) {
+        router.push('/settings?tab=kyc');
+      } else if (lower.includes('bank')) {
         router.push('/settings?tab=payouts');
       }
     }
