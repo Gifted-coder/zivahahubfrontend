@@ -144,21 +144,30 @@ export default function PaymentsPage() {
 
   const handleRequestPayout = async (e: React.FormEvent) => {
     e.preventDefault();
+    const amount = Number(payoutAmount);
+    if (!data.bankPayoutsSummary.bankName || data.bankPayoutsSummary.bankName === 'No bank connected') {
+      notify('Connect a payout bank account in Settings before requesting a payout.');
+      return;
+    }
+    if (!Number.isFinite(amount) || amount < 100) {
+      notify('Please enter a valid payout amount (minimum ₦100).');
+      return;
+    }
     try {
       await apiFetch('/payments/payouts', {
         method: 'POST',
-        body: JSON.stringify({ amountNgn: Number(payoutAmount) || 25000 }),
+        body: JSON.stringify({ amountNgn: amount }),
       });
       notify(
-        `Payout of ${formatMoney(Number(payoutAmount) || 25000, 'NGN')} queued to ${
-          data.bankPayoutsSummary.bankName || 'your verified bank'
+        `Payout of ${formatMoney(amount, 'NGN')} queued to ${
+          data.bankPayoutsSummary.bankName
         }`,
       );
       setPayoutModal(false);
       loadPayments();
-    } catch {
-      notify('Payout submitted in preview mode');
-      setPayoutModal(false);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Unable to request payout right now.';
+      notify(msg);
     }
   };
 
