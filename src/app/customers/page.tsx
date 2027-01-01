@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { BadgeCheck, Download, Search, Users } from 'lucide-react';
+import Link from 'next/link';
+import { BadgeCheck, Download, Lock, Mail, Search, Send, Users, X } from 'lucide-react';
 import { apiFetch, formatMoney } from '@/lib/api';
 import { downloadCsv } from '@/lib/csv';
 import { useApp } from '@/components/AppContext';
@@ -23,6 +24,51 @@ export default function CustomersPage() {
   const [items, setItems] = useState<CustomerItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [query, setQuery] = useState('');
+  const [planKey, setPlanKey] = useState('starter');
+  const [broadcastOpen, setBroadcastOpen] = useState(false);
+  const [bcSubject, setBcSubject] = useState('');
+  const [bcMessage, setBcMessage] = useState('');
+  const [bcProductId, setBcProductId] = useState('all');
+  const [bcSending, setBcSending] = useState(false);
+  const [productOptions, setProductOptions] = useState<{ id: string; title: string }[]>([]);
+  const isProPlan = planKey === 'pro' || planKey === 'turbo';
+
+  useEffect(() => {
+    apiFetch<{ key?: string; planKey?: string }>('/plans/me')
+      .then((res) => setPlanKey(String(res.key || res.planKey || 'starter').toLowerCase()))
+      .catch(() => setPlanKey('starter'));
+    apiFetch<{ items: { id: string; title: string }[] }>('/products')
+      .then((res) => setProductOptions(res.items || []))
+      .catch(() => setProductOptions([]));
+  }, []);
+
+  const sendBroadcast = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!bcSubject.trim() || !bcMessage.trim()) {
+      notify('Add a subject and message first');
+      return;
+    }
+    setBcSending(true);
+    try {
+      const res = await apiFetch<{ sentCount: number }>('/customers/broadcast', {
+        method: 'POST',
+        body: JSON.stringify({
+          subject: bcSubject.trim(),
+          message: bcMessage.trim(),
+          productId: bcProductId,
+        }),
+      });
+      notify(`Broadcast delivered to ${res.sentCount} buyer(s)`);
+      setBroadcastOpen(false);
+      setBcSubject('');
+      setBcMessage('');
+      setBcProductId('all');
+    } catch (err: any) {
+      notify(err?.message || 'Could not send broadcast');
+    } finally {
+      setBcSending(false);
+    }
+  };
 
   useEffect(() => {
     setLoading(true);
@@ -108,14 +154,31 @@ export default function CustomersPage() {
             />
           </div>
 
-          <button
-            type="button"
-            onClick={handleExportCsv}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#0B1628] hover:bg-[#162642] text-white text-xs font-semibold transition cursor-pointer"
-          >
-            <Download className="h-3.5 w-3.5" />
-            Export CSV
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setBroadcastOpen(true)}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-white border border-[#D8D4C8] hover:border-[#0B1628] text-[#0B1628] text-xs font-semibold transition cursor-pointer"
+            >
+              {isProPlan ? (
+                <Mail className="h-3.5 w-3.5" />
+              ) : (
+                <Lock className="h-3.5 w-3.5 text-[#0D9488]" />
+              )}
+              Email Buyers
+              {!isProPlan && (
+                <span className="ml-1 px-1.5 py-0.5 rounded bg-[#F2F0EA] text-[10px] font-bold">PRO</span>
+              )}
+            </button>
+            <button
+              type="button"
+              onClick={handleExportCsv}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#0B1628] hover:bg-[#162642] text-white text-xs font-semibold transition cursor-pointer"
+            >
+              <Download className="h-3.5 w-3.5" />
+              Export CSV
+            </button>
+          </div>
         </div>
 
         {loading ? (
@@ -188,6 +251,109 @@ export default function CustomersPage() {
           </div>
         )}
       </div>
+
+      {/* Buyer Broadcast Modal (Pro) */}
+      {broadcastOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center p-4"
+          onClick={() => setBroadcastOpen(false)}
+        >
+          <div
+            className="w-full max-w-lg rounded-2xl bg-white border border-[#E7E4DA] shadow-2xl p-6 sm:p-7 space-y-5 relative"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={() => setBroadcastOpen(false)}
+              className="absolute top-4 right-4 h-8 w-8 rounded-lg bg-[#FAF9F6] border border-[#E5E2D9] text-[#475569] hover:text-[#0B1628] flex items-center justify-center cursor-pointer"
+            >
+              <X className="h-4 w-4" />
+            </button>
+
+            {!isProPlan ? (
+              <div className="space-y-4 pt-2">
+                <span className="h-11 w-11 rounded-xl bg-[#F2F0EA] border border-[#E5E2D9] text-[#0B1628] flex items-center justify-center">
+                  <Lock className="h-5 w-5" />
+                </span>
+                <div className="space-y-1.5">
+                  <h2 className="ed-serif text-2xl font-extrabold text-[#0B1628]">
+                    Buyer Email <span className="ed-dash-accent">Broadcasts.</span>
+                  </h2>
+                  <p className="text-sm text-[#334155] leading-relaxed">
+                    Announce new launches, discounts, and updates straight to your verified buyers.
+                    This is a ZivanaHub Pro feature.
+                  </p>
+                </div>
+                <Link
+                  href="/billing"
+                  className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#0B1628] hover:bg-[#162642] text-white text-xs font-bold transition"
+                >
+                  Upgrade to Pro
+                </Link>
+              </div>
+            ) : (
+              <form onSubmit={sendBroadcast} className="space-y-4">
+                <div className="space-y-1">
+                  <h2 className="ed-serif text-2xl font-extrabold text-[#0B1628]">
+                    Email your <span className="ed-dash-accent">buyers.</span>
+                  </h2>
+                  <p className="text-xs text-[#475569]">
+                    Sends a branded email from ZivanaHub to up to 100 verified buyers per broadcast.
+                  </p>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-[#0B1628] mb-1.5">Audience</label>
+                  <select
+                    value={bcProductId}
+                    onChange={(e) => setBcProductId(e.target.value)}
+                    className="w-full h-10 px-3 rounded-lg bg-[#FAF9F6] border border-[#DFDCD1] text-sm text-[#0B1628] focus:outline-none focus:border-[#0B1628]"
+                  >
+                    <option value="all">All buyers ({items.length})</option>
+                    {productOptions.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        Buyers of: {p.title}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-[#0B1628] mb-1.5">Subject</label>
+                  <input
+                    required
+                    value={bcSubject}
+                    onChange={(e) => setBcSubject(e.target.value)}
+                    placeholder="e.g. New course drops Friday"
+                    className="w-full h-10 px-3.5 rounded-lg bg-[#FAF9F6] border border-[#DFDCD1] text-sm text-[#0B1628] placeholder:text-[#64748B] focus:outline-none focus:border-[#0B1628]"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-[#0B1628] mb-1.5">Message</label>
+                  <textarea
+                    required
+                    rows={5}
+                    value={bcMessage}
+                    onChange={(e) => setBcMessage(e.target.value)}
+                    placeholder="Write your update..."
+                    className="w-full p-3.5 rounded-lg bg-[#FAF9F6] border border-[#DFDCD1] text-sm text-[#0B1628] placeholder:text-[#64748B] focus:outline-none focus:border-[#0B1628] resize-none"
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={bcSending}
+                  className="w-full h-11 rounded-xl bg-[#0B1628] hover:bg-[#162642] text-white text-xs font-bold inline-flex items-center justify-center gap-2 transition cursor-pointer disabled:opacity-60"
+                >
+                  <Send className="h-3.5 w-3.5" />
+                  {bcSending ? 'Sending...' : 'Send Broadcast'}
+                </button>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

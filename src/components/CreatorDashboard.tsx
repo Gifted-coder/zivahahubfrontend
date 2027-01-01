@@ -3,14 +3,23 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
+  ArrowRight,
   ArrowUpRight,
+  BookOpen,
+  Calendar,
   Copy,
+  FileText,
+  Heart,
   Landmark,
+  Layers,
+  PlayCircle,
   Plus,
   RefreshCw,
   ShieldCheck,
   Sparkles,
+  Store,
   TrendingUp,
+  Users,
 } from 'lucide-react';
 import { useApp } from './AppContext';
 import { apiFetch, CURRENCIES, CurrencyCode, formatCompactMoney, formatMoney } from '@/lib/api';
@@ -53,6 +62,11 @@ interface DashboardData {
     bankConnected: boolean;
     storeUrl: string;
     note: string;
+  };
+  analytics?: {
+    totalViews: number;
+    views30d: number;
+    conversionRate: number;
   };
 }
 
@@ -337,98 +351,243 @@ export function CreatorDashboard() {
     !loading && data.kpis.activeProducts === 0 && data.recentSales.length === 0 && !showFullOverview;
 
   if (isFirstTimeEmpty) {
+    const storeSlug = data.fulfilment?.storeUrl || 'zivanahub.com';
+    const storeHandle = storeSlug.split('/').pop() || '';
+    const storeHref = storeHandle ? `/${storeHandle}` : '/storefront';
+
     const QUICK_FORMATS = [
-      { format: 'Ebooks', title: 'Ebook / PDF', desc: 'Playbooks, guides & digital books', popular: true },
-      { format: 'Courses', title: 'Online Course', desc: 'Video modules, drip lessons & certificates' },
-      { format: 'UI Kits', title: 'Design Kit & UI', desc: 'Figma systems, code kits & ZIP bundles' },
-      { format: 'Templates', title: 'Templates & Docs', desc: 'Notion workspaces, sheets & SOPs' },
-      { format: 'Communities', title: 'Paid Community', desc: 'Automated Telegram & WhatsApp access' },
-      { format: 'Bookings', title: '1:1 Bookings & Events', desc: 'Paid sessions & QR event tickets' },
+      {
+        format: 'Ebooks',
+        title: 'Ebook / PDF',
+        desc: 'Playbooks, guides & digital books',
+        icon: BookOpen,
+        popular: true,
+      },
+      {
+        format: 'Courses',
+        title: 'Online Course',
+        desc: 'Video modules, drip lessons & certificates',
+        icon: PlayCircle,
+      },
+      {
+        format: 'UI Kits',
+        title: 'Design Kit & UI',
+        desc: 'Figma systems, code kits & ZIP bundles',
+        icon: Layers,
+      },
+      {
+        format: 'Templates',
+        title: 'Templates & Docs',
+        desc: 'Notion workspaces, sheets & SOPs',
+        icon: FileText,
+      },
+      {
+        format: 'Communities',
+        title: 'Paid Community',
+        desc: 'Automated Telegram & WhatsApp access',
+        icon: Users,
+      },
+      {
+        format: 'Bookings',
+        title: '1:1 Bookings & Events',
+        desc: 'Paid sessions & QR event tickets',
+        icon: Calendar,
+      },
     ];
 
     return (
-      <div className="space-y-7 max-w-5xl">
+      <div className="w-full max-w-6xl mx-auto space-y-6 pb-8">
+        {/* Top Live Storefront Strip */}
+        <div className="rounded-xl bg-[#EBF7F5] border border-[#CBECE6] px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div className="flex items-center gap-2 text-[#0B1628] min-w-0">
+            <span className="h-2 w-2 rounded-full bg-[#0D9488] shrink-0" />
+            <span className="font-bold">Your store is live:</span>
+            <span className="text-[#334155] truncate">
+              Share{' '}
+              <Link
+                href={storeHref}
+                target="_blank"
+                className="font-mono font-bold text-[#0D9488] underline"
+              >
+                {storeSlug}
+              </Link>{' '}
+              to start collecting payments and sending instant downloads.
+            </span>
+          </div>
+          <Link
+            href={storeHref}
+            target="_blank"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-[#CBECE6] hover:border-[#0D9488] text-xs font-bold text-[#0B1628] transition shrink-0"
+          >
+            Visit store <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
+
+        {/* Heading Row */}
         <div>
-          <p className="text-xs font-semibold text-[#64686F]">Welcome to ZivanaHub</p>
+          <p className="text-xs font-semibold text-[#475569]">Welcome to ZivanaHub</p>
           <div className="flex flex-wrap items-end justify-between gap-3 mt-1">
             <div>
-              <h1 className="ed-serif text-[30px] sm:text-[34px] font-extrabold tracking-tight text-[#0B1628] leading-[1.12]">
+              <h1 className="ed-serif text-[30px] sm:text-[36px] font-extrabold tracking-tight text-[#0B1628] leading-[1.12]">
                 What will you <span className="ed-dash-accent">sell first?</span>
               </h1>
-              <p className="text-xs sm:text-sm text-[#64686F] mt-0.5">
+              <p className="text-xs sm:text-sm text-[#475569] mt-1">
                 Pick one format to get started — you can add more product types anytime.
               </p>
             </div>
             <Link
               href="/products/new"
-              className="text-xs font-bold text-[#001F3F] hover:underline inline-flex items-center gap-1"
+              className="text-xs font-bold text-[#0B1628] hover:text-[#0D9488] inline-flex items-center gap-1 transition"
             >
-              View all product formats <ArrowUpRight className="h-3.5 w-3.5" />
+              View all product formats <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
         </div>
 
+        {/* 6 Taller Format Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {QUICK_FORMATS.map((item) => (
-            <Link
-              key={item.format}
-              href={`/products/new?format=${encodeURIComponent(item.format)}`}
-              className="group zivana-card p-5 hover:border-[#001F3F]/40 hover:shadow-md transition flex items-start justify-between gap-3"
-            >
-              <div>
-                <div className="flex items-center gap-2 flex-wrap">
-                  <p className="text-sm font-bold text-[#16191D] group-hover:text-[#001F3F]">
-                    {item.title}
-                  </p>
-                  {item.popular && (
-                    <span className="px-2 py-0.5 rounded-full bg-[#001F3F] text-white text-[9.5px] font-bold">
-                      Most popular
-                    </span>
-                  )}
+          {QUICK_FORMATS.map((item) => {
+            const Icon = item.icon;
+            return (
+              <Link
+                key={item.format}
+                href={`/products/new?format=${encodeURIComponent(item.format)}`}
+                className="group rounded-2xl bg-white border border-[#E7E4DA] hover:border-[#0B1628] p-5 min-h-[106px] transition flex items-center justify-between gap-4"
+              >
+                <div className="flex items-center gap-3.5 min-w-0">
+                  <span className="h-11 w-11 rounded-xl bg-[#F5F3EE] border border-[#E7E4DA] text-[#0B1628] group-hover:bg-[#0B1628] group-hover:text-white group-hover:border-[#0B1628] flex items-center justify-center shrink-0 transition">
+                    <Icon className="h-5 w-5" />
+                  </span>
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <p className="text-[14.5px] font-bold text-[#0B1628]">{item.title}</p>
+                      {item.popular && (
+                        <span className="px-2 py-0.5 rounded-md bg-[#0B1628] text-white text-[10px] font-bold">
+                          Most popular
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-xs text-[#475569] mt-1 leading-snug">{item.desc}</p>
+                  </div>
                 </div>
-                <p className="text-xs text-[#64686F] mt-1">{item.desc}</p>
-              </div>
-              <ArrowUpRight className="h-4 w-4 text-[#8C9098] group-hover:text-[#001F3F] shrink-0 mt-0.5" />
-            </Link>
-          ))}
+                <ArrowRight className="h-4 w-4 text-[#94A3B8] group-hover:text-[#0B1628] group-hover:translate-x-0.5 shrink-0 transition" />
+              </Link>
+            );
+          })}
         </div>
 
+        {/* Rich Storefront Ready Visual Banner */}
+        <div className="relative rounded-2xl bg-[#0B1628] text-white overflow-hidden border border-[#172844] min-h-[210px] flex items-center">
+          <img
+            src="/images/hero-creator-studio.jpg"
+            alt="ZivanaHub creator studio"
+            className="hidden md:block absolute right-0 top-0 h-full w-1/2 object-cover object-center opacity-45"
+          />
+          <div
+            className="pointer-events-none absolute inset-0"
+            style={{
+              background:
+                'linear-gradient(95deg, #0B1628 45%, rgba(11, 22, 40, 0.85) 68%, rgba(11, 22, 40, 0.35) 100%)',
+            }}
+          />
+          <div className="relative z-10 p-7 sm:p-9 max-w-xl space-y-4">
+            <div className="flex flex-wrap items-center gap-2.5 text-xs">
+              <span className="px-2.5 py-1 rounded-md bg-white/10 border border-white/15 font-bold text-[#5EEAD4]">
+                Storefront Ready
+              </span>
+              <span className="font-mono text-slate-300">{storeSlug}</span>
+            </div>
+            <h2 className="ed-serif text-2xl sm:text-[28px] font-extrabold leading-tight text-white">
+              Launch your storefront &amp; collect instant payouts
+            </h2>
+            <p className="text-xs sm:text-[13.5px] text-slate-300 leading-relaxed">
+              Upload your digital file once, accept Paystack cards, transfers, and USSD across NGN,
+              USD, GHS &amp; KES, and deliver protected downloads automatically.
+            </p>
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              <Link
+                href="/products/new"
+                className="px-5 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-[#0B1628] text-xs font-extrabold transition"
+              >
+                Create a product
+              </Link>
+              <Link
+                href={storeHref}
+                target="_blank"
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-bold transition"
+              >
+                Visit Storefront <ArrowUpRight className="h-3.5 w-3.5" />
+              </Link>
+            </div>
+          </div>
+        </div>
+
+        {/* 3 Taller Setup Action Cards */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <Link
             href="/settings"
-            className="zivana-card p-5 hover:border-[#001F3F]/40 transition space-y-1.5"
+            className="group rounded-2xl bg-white border border-[#E7E4DA] hover:border-[#0B1628] p-6 min-h-[164px] flex flex-col justify-between gap-4 transition"
           >
-            <p className="text-sm font-bold text-[#001F3F]">Connect payout bank &rarr;</p>
-            <p className="text-xs text-[#64686F]">
-              Verify your 10-digit NUBAN bank via Paystack for automated T+1 splits.
-            </p>
+            <div className="flex items-center justify-between">
+              <span className="h-10 w-10 rounded-xl bg-[#F5F3EE] border border-[#E7E4DA] text-[#0B1628] flex items-center justify-center">
+                <Landmark className="h-4.5 w-4.5" />
+              </span>
+              <ArrowRight className="h-4 w-4 text-[#94A3B8] group-hover:text-[#0B1628] group-hover:translate-x-0.5 transition" />
+            </div>
+            <div>
+              <p className="text-[15px] font-bold text-[#0B1628]">Connect payout bank</p>
+              <p className="text-xs text-[#475569] mt-1.5 leading-relaxed">
+                Verify your 10-digit NUBAN bank (Moniepoint, GTB, OPay, Access) via Paystack for
+                automated T+1 payouts.
+              </p>
+            </div>
           </Link>
+
           <Link
             href="/storefront"
-            className="zivana-card p-5 hover:border-[#001F3F]/40 transition space-y-1.5"
+            className="group rounded-2xl bg-white border border-[#E7E4DA] hover:border-[#0B1628] p-6 min-h-[164px] flex flex-col justify-between gap-4 transition"
           >
-            <p className="text-sm font-bold text-[#001F3F]">Customize your storefront &rarr;</p>
-            <p className="text-xs text-[#64686F]">
-              Pick from 4 studio themes, upload your logo &amp; hero banner, and set your bio.
-            </p>
+            <div className="flex items-center justify-between">
+              <span className="h-10 w-10 rounded-xl bg-[#F5F3EE] border border-[#E7E4DA] text-[#0B1628] flex items-center justify-center">
+                <Store className="h-4.5 w-4.5" />
+              </span>
+              <ArrowRight className="h-4 w-4 text-[#94A3B8] group-hover:text-[#0B1628] group-hover:translate-x-0.5 transition" />
+            </div>
+            <div>
+              <p className="text-[15px] font-bold text-[#0B1628]">Customize your storefront</p>
+              <p className="text-xs text-[#475569] mt-1.5 leading-relaxed">
+                Pick from 4 studio themes, upload your logo &amp; hero banner, and set your creator
+                bio.
+              </p>
+            </div>
           </Link>
+
           <Link
             href="/fan-support"
-            className="zivana-card p-5 hover:border-[#001F3F]/40 transition space-y-1.5"
+            className="group rounded-2xl bg-white border border-[#E7E4DA] hover:border-[#0B1628] p-6 min-h-[164px] flex flex-col justify-between gap-4 transition"
           >
-            <p className="text-sm font-bold text-[#001F3F]">Share your Fan Support link &rarr;</p>
-            <p className="text-xs text-[#64686F]">
-              No product ready yet? Start receiving direct appreciation from your audience today.
-            </p>
+            <div className="flex items-center justify-between">
+              <span className="h-10 w-10 rounded-xl bg-[#F5F3EE] border border-[#E7E4DA] text-[#0B1628] flex items-center justify-center">
+                <Heart className="h-4.5 w-4.5" />
+              </span>
+              <ArrowRight className="h-4 w-4 text-[#94A3B8] group-hover:text-[#0B1628] group-hover:translate-x-0.5 transition" />
+            </div>
+            <div>
+              <p className="text-[15px] font-bold text-[#0B1628]">Share your Fan Support link</p>
+              <p className="text-xs text-[#475569] mt-1.5 leading-relaxed">
+                No product ready yet? Start receiving direct appreciation and tips from your
+                audience today.
+              </p>
+            </div>
           </Link>
         </div>
 
-        <p className="text-center text-xs text-[#64686F]">
+        <p className="text-center text-xs text-[#475569] pt-1">
           Your sales, customers, and earnings will show up here after your first sale.{' '}
           <button
             type="button"
             onClick={() => setShowFullOverview(true)}
-            className="font-bold text-[#001F3F] underline cursor-pointer bg-transparent border-0 p-0"
+            className="font-bold text-[#0B1628] underline cursor-pointer bg-transparent border-0 p-0"
           >
             Go to dashboard overview
           </button>
@@ -519,6 +678,19 @@ export function CreatorDashboard() {
                   </div>
                   <p className="mt-0.5 text-[15px] font-bold font-mono text-[#16191D]">
                     {formatMoney(data.kpis.clearingSoon, currency)}
+                  </p>
+                </div>
+
+                <div className="rounded-2xl bg-white/90 border border-[#E7E4DA] px-4 py-2.5 min-w-[164px]">
+                  <div className="flex items-center gap-1.5 text-[11px] font-medium text-[#64686F]">
+                    <span className="h-2 w-2 rounded-full bg-[#0B1628]" />
+                    Storefront Views (30d)
+                  </div>
+                  <p className="mt-0.5 text-[15px] font-bold font-mono text-[#16191D]">
+                    {(data.analytics?.views30d ?? 0).toLocaleString()}{' '}
+                    <span className="text-[11px] font-semibold text-[#0D9488]">
+                      &middot; {data.analytics?.conversionRate ?? 0}% conv.
+                    </span>
                   </p>
                 </div>
               </div>

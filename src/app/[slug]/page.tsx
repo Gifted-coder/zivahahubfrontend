@@ -318,6 +318,15 @@ export default function PublicStorefrontPage() {
     }
   }, [data?.pixels]);
 
+  // Record a lightweight privacy-friendly storefront page view
+  useEffect(() => {
+    if (!slug) return;
+    apiFetch(`/storefront/${encodeURIComponent(slug)}/view`, {
+      method: 'POST',
+      body: JSON.stringify({ path: `/${slug}` }),
+    }).catch(() => {});
+  }, [slug]);
+
   // Fetch already-booked 1:1 slots when checkout drawer opens with a Booking item
   const hasBookingInCart = cart.some(
     (c) =>

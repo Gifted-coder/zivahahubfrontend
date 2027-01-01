@@ -14,15 +14,27 @@ export default function LoginPage() {
   const [password, setPassword] = useState('zivana123');
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [needs2fa, setNeeds2fa] = useState(false);
+  const [totpCode, setTotpCode] = useState('');
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     try {
-      const res = await apiFetch<{ token?: string }>('/auth/login', {
+      const res = await apiFetch<{ token?: string; requires2fa?: boolean }>('/auth/login', {
         method: 'POST',
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify({
+          email,
+          password,
+          ...(needs2fa ? { totpCode } : {}),
+        }),
       });
+      if (res.requires2fa) {
+        setNeeds2fa(true);
+        setTotpCode('');
+        notify('Enter the 6-digit code from your authenticator app');
+        return;
+      }
       if (res.token) setAuthToken(res.token);
       notify('Signed in to ZivanaHub Studio');
       const nextParam =
@@ -30,8 +42,8 @@ export default function LoginPage() {
           ? new URLSearchParams(window.location.search).get('next')
           : null;
       router.push(nextParam && nextParam.startsWith('/') ? nextParam : '/dashboard');
-    } catch {
-      notify('Invalid email or password');
+    } catch (err: any) {
+      notify(err?.message || (needs2fa ? 'Invalid 6-digit authenticator code' : 'Invalid email or password'));
     } finally {
       setLoading(false);
     }
@@ -150,56 +162,110 @@ export default function LoginPage() {
             </div>
 
             <form onSubmit={handleLogin} className="space-y-4">
-              <div>
-                <label className="block text-xs font-extrabold text-[#141D38] mb-1.5">
-                  Email address
-                </label>
-                <input
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="w-full h-11 px-3.5 rounded-xl bg-[#FAF8F3] border border-[#E2D9C6] text-sm text-[#141D38] focus:outline-none focus:border-[#001F3F] focus:bg-white transition"
-                />
-              </div>
+              {needs2fa ? (
+                <>
+                  <div className="rounded-xl bg-[#FAF8F3] border border-[#E2D9C6] p-4 space-y-1">
+                    <p className="text-xs font-extrabold text-[#141D38]">
+                      Two-Factor Authentication Required
+                    </p>
+                    <p className="text-xs text-[#525D73]">
+                      Open Google Authenticator, Authy, or iPhone Passwords and enter the 6-digit
+                      code for <strong className="text-[#141D38]">{email}</strong>.
+                    </p>
+                  </div>
 
-              <div>
-                <div className="flex items-center justify-between mb-1.5">
-                  <label className="block text-xs font-extrabold text-[#141D38]">Password</label>
-                  <Link
-                    href="/forgot-password"
-                    className="text-xs font-bold text-[#0D9488] hover:underline"
+                  <div>
+                    <label className="block text-xs font-extrabold text-[#141D38] mb-1.5">
+                      6-Digit Authenticator Code
+                    </label>
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      maxLength={6}
+                      required
+                      autoFocus
+                      value={totpCode}
+                      onChange={(e) => setTotpCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                      placeholder="000000"
+                      className="w-full h-12 px-4 rounded-xl bg-[#FAF8F3] border border-[#E2D9C6] font-mono text-xl font-extrabold tracking-[0.35em] text-center text-[#141D38] focus:outline-none focus:border-[#001F3F] focus:bg-white transition"
+                    />
+                  </div>
+
+                  <button
+                    type="submit"
+                    disabled={loading || totpCode.length !== 6}
+                    className="w-full h-12 rounded-xl bg-[#001F3F] hover:bg-[#0B335C] text-white text-sm font-extrabold inline-flex items-center justify-center gap-2 shadow-md transition cursor-pointer mt-2 disabled:opacity-60"
                   >
-                    Forgot password?
-                  </Link>
-                </div>
-                <div className="relative">
-                  <input
-                    type={showPassword ? 'text' : 'password'}
-                    required
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    className="w-full h-11 pl-3.5 pr-11 rounded-xl bg-[#FAF8F3] border border-[#E2D9C6] text-sm text-[#141D38] focus:outline-none focus:border-[#001F3F] focus:bg-white transition"
-                  />
+                    <ShieldCheck className="h-4 w-4 text-[#5EEAD4]" />
+                    {loading ? 'Verifying...' : 'Verify & Sign In'}
+                    <ArrowRight className="h-4 w-4" />
+                  </button>
+
                   <button
                     type="button"
-                    onClick={() => setShowPassword((s) => !s)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[#6E768A] hover:text-[#141D38] cursor-pointer"
+                    onClick={() => {
+                      setNeeds2fa(false);
+                      setTotpCode('');
+                    }}
+                    className="w-full text-center text-xs font-bold text-[#525D73] hover:text-[#141D38] cursor-pointer pt-1"
                   >
-                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    &larr; Use a different account
                   </button>
-                </div>
-              </div>
+                </>
+              ) : (
+                <>
+                  <div>
+                    <label className="block text-xs font-extrabold text-[#141D38] mb-1.5">
+                      Email address
+                    </label>
+                    <input
+                      type="email"
+                      required
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      className="w-full h-11 px-3.5 rounded-xl bg-[#FAF8F3] border border-[#E2D9C6] text-sm text-[#141D38] focus:outline-none focus:border-[#001F3F] focus:bg-white transition"
+                    />
+                  </div>
 
-              <button
-                type="submit"
-                disabled={loading}
-                className="w-full h-12 rounded-xl bg-[#001F3F] hover:bg-[#0B335C] text-white text-sm font-extrabold inline-flex items-center justify-center gap-2 shadow-md transition cursor-pointer mt-2 disabled:opacity-60"
-              >
-                <Lock className="h-4 w-4 text-[#F5C542]" />
-                {loading ? 'Signing in...' : 'Sign in to Studio'}
-                <ArrowRight className="h-4 w-4" />
-              </button>
+                  <div>
+                    <div className="flex items-center justify-between mb-1.5">
+                      <label className="block text-xs font-extrabold text-[#141D38]">Password</label>
+                      <Link
+                        href="/forgot-password"
+                        className="text-xs font-bold text-[#0D9488] hover:underline"
+                      >
+                        Forgot password?
+                      </Link>
+                    </div>
+                    <div className="relative">
+                      <input
+                        type={showPassword ? 'text' : 'password'}
+                        required
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        className="w-full h-11 pl-3.5 pr-11 rounded-xl bg-[#FAF8F3] border border-[#E2D9C6] text-sm text-[#141D38] focus:outline-none focus:border-[#001F3F] focus:bg-white transition"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowPassword((s) => !s)}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-[#6E768A] hover:text-[#141D38] cursor-pointer"
+                      >
+                        {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                      </button>
+                    </div>
+                  </div>
+
+                  <button
+                    type="submit"
+                    disabled={loading}
+                    className="w-full h-12 rounded-xl bg-[#001F3F] hover:bg-[#0B335C] text-white text-sm font-extrabold inline-flex items-center justify-center gap-2 shadow-md transition cursor-pointer mt-2 disabled:opacity-60"
+                  >
+                    <Lock className="h-4 w-4 text-[#F5C542]" />
+                    {loading ? 'Signing in...' : 'Sign in to Studio'}
+                    <ArrowRight className="h-4 w-4" />
+                  </button>
+                </>
+              )}
             </form>
           </div>
         </div>

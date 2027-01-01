@@ -19,6 +19,7 @@ import { apiFetch, CURRENCIES, CurrencyCode, formatMoney, resolveAssetUrl } from
 import { useApp } from '@/components/AppContext';
 import { PayoutBankCard } from '@/components/PayoutBankCard';
 import { KycVerificationCard } from '@/components/KycVerificationCard';
+import { CreatorTwoFactorCard } from '@/components/CreatorTwoFactorCard';
 
 interface SettingsModel {
   creatorName: string;
@@ -367,6 +368,8 @@ export default function SettingsPage() {
                   </button>
                 </div>
               </div>
+
+              <CreatorTwoFactorCard />
             </div>
           )}
 

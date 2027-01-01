@@ -15,6 +15,7 @@ import {
   Image as ImageIcon,
   Layers,
   Link2,
+  Lock,
   Package,
   PlayCircle,
   Sparkles,
@@ -155,6 +156,17 @@ export default function NewProductPage() {
   const [isFree, setIsFree] = useState(false);
   const [leaveIntent, setLeaveIntent] = useState<'products' | 'change-format' | { href: string } | null>(null);
   const allowLeaveRef = useRef(false);
+  const [planKey, setPlanKey] = useState<string>('starter');
+  const [pwyw, setPwyw] = useState(false);
+  const [preOrder, setPreOrder] = useState(false);
+  const [launchDate, setLaunchDate] = useState('');
+  const isProPlan = planKey === 'pro' || planKey === 'turbo';
+
+  useEffect(() => {
+    apiFetch<{ key?: string; planKey?: string }>('/plans/me')
+      .then((res) => setPlanKey(String(res.key || res.planKey || 'starter').toLowerCase()))
+      .catch(() => setPlanKey('starter'));
+  }, []);
 
   const [digitalFile, setDigitalFile] = useState<UploadedAsset | null>(null);
   const [coverAsset, setCoverAsset] = useState<UploadedAsset | null>(null);
@@ -311,6 +323,10 @@ export default function NewProductPage() {
           metadata: {
             listingCurrency,
             ...(isFree ? { isFree: true } : {}),
+            ...(isProPlan && pwyw && !isFree ? { pwyw: true } : {}),
+            ...(isProPlan && preOrder
+              ? { preOrder: true, ...(launchDate ? { launchDate } : {}) }
+              : {}),
             ...(form.deliveryType === 'Read-Only (No Download)' ? { readOnly: true } : {}),
             ...(digitalFile
               ? {
@@ -637,6 +653,85 @@ export default function NewProductPage() {
               order reference watermarked on screen.
             </div>
           )}
+
+          {/* Pro Selling Options: Pay-What-You-Want & Pre-Order / Waitlist */}
+          <div className="rounded-2xl border border-[#E7E4DA] bg-white p-4 space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-xs font-bold uppercase tracking-wider text-[#475569]">
+                Advanced Selling Options
+              </p>
+              {!isProPlan && (
+                <Link
+                  href="/billing"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#F2F0EA] border border-[#E5E2D9] text-[11px] font-bold text-[#0B1628] hover:border-[#0B1628] transition"
+                >
+                  <Lock className="h-3 w-3 text-[#0D9488]" /> Pro feature · Upgrade
+                </Link>
+              )}
+            </div>
+
+            <label
+              className={`flex items-start justify-between gap-3 p-3 rounded-xl border ${
+                isProPlan
+                  ? 'bg-[#FAF9F6] border-[#E5E2D9] cursor-pointer'
+                  : 'bg-[#FAF9F6]/60 border-[#EFECE4] opacity-60 cursor-not-allowed'
+              }`}
+            >
+              <div>
+                <span className="text-[13px] font-bold text-[#0B1628] block">
+                  Pay what you want
+                </span>
+                <span className="text-xs text-[#475569]">
+                  Your price becomes the minimum — buyers can choose to pay more at checkout.
+                </span>
+              </div>
+              <input
+                type="checkbox"
+                disabled={!isProPlan || isFree}
+                checked={isProPlan && pwyw && !isFree}
+                onChange={(e) => setPwyw(e.target.checked)}
+                className="h-4 w-4 mt-1 accent-[#0B1628]"
+              />
+            </label>
+
+            <label
+              className={`flex items-start justify-between gap-3 p-3 rounded-xl border ${
+                isProPlan
+                  ? 'bg-[#FAF9F6] border-[#E5E2D9] cursor-pointer'
+                  : 'bg-[#FAF9F6]/60 border-[#EFECE4] opacity-60 cursor-not-allowed'
+              }`}
+            >
+              <div>
+                <span className="text-[13px] font-bold text-[#0B1628] block">
+                  Pre-order &amp; waitlist mode
+                </span>
+                <span className="text-xs text-[#475569]">
+                  Mark as upcoming and collect waitlist emails while you finish the product.
+                </span>
+              </div>
+              <input
+                type="checkbox"
+                disabled={!isProPlan}
+                checked={isProPlan && preOrder}
+                onChange={(e) => setPreOrder(e.target.checked)}
+                className="h-4 w-4 mt-1 accent-[#0B1628]"
+              />
+            </label>
+
+            {isProPlan && preOrder && (
+              <div>
+                <label className="block text-xs font-bold text-[#0B1628] mb-1.5">
+                  Planned launch date
+                </label>
+                <input
+                  type="date"
+                  value={launchDate}
+                  onChange={(e) => setLaunchDate(e.target.value)}
+                  className="w-full sm:w-64 h-10 px-3.5 rounded-xl bg-[#FAF9F6] border border-[#DFDCD1] text-sm text-[#0B1628] focus:outline-none focus:border-[#0B1628]"
+                />
+              </div>
+            )}
+          </div>
 
           {/* Billing Interval (Subscriptions) & Course Drip Schedule */}
           {(form.format === 'Communities' || form.format === 'Courses') && (

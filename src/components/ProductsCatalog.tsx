@@ -2,7 +2,20 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Package, Plus, Search, Star, Trash2 } from 'lucide-react';
+import {
+  BellRing,
+  Check,
+  Code2,
+  Copy,
+  Link2,
+  Package,
+  Pencil,
+  Plus,
+  Search,
+  Star,
+  Trash2,
+  X,
+} from 'lucide-react';
 import { apiFetch, formatMoney, resolveAssetUrl } from '@/lib/api';
 import { useApp } from './AppContext';
 
@@ -24,7 +37,10 @@ export interface ProductItem {
   metadata?: {
     coverUrl?: string;
     fileName?: string;
+    preOrder?: boolean;
   } | null;
+  waitlistCount?: number;
+  availableKeysCount?: number;
 }
 
 export function ProductsCatalog({ featuredOnly = false }: { featuredOnly?: boolean }) {
@@ -33,6 +49,43 @@ export function ProductsCatalog({ featuredOnly = false }: { featuredOnly?: boole
   const [query, setQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'draft'>('all');
   const [loading, setLoading] = useState(true);
+  const [handle, setHandle] = useState('');
+  const [embedProduct, setEmbedProduct] = useState<ProductItem | null>(null);
+  const [copiedSnippet, setCopiedSnippet] = useState<'btn' | 'iframe' | null>(null);
+
+  const launchWaitlist = async (item: ProductItem) => {
+    try {
+      const res = await apiFetch<{ notifiedCount: number }>(
+        `/products/${item.id}/launch-waitlist`,
+        { method: 'POST' },
+      );
+      notify(`"${item.title}" is now live! Emailed ${res.notifiedCount} waitlist subscriber(s).`);
+      load();
+    } catch {
+      notify('Could not launch waitlist');
+    }
+  };
+
+  useEffect(() => {
+    apiFetch<{ storeSlug?: string }>('/auth/me')
+      .then((res) => setHandle((res.storeSlug || '').split('/').pop() || ''))
+      .catch(() => setHandle(''));
+  }, []);
+
+  const copyProductLink = async (item: ProductItem) => {
+    if (!handle) {
+      notify('Store handle not loaded yet');
+      return;
+    }
+    const base =
+      typeof window !== 'undefined' &&
+      !window.location.hostname.includes('localhost') &&
+      !window.location.hostname.includes('127.0.0.1')
+        ? window.location.origin
+        : 'https://zivanahub.com';
+    await navigator.clipboard.writeText(`${base}/${handle}/${item.slug}`);
+    notify(`Share link copied for "${item.title}"`);
+  };
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -238,6 +291,8 @@ export function ProductsCatalog({ featuredOnly = false }: { featuredOnly?: boole
                             <p className="text-xs text-[#475569] mt-0.5 truncate">
                               {p.category} &middot; {p.group}
                               {p.metadata?.fileName ? ` · ${p.metadata.fileName}` : ''}
+                              {p.availableKeysCount ? ` · ${p.availableKeysCount} keys` : ''}
+                              {p.waitlistCount ? ` · ${p.waitlistCount} waitlisted` : ''}
                             </p>
                           </div>
                         </div>
@@ -274,6 +329,39 @@ export function ProductsCatalog({ featuredOnly = false }: { featuredOnly?: boole
                       </td>
                       <td className="py-4 pl-3 pr-6 text-right">
                         <div className="inline-flex items-center gap-1.5">
+                          {(p.metadata?.preOrder || (p.waitlistCount || 0) > 0) && (
+                            <button
+                              type="button"
+                              onClick={() => launchWaitlist(p)}
+                              title="Launch & Notify Waitlist"
+                              className="h-8 px-2.5 rounded-lg bg-[#E6F8F5] border border-[#B8EAE2] text-[#0D9488] hover:bg-[#0D9488] hover:text-white text-[11px] font-bold inline-flex items-center gap-1 transition cursor-pointer"
+                            >
+                              <BellRing className="h-3 w-3" /> Launch
+                            </button>
+                          )}
+                          <Link
+                            href={`/products/${p.id}/edit`}
+                            title="Edit Product, Keys & Waitlist"
+                            className="h-8 w-8 rounded-lg bg-white border border-[#DFDCD1] text-[#64748B] hover:text-[#0B1628] hover:border-[#0B1628]/40 flex items-center justify-center transition"
+                          >
+                            <Pencil className="h-3.5 w-3.5" />
+                          </Link>
+                          <button
+                            type="button"
+                            onClick={() => setEmbedProduct(p)}
+                            title="Embed Buy Button / Widget"
+                            className="h-8 w-8 rounded-lg bg-white border border-[#DFDCD1] text-[#64748B] hover:text-[#0B1628] hover:border-[#0B1628]/40 flex items-center justify-center transition cursor-pointer"
+                          >
+                            <Code2 className="h-3.5 w-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => copyProductLink(p)}
+                            title="Copy shareable product link"
+                            className="h-8 w-8 rounded-lg bg-white border border-[#DFDCD1] text-[#64748B] hover:text-[#0B1628] hover:border-[#0B1628]/40 flex items-center justify-center transition cursor-pointer"
+                          >
+                            <Link2 className="h-3.5 w-3.5" />
+                          </button>
                           <button
                             type="button"
                             onClick={() => toggleFeatured(p)}
@@ -307,6 +395,99 @@ export function ProductsCatalog({ featuredOnly = false }: { featuredOnly?: boole
           </table>
         </div>
       </div>
+
+      {/* Embeddable Buy Button / Widget Modal */}
+      {embedProduct && (
+        <div
+          className="fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center p-4"
+          onClick={() => setEmbedProduct(null)}
+        >
+          <div
+            className="w-full max-w-xl rounded-2xl bg-white border border-[#E7E4DA] shadow-2xl p-6 sm:p-7 space-y-5 relative"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={() => setEmbedProduct(null)}
+              className="absolute top-4 right-4 h-8 w-8 rounded-lg bg-[#FAF9F6] border border-[#E5E2D9] text-[#475569] hover:text-[#0B1628] flex items-center justify-center cursor-pointer"
+            >
+              <X className="h-4 w-4" />
+            </button>
+
+            <div>
+              <h2 className="ed-serif text-2xl font-extrabold text-[#0B1628]">
+                Embed <span className="ed-dash-accent">Widget.</span>
+              </h2>
+              <p className="text-xs text-[#475569] mt-1">
+                Paste either snippet into WordPress, Webflow, Notion, or your personal portfolio for{' '}
+                <strong className="text-[#0B1628]">{embedProduct.title}</strong>.
+              </p>
+            </div>
+
+            {(() => {
+              const buyUrl = `https://zivanahub.com/${handle || 'kemi'}/${embedProduct.slug}`;
+              const embedUrl = `https://zivanahub.com/embed/${handle || 'kemi'}/${embedProduct.slug}`;
+              const btnSnippet = `<a href="${buyUrl}" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:8px;padding:12px 22px;border-radius:12px;background:#0B1628;color:#fff;font-family:system-ui,sans-serif;font-weight:700;font-size:14px;text-decoration:none;">Buy on ZivanaHub →</a>`;
+              const iframeSnippet = `<iframe src="${embedUrl}" width="100%" height="360" style="max-width:440px;border:0;border-radius:16px;overflow:hidden;" loading="lazy"></iframe>`;
+              return (
+                <div className="space-y-4">
+                  <div className="space-y-1.5">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-bold text-[#0B1628]">HTML Buy Button</span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          navigator.clipboard?.writeText(btnSnippet);
+                          setCopiedSnippet('btn');
+                          notify('HTML button snippet copied!');
+                          setTimeout(() => setCopiedSnippet(null), 2000);
+                        }}
+                        className="inline-flex items-center gap-1 text-xs font-bold text-[#0D9488] cursor-pointer"
+                      >
+                        {copiedSnippet === 'btn' ? (
+                          <Check className="h-3.5 w-3.5" />
+                        ) : (
+                          <Copy className="h-3.5 w-3.5" />
+                        )}
+                        {copiedSnippet === 'btn' ? 'Copied' : 'Copy HTML'}
+                      </button>
+                    </div>
+                    <pre className="p-3 rounded-xl bg-[#FAF9F6] border border-[#E5E2D9] font-mono text-[11px] text-[#334155] overflow-x-auto whitespace-pre-wrap break-all">
+                      {btnSnippet}
+                    </pre>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-bold text-[#0B1628]">Iframe Product Card</span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          navigator.clipboard?.writeText(iframeSnippet);
+                          setCopiedSnippet('iframe');
+                          notify('Iframe widget snippet copied!');
+                          setTimeout(() => setCopiedSnippet(null), 2000);
+                        }}
+                        className="inline-flex items-center gap-1 text-xs font-bold text-[#0D9488] cursor-pointer"
+                      >
+                        {copiedSnippet === 'iframe' ? (
+                          <Check className="h-3.5 w-3.5" />
+                        ) : (
+                          <Copy className="h-3.5 w-3.5" />
+                        )}
+                        {copiedSnippet === 'iframe' ? 'Copied' : 'Copy Iframe'}
+                      </button>
+                    </div>
+                    <pre className="p-3 rounded-xl bg-[#FAF9F6] border border-[#E5E2D9] font-mono text-[11px] text-[#334155] overflow-x-auto whitespace-pre-wrap break-all">
+                      {iframeSnippet}
+                    </pre>
+                  </div>
+                </div>
+              );
+            })()}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
