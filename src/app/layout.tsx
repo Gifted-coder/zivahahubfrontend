@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import { Suspense } from 'react';
 import { Caveat, Fraunces, Geist, Geist_Mono, Plus_Jakarta_Sans } from 'next/font/google';
 import './globals.css';
 import { AppProvider } from '@/components/AppContext';
@@ -9,17 +8,21 @@ import { CookieBanner } from '@/components/CookieBanner';
 const geistSans = Geist({
   variable: '--font-geist-sans',
   subsets: ['latin'],
+  display: 'swap',
 });
 
 const geistMono = Geist_Mono({
   variable: '--font-geist-mono',
   subsets: ['latin'],
+  display: 'swap',
+  preload: false,
 });
 
 const jakarta = Plus_Jakarta_Sans({
   variable: '--font-jakarta',
   subsets: ['latin'],
   weight: ['400', '500', '600', '700', '800'],
+  display: 'swap',
 });
 
 const fraunces = Fraunces({
@@ -27,16 +30,22 @@ const fraunces = Fraunces({
   subsets: ['latin'],
   weight: ['600', '700', '800'],
   style: ['normal', 'italic'],
+  display: 'swap',
 });
 
 const caveat = Caveat({
   variable: '--font-caveat',
   subsets: ['latin'],
-  weight: ['600', '700'],
+  weight: ['700'],
+  display: 'swap',
+  preload: false,
 });
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://zivanahub.com'),
+  alternates: {
+    canonical: '/',
+  },
   title: 'ZivanaHub — Creator Commerce & Digital Storefront Studio',
   description:
     'Turn your knowledge into global digital income. Sell ebooks, video courses, UI kits, 1:1 bookings & paid communities with instant delivery and T+1 bank payouts.',
@@ -80,9 +89,7 @@ export default function RootLayout({
     >
       <body className="min-h-full">
         <AppProvider>
-          <Suspense fallback={<div className="min-h-screen bg-[#F7F6F2]" />}>
-            <AppShell>{children}</AppShell>
-          </Suspense>
+          <AppShell>{children}</AppShell>
           <CookieBanner />
         </AppProvider>
       </body>

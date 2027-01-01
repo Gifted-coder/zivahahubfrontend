@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { apiFetch, formatMoney, getAuthToken, resolveAssetUrl } from '@/lib/api';
@@ -646,59 +647,78 @@ export function LandingPage() {
   >([]);
 
   useEffect(() => {
-    apiFetch<{ items?: any[] }>('/plans')
-      .then((res) => {
-        if (Array.isArray(res?.items) && res.items.length > 0) {
-          setApiPlans(res.items);
-        }
-      })
-      .catch(() => {});
+    let cancelled = false;
+    const loadLiveData = () => {
+      if (cancelled) return;
+      apiFetch<{ items?: any[] }>('/plans')
+        .then((res) => {
+          if (!cancelled && Array.isArray(res?.items) && res.items.length > 0) {
+            setApiPlans(res.items);
+          }
+        })
+        .catch(() => {});
 
-    apiFetch<{ items?: any[] }>('/storefront/marketplace/all')
-      .then((res) => {
-        const items = Array.isArray(res?.items) ? res.items : [];
-        const byHandle = new Map<
-          string,
-          {
-            handle: string;
-            studioName: string;
-            creatorName: string;
-            productsCount: number;
-            minPriceNgn: number;
-            totalSales: number;
-            topFormat: string;
-            coverUrl?: string | null;
-          }
-        >();
-        for (const p of items) {
-          const handle = String(p.storeHandle || '').trim();
-          if (!handle) continue;
-          const existing = byHandle.get(handle);
-          const price = Number(p.priceNgn || p.price || 0);
-          const sales = Number(p.salesCount || 0);
-          if (!existing) {
-            byHandle.set(handle, {
-              handle,
-              studioName: p.studioName || p.creatorName || handle,
-              creatorName: p.creatorName || '',
-              productsCount: 1,
-              minPriceNgn: price,
-              totalSales: sales,
-              topFormat: p.format || 'Digital Product',
-              coverUrl: p.coverUrl || null,
-            });
-          } else {
-            existing.productsCount += 1;
-            if (price > 0 && (existing.minPriceNgn === 0 || price < existing.minPriceNgn)) {
-              existing.minPriceNgn = price;
+      apiFetch<{ items?: any[] }>('/storefront/marketplace/all')
+        .then((res) => {
+          if (cancelled) return;
+          const items = Array.isArray(res?.items) ? res.items : [];
+          const byHandle = new Map<
+            string,
+            {
+              handle: string;
+              studioName: string;
+              creatorName: string;
+              productsCount: number;
+              minPriceNgn: number;
+              totalSales: number;
+              topFormat: string;
+              coverUrl?: string | null;
             }
-            existing.totalSales += sales;
-            if (!existing.coverUrl && p.coverUrl) existing.coverUrl = p.coverUrl;
+          >();
+          for (const p of items) {
+            const handle = String(p.storeHandle || '').trim();
+            if (!handle) continue;
+            const existing = byHandle.get(handle);
+            const price = Number(p.priceNgn || p.price || 0);
+            const sales = Number(p.salesCount || 0);
+            if (!existing) {
+              byHandle.set(handle, {
+                handle,
+                studioName: p.studioName || p.creatorName || handle,
+                creatorName: p.creatorName || '',
+                productsCount: 1,
+                minPriceNgn: price,
+                totalSales: sales,
+                topFormat: p.format || 'Digital Product',
+                coverUrl: p.coverUrl || null,
+              });
+            } else {
+              existing.productsCount += 1;
+              if (price > 0 && (existing.minPriceNgn === 0 || price < existing.minPriceNgn)) {
+                existing.minPriceNgn = price;
+              }
+              existing.totalSales += sales;
+              if (!existing.coverUrl && p.coverUrl) existing.coverUrl = p.coverUrl;
+            }
           }
-        }
-        setLiveShops(Array.from(byHandle.values()).slice(0, 6));
-      })
-      .catch(() => {});
+          setLiveShops(Array.from(byHandle.values()).slice(0, 6));
+        })
+        .catch(() => {});
+    };
+
+    const w = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    const idleId = w.requestIdleCallback
+      ? w.requestIdleCallback(loadLiveData, { timeout: 2000 })
+      : window.setTimeout(loadLiveData, 1200);
+
+    return () => {
+      cancelled = true;
+      if (w.cancelIdleCallback) w.cancelIdleCallback(idleId);
+      else window.clearTimeout(idleId);
+    };
   }, []);
 
   useEffect(() => {
@@ -717,10 +737,21 @@ export function LandingPage() {
 
   useEffect(() => {
     setIsLoggedIn(Boolean(getAuthToken()));
-    const onScroll = () => setNavScrolled(window.scrollY > 24);
-    onScroll();
+    let rafId = 0;
+    const updateScroll = () => {
+      rafId = 0;
+      const next = window.scrollY > 24;
+      setNavScrolled((prev) => (prev === next ? prev : next));
+    };
+    const onScroll = () => {
+      if (!rafId) rafId = window.requestAnimationFrame(updateScroll);
+    };
+    rafId = window.requestAnimationFrame(updateScroll);
     window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', onScroll);
+    };
   }, []);
 
   const handleClaimSubmit = (e: React.FormEvent) => {
@@ -747,15 +778,17 @@ export function LandingPage() {
         <div className="ed-wrap ed-nav-in">
           <Link href="/" className="flex items-center gap-2.5 shrink-0">
             <img
-              src="/images/zivanahub-icon.png"
+              src="/images/zivanahub-icon.webp"
               alt="ZivanaHub"
+              width={40}
+              height={40}
               className="h-10 w-10 rounded-xl object-cover shadow-sm"
             />
             <div className="leading-tight">
               <span className="block text-[17px] font-extrabold tracking-tight text-[#141D38]">
-                Zivana<span className="text-[#0D9488]">Hub</span>
+                Zivana<span className="text-[#0F766E]">Hub</span>
               </span>
-              <span className="block text-[9.5px] font-extrabold tracking-[0.14em] text-[#6E768A] uppercase">
+              <span className="block text-[9.5px] font-extrabold tracking-[0.14em] text-[#4E586E] uppercase">
                 Creator Studio
               </span>
             </div>
@@ -816,7 +849,7 @@ export function LandingPage() {
           <div className="hidden lg:block absolute left-1/2 -translate-x-1/2 top-[76px] w-[min(92vw,980px)] rounded-3xl bg-white text-[#141D38] shadow-2xl border border-[#E6DEC8] p-8 z-50">
             <div className="grid grid-cols-3 gap-8">
               <div>
-                <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#6E768A] mb-4">
+                <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#4E586E] mb-4">
                   By use case
                 </p>
                 <div className="space-y-3">
@@ -827,17 +860,17 @@ export function LandingPage() {
                       onClick={() => setMegaOpen(null)}
                       className="block group"
                     >
-                      <p className="text-[13.5px] font-bold text-[#141D38] group-hover:text-[#0D9488] transition">
+                      <p className="text-[13.5px] font-bold text-[#141D38] group-hover:text-[#0F766E] transition">
                         {item.title}
                       </p>
-                      <p className="text-xs text-[#64748B]">{item.desc}</p>
+                      <p className="text-xs text-[#475569]">{item.desc}</p>
                     </Link>
                   ))}
                 </div>
               </div>
 
               <div>
-                <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#6E768A] mb-4">
+                <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#4E586E] mb-4">
                   By expertise
                 </p>
                 <div className="space-y-3">
@@ -848,17 +881,17 @@ export function LandingPage() {
                       onClick={() => setMegaOpen(null)}
                       className="block group"
                     >
-                      <p className="text-[13.5px] font-bold text-[#141D38] group-hover:text-[#0D9488] transition">
+                      <p className="text-[13.5px] font-bold text-[#141D38] group-hover:text-[#0F766E] transition">
                         {item.title}
                       </p>
-                      <p className="text-xs text-[#64748B]">{item.desc}</p>
+                      <p className="text-xs text-[#475569]">{item.desc}</p>
                     </Link>
                   ))}
                 </div>
               </div>
 
               <div>
-                <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#6E768A] mb-4">
+                <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#4E586E] mb-4">
                   Automation
                 </p>
                 <div className="space-y-3">
@@ -869,10 +902,10 @@ export function LandingPage() {
                       onClick={() => setMegaOpen(null)}
                       className="block group"
                     >
-                      <p className="text-[13.5px] font-bold text-[#141D38] group-hover:text-[#0D9488] transition">
+                      <p className="text-[13.5px] font-bold text-[#141D38] group-hover:text-[#0F766E] transition">
                         {item.title}
                       </p>
-                      <p className="text-xs text-[#64748B]">{item.desc}</p>
+                      <p className="text-xs text-[#475569]">{item.desc}</p>
                     </Link>
                   ))}
                 </div>
@@ -930,10 +963,14 @@ export function LandingPage() {
         onClick={() => megaOpen && setMegaOpen(null)}
       >
         {/* Background Editorial Studio Photograph */}
-        <img
-          src="/images/hero-creator-studio.jpg"
+        <Image
+          src="/images/hero-creator-studio.webp"
           alt="African creators collaborating on digital products and courses in a sunlit studio"
-          className="absolute inset-0 w-full h-full object-cover object-center"
+          fill
+          priority
+          fetchPriority="high"
+          sizes="100vw"
+          className="object-cover object-center"
         />
 
         {/* Directional Navy-Charcoal Readability Scrim (keeps right side bright) */}
@@ -978,16 +1015,20 @@ export function LandingPage() {
               className="mb-6 flex flex-col sm:flex-row items-stretch sm:items-center gap-2 p-1.5 rounded-2xl bg-white/12 backdrop-blur-md border border-white/25 max-w-xl shadow-xl"
             >
               <div className="flex items-center flex-1 px-3 py-2 rounded-xl bg-white/95 text-[#141D38] text-sm">
-                <span className="font-mono text-xs sm:text-[13px] font-bold text-[#64748B] select-none shrink-0">
+                <label htmlFor="hero-store-handle" className="sr-only">
+                  Claim your storefront handle
+                </label>
+                <span className="font-mono text-xs sm:text-[13px] font-bold text-[#475569] select-none shrink-0">
                   zivanahub.com/
                 </span>
                 <input
+                  id="hero-store-handle"
                   type="text"
                   value={storeHandle}
                   onChange={(e) => setStoreHandle(e.target.value)}
                   placeholder="your-studio"
                   aria-label="Claim your storefront handle"
-                  className="w-full bg-transparent outline-none font-mono text-xs sm:text-[13px] font-extrabold text-[#001F3F] placeholder:text-[#94A3B8]"
+                  className="w-full bg-transparent outline-none font-mono text-xs sm:text-[13px] font-extrabold text-[#001F3F] placeholder:text-[#525D73]"
                 />
               </div>
               <button
@@ -1008,7 +1049,7 @@ export function LandingPage() {
               </Link>
               <a
                 href="#editorial-studio"
-                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-bold text-white/85 hover:text-white underline underline-offset-4 transition"
+                className="inline-flex items-center gap-1.5 min-h-[40px] px-3 py-2 text-xs font-bold text-white/90 hover:text-white underline underline-offset-4 transition"
               >
                 See live storefront &darr;
               </a>
@@ -1038,16 +1079,20 @@ export function LandingPage() {
                   <span className="h-2 w-2 rounded-full bg-[#14B8A6] animate-pulse" />
                   {activeLive.tag}
                 </span>
-                <div className="flex items-center gap-1">
+                <div className="flex items-center gap-0">
                   {HERO_LIVE_EVENTS.map((_, idx) => (
                     <button
                       key={idx}
                       type="button"
                       aria-label={`Show live event ${idx + 1}`}
                       onClick={() => setLiveIdx(idx)}
-                      className={`h-1.5 rounded-full transition-all cursor-pointer border-0 ${idx === liveIdx ? 'w-4 bg-[#F5C542]' : 'w-1.5 bg-white/30'
-                        }`}
-                    />
+                      className="min-w-[24px] min-h-[24px] flex items-center justify-center cursor-pointer border-0 bg-transparent p-0"
+                    >
+                      <span
+                        className={`block h-1.5 rounded-full transition-all ${idx === liveIdx ? 'w-4 bg-[#F5C542]' : 'w-1.5 bg-white/40'
+                          }`}
+                      />
+                    </button>
                   ))}
                 </div>
               </div>
@@ -1130,15 +1175,19 @@ export function LandingPage() {
               <div className="ed-tape" />
               <div className="ed-seal overflow-hidden p-0">
                 <img
-                  src="/images/zivanahub-icon.png"
+                  src="/images/zivanahub-icon.webp"
                   alt="ZivanaHub Seal"
+                  width={74}
+                  height={74}
+                  loading="lazy"
+                  decoding="async"
                   className="h-full w-full object-cover"
                 />
               </div>
 
               {/* Live Storefront Earnings Preview inside Polaroid */}
               <div className="rounded-xl bg-[#001F3F] text-white p-5 border border-[#0B335C]">
-                <div className="flex items-center justify-between text-[11px] text-white/70 mb-3">
+                <div className="flex items-center justify-between text-[11px] text-white/80 mb-3">
                   <span className="font-mono truncate">solaris-ui.zivanahub.com</span>
                   <span className="px-2 py-0.5 rounded-full bg-[#2A9D8F]/25 text-[#5EEAD4] font-bold shrink-0">
                     Live Store
@@ -1146,7 +1195,7 @@ export function LandingPage() {
                 </div>
 
                 <div className="rounded-xl bg-white/10 border border-white/15 p-4">
-                  <p className="text-[11px] text-white/70">Net Store Earnings (NGN)</p>
+                  <p className="text-[11px] text-white/80">Net Store Earnings (NGN)</p>
                   <div className="mt-1 flex items-baseline gap-2.5">
                     <span className="text-2xl sm:text-3xl font-extrabold font-mono">
                       ₦191,900.00
@@ -1162,14 +1211,14 @@ export function LandingPage() {
 
                 <div className="mt-3 grid grid-cols-2 gap-2.5">
                   <div className="rounded-xl bg-white/10 border border-white/10 p-3">
-                    <p className="text-[10.5px] text-white/70">Fulfilment</p>
+                    <p className="text-[10.5px] text-white/80">Fulfilment</p>
                     <p className="mt-0.5 text-sm font-bold font-mono">100% Auto</p>
-                    <p className="text-[10px] text-white/60">Files &amp; Telegram</p>
+                    <p className="text-[10px] text-white/80">Files &amp; Telegram</p>
                   </div>
                   <div className="rounded-xl bg-white/10 border border-white/10 p-3">
-                    <p className="text-[10.5px] text-white/70">Bank Payouts</p>
+                    <p className="text-[10.5px] text-white/80">Bank Payouts</p>
                     <p className="mt-0.5 text-sm font-bold font-mono">T+1 Settled</p>
-                    <p className="text-[10px] text-white/60">Moniepoint · GTB · Wise</p>
+                    <p className="text-[10px] text-white/80">Moniepoint · GTB · Wise</p>
                   </div>
                 </div>
               </div>
@@ -1183,12 +1232,12 @@ export function LandingPage() {
             {/* Tilted Mini-Polaroid Live Sale Toast */}
             <div className="ed-mini-polaroid">
               <div className="flex items-center gap-2">
-                <span className="h-7 w-7 rounded-lg bg-[#E6F8F5] text-[#0D9488] flex items-center justify-center text-sm font-bold">
+                <span className="h-7 w-7 rounded-lg bg-[#E6F8F5] text-[#0F766E] flex items-center justify-center text-sm font-bold">
                   ₦
                 </span>
                 <div className="leading-tight">
                   <b className="block text-[11.5px] text-[#141D38]">New Sale · ₦25,000</b>
-                  <span className="block text-[10px] text-[#64748B]">
+                  <span className="block text-[10px] text-[#475569]">
                     UI Kit delivered in 2s
                   </span>
                 </div>
@@ -1223,7 +1272,7 @@ export function LandingPage() {
           {/* Left Copy */}
           <div className="lg:col-span-5">
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-[#E6DEC8] shadow-xs text-xs font-semibold text-[#475569] mb-6">
-              <span className="h-2 w-2 rounded-full bg-[#0D9488]" />
+              <span className="h-2 w-2 rounded-full bg-[#0F766E]" />
               Creator commerce, without the friction
             </div>
 
@@ -1233,14 +1282,14 @@ export function LandingPage() {
             >
               Sell it from
               <br />
-              one <span className="text-[#0D9488] italic">link.</span>
+              one <span className="text-[#0F766E] italic">link.</span>
             </h2>
 
             <p className="text-base sm:text-[17px] text-[#525D73] leading-relaxed mb-7">
               The storefront for your{' '}
               <span
                 key={formatIdx}
-                className="inline-block font-extrabold text-[#0D9488] ed-toast-in"
+                className="inline-block font-extrabold text-[#0F766E] ed-toast-in"
               >
                 {ROTATING_FORMATS[formatIdx]}
               </span>
@@ -1263,7 +1312,7 @@ export function LandingPage() {
 
             <div className="flex items-center gap-3.5">
               <div className="flex -space-x-2">
-                <span className="h-9 w-9 rounded-full bg-[#0D9488] text-white text-xs font-extrabold flex items-center justify-center ring-2 ring-[#FAF8F3]">
+                <span className="h-9 w-9 rounded-full bg-[#0F766E] text-white text-xs font-extrabold flex items-center justify-center ring-2 ring-[#FAF8F3]">
                   AO
                 </span>
                 <span className="h-9 w-9 rounded-full bg-[#F5B82E] text-[#141D38] text-xs font-extrabold flex items-center justify-center ring-2 ring-[#FAF8F3]">
@@ -1277,7 +1326,7 @@ export function LandingPage() {
                 <b className="block text-[#141D38] font-extrabold">
                   Built for African &amp; global creators
                 </b>
-                <span className="text-[#64748B]">
+                <span className="text-[#475569]">
                   No monthly fee &middot; 5% per sale &middot; T+1 bank payouts
                 </span>
               </div>
@@ -1295,7 +1344,7 @@ export function LandingPage() {
                   <span className="h-2.5 w-2.5 rounded-full bg-[#E2D9C6]" />
                 </div>
                 <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#FAF8F3] border border-[#EAE2D2] text-[11px] font-mono font-semibold text-[#525D73]">
-                  <Lock className="h-3 w-3 text-[#0D9488]" />
+                  <Lock className="h-3 w-3 text-[#0F766E]" />
                   zivanahub.com/ayo.studio
                 </div>
                 <div className="w-8" />
@@ -1303,17 +1352,17 @@ export function LandingPage() {
 
               {/* Store Profile Row */}
               <div className="flex items-center gap-3 mb-4">
-                <span className="h-10 w-10 rounded-full bg-[#0D9488] text-white font-extrabold text-sm flex items-center justify-center shrink-0">
+                <span className="h-10 w-10 rounded-full bg-[#0F766E] text-white font-extrabold text-sm flex items-center justify-center shrink-0">
                   AO
                 </span>
                 <div>
                   <div className="flex items-center gap-1.5">
                     <b className="text-sm font-extrabold text-[#141D38]">Ayo Studio</b>
-                    <span className="h-4 w-4 rounded-full bg-[#E6F8F5] text-[#0D9488] flex items-center justify-center">
+                    <span className="h-4 w-4 rounded-full bg-[#E6F8F5] text-[#0F766E] flex items-center justify-center">
                       <Check className="h-2.5 w-2.5" />
                     </span>
                   </div>
-                  <p className="text-xs text-[#64748B]">
+                  <p className="text-xs text-[#475569]">
                     Brand kits &amp; design courses for founders
                   </p>
                 </div>
@@ -1333,7 +1382,7 @@ export function LandingPage() {
                     Brand Voice Playbook
                   </b>
                   <div className="mt-0.5 flex items-center justify-between text-[11px]">
-                    <span className="text-[#64748B]">Ebook</span>
+                    <span className="text-[#475569]">Ebook</span>
                     <b className="font-mono text-[#141D38]">₦24,000</b>
                   </div>
                 </div>
@@ -1345,11 +1394,11 @@ export function LandingPage() {
                     <div className="flex flex-col items-center">
                       <div className="w-24 h-15 rounded-t-lg bg-[#141D38] p-1.5 shadow-md border border-slate-600">
                         <div className="w-full h-full rounded bg-[#FAF8F3] p-1.5 flex flex-col justify-between">
-                          <div className="h-1.5 w-10 rounded bg-[#0D9488]" />
+                          <div className="h-1.5 w-10 rounded bg-[#0F766E]" />
                           <div className="grid grid-cols-3 gap-1">
                             <div className="h-4 rounded bg-[#001F3F]/20" />
                             <div className="h-4 rounded bg-[#F5B82E]/50" />
-                            <div className="h-4 rounded bg-[#0D9488]/30" />
+                            <div className="h-4 rounded bg-[#0F766E]/30" />
                           </div>
                         </div>
                       </div>
@@ -1360,7 +1409,7 @@ export function LandingPage() {
                     Logo Systems 101
                   </b>
                   <div className="mt-0.5 flex items-center justify-between text-[11px]">
-                    <span className="text-[#64748B]">Course</span>
+                    <span className="text-[#475569]">Course</span>
                     <b className="font-mono text-[#141D38]">₦45,000</b>
                   </div>
                 </div>
@@ -1380,7 +1429,7 @@ export function LandingPage() {
                     Template Vault
                   </b>
                   <div className="mt-0.5 flex items-center justify-between text-[11px]">
-                    <span className="text-[#64748B]">Bundle</span>
+                    <span className="text-[#475569]">Bundle</span>
                     <b className="font-mono text-[#141D38]">₦18,000</b>
                   </div>
                 </div>
@@ -1401,7 +1450,7 @@ export function LandingPage() {
                     Lagos Design Week
                   </b>
                   <div className="mt-0.5 flex items-center justify-between text-[11px]">
-                    <span className="text-[#64748B]">Ticket</span>
+                    <span className="text-[#475569]">Ticket</span>
                     <b className="font-mono text-[#141D38]">₦20,000</b>
                   </div>
                 </div>
@@ -1410,7 +1459,7 @@ export function LandingPage() {
 
             {/* Floating Top-Right New Sale Toast */}
             <div className="hidden sm:block absolute -top-2 right-0 w-56 rounded-2xl bg-white border border-[#E6DEC8] shadow-[0_16px_36px_rgba(20,29,56,0.14)] p-3.5 z-10">
-              <div className="flex items-center gap-1.5 text-[10.5px] font-bold text-[#0D9488] mb-1">
+              <div className="flex items-center gap-1.5 text-[10.5px] font-bold text-[#0F766E] mb-1">
                 <span className="h-4 w-4 rounded-full bg-[#E6F8F5] flex items-center justify-center">
                   <Check className="h-2.5 w-2.5" />
                 </span>
@@ -1419,7 +1468,7 @@ export function LandingPage() {
               <p className="text-xs font-extrabold text-[#141D38]">Brand Voice Playbook</p>
               <div className="mt-1 flex items-baseline justify-between">
                 <b className="font-mono text-sm font-extrabold text-[#001F3F]">+₦24,000</b>
-                <span className="text-[10px] text-[#94A3B8]">just now</span>
+                <span className="text-[10px] text-[#525D73]">just now</span>
               </div>
             </div>
 
@@ -1537,7 +1586,7 @@ export function LandingPage() {
             return (
               <div className="rounded-3xl border border-[#E6DEC8] bg-white p-6 sm:p-9 shadow-sm grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
                 <div className="lg:col-span-6">
-                  <span className="text-[11px] font-extrabold tracking-[0.14em] uppercase text-[#0D9488]">
+                  <span className="text-[11px] font-extrabold tracking-[0.14em] uppercase text-[#0F766E]">
                     {way.kicker}
                   </span>
                   <h3 className="ed-serif text-2xl sm:text-3xl font-extrabold text-[#141D38] mt-2 leading-tight">
@@ -1548,7 +1597,7 @@ export function LandingPage() {
                   <ul className="mt-6 space-y-2.5 text-[13.5px] font-medium text-[#141D38]">
                     {way.bullets.map((b) => (
                       <li key={b} className="flex items-start gap-2.5">
-                        <span className="h-5 w-5 rounded-full bg-[#E6F8F5] text-[#0D9488] flex items-center justify-center shrink-0 mt-0.5">
+                        <span className="h-5 w-5 rounded-full bg-[#E6F8F5] text-[#0F766E] flex items-center justify-center shrink-0 mt-0.5">
                           <Check className="h-3.5 w-3.5" />
                         </span>
                         <span>{b}</span>
@@ -1573,7 +1622,7 @@ export function LandingPage() {
                         <h4 className="text-base font-extrabold text-[#141D38] leading-snug">
                           {way.cardTitle}
                         </h4>
-                        <p className="text-xs text-[#64748B] mt-1">{way.cardMeta}</p>
+                        <p className="text-xs text-[#475569] mt-1">{way.cardMeta}</p>
                         <p className="mt-3 text-2xl font-extrabold font-mono text-[#001F3F]">
                           {way.cardPrice}
                         </p>
@@ -1588,9 +1637,9 @@ export function LandingPage() {
                       {way.cardCta} &rarr;
                     </Link>
 
-                    <div className="mt-4 pt-3 border-t border-[#E6DEC8] flex items-center justify-between text-[11px] font-semibold text-[#64748B]">
+                    <div className="mt-4 pt-3 border-t border-[#E6DEC8] flex items-center justify-between text-[11px] font-semibold text-[#475569]">
                       <span className="inline-flex items-center gap-1.5">
-                        <Zap className="h-3.5 w-3.5 text-[#0D9488]" />
+                        <Zap className="h-3.5 w-3.5 text-[#0F766E]" />
                         {way.cardLeftFoot}
                       </span>
                       <span>{way.cardRightFoot}</span>
@@ -1684,8 +1733,8 @@ export function LandingPage() {
                       type="button"
                       onClick={() => setBentoCurrency(c.code)}
                       className={`px-3 py-1.5 rounded-full text-xs font-extrabold font-mono cursor-pointer transition border ${bentoCurrency === c.code
-                        ? 'bg-[#0D9488] text-white border-[#0D9488]'
-                        : 'bg-[#FAF8F3] text-[#3F4A63] border-[#E6DEC8] hover:border-[#0D9488]'
+                        ? 'bg-[#0F766E] text-white border-[#0F766E]'
+                        : 'bg-[#FAF8F3] text-[#3F4A63] border-[#E6DEC8] hover:border-[#0F766E]'
                         }`}
                     >
                       {c.code}
@@ -1699,7 +1748,7 @@ export function LandingPage() {
                   {['Visa', 'Mastercard', 'Verve', 'Apple Pay', 'Bank transfer', 'Mobile money'].map(
                     (m) => (
                       <span key={m} className="inline-flex items-center gap-1">
-                        <Check className="h-3.5 w-3.5 text-[#0D9488]" /> {m}
+                        <Check className="h-3.5 w-3.5 text-[#0F766E]" /> {m}
                       </span>
                     )
                   )}
@@ -1752,18 +1801,18 @@ export function LandingPage() {
               <div className="mt-5 rounded-2xl bg-[#F3EFE6] border border-[#E6DEC8] p-4">
                 <div className="flex items-center justify-between text-[10px] font-bold text-[#0F766E] mb-4">
                   <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-white">
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#0D9488]" />
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#0F766E]" />
                     Protected stream
                   </span>
-                  <span className="font-mono text-[#64748B]">14:22</span>
+                  <span className="font-mono text-[#475569]">14:22</span>
                 </div>
                 <div className="flex items-center justify-center py-3">
-                  <span className="h-11 w-11 rounded-full bg-[#0D9488] text-white flex items-center justify-center shadow-md">
+                  <span className="h-11 w-11 rounded-full bg-[#0F766E] text-white flex items-center justify-center shadow-md">
                     <PlayCircle className="h-6 w-6" />
                   </span>
                 </div>
                 <div className="mt-4 h-1.5 w-full rounded-full bg-[#E2D9C6] overflow-hidden">
-                  <div className="h-full w-1/2 rounded-full bg-[#0D9488]" />
+                  <div className="h-full w-1/2 rounded-full bg-[#0F766E]" />
                 </div>
               </div>
             </div>
@@ -1785,9 +1834,9 @@ export function LandingPage() {
                 </div>
                 <div>
                   <p className="text-xl font-extrabold font-mono text-[#141D38]">148 / 200</p>
-                  <p className="text-xs text-[#64748B]">checked in at the door</p>
+                  <p className="text-xs text-[#475569]">checked in at the door</p>
                   <div className="mt-2 h-1.5 w-32 rounded-full bg-[#E6DEC8] overflow-hidden">
-                    <div className="h-full w-3/4 rounded-full bg-[#0D9488]" />
+                    <div className="h-full w-3/4 rounded-full bg-[#0F766E]" />
                   </div>
                 </div>
               </div>
@@ -1812,7 +1861,7 @@ export function LandingPage() {
                   >
                     <div>
                       <b className="block text-[#141D38] font-mono">{row.handle}</b>
-                      <span className="text-[10.5px] text-[#64748B]">{row.meta}</span>
+                      <span className="text-[10.5px] text-[#475569]">{row.meta}</span>
                     </div>
                     <span className="font-mono font-extrabold text-[#0F766E]">{row.amount}</span>
                   </div>
@@ -1954,10 +2003,10 @@ export function LandingPage() {
 
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <h3 className="text-[15.5px] font-extrabold text-[#141D38] leading-snug group-hover:text-[#0D9488] transition truncate">
+                      <h3 className="text-[15.5px] font-extrabold text-[#141D38] leading-snug group-hover:text-[#0F766E] transition truncate">
                         {shop.studioName}
                       </h3>
-                      <p className="mt-0.5 text-[11.5px] font-mono text-[#64748B] truncate">
+                      <p className="mt-0.5 text-[11.5px] font-mono text-[#475569] truncate">
                         {shop.handle}.zivanahub.com &middot; {shop.productsCount}{' '}
                         {shop.productsCount === 1 ? 'product' : 'products'}
                       </p>
@@ -1998,7 +2047,7 @@ export function LandingPage() {
                     >
                       {item.format}
                     </span>
-                    <span className="absolute top-2.5 right-2.5 z-10 px-2 py-0.5 rounded-full bg-white/90 text-[#64748B] text-[9px] font-bold tracking-wider uppercase">
+                    <span className="absolute top-2.5 right-2.5 z-10 px-2 py-0.5 rounded-full bg-white/90 text-[#475569] text-[9px] font-bold tracking-wider uppercase">
                       Format Preview
                     </span>
 
@@ -2016,7 +2065,7 @@ export function LandingPage() {
                         <div className="w-20 h-28 rounded-t-xl bg-white p-2.5 shadow-lg border border-[#E2D9C6]">
                           <div className="h-1.5 w-9 rounded-full bg-[#001F3F] mb-2" />
                           <div className="h-7 rounded-md bg-[#E6F8F5] mb-1.5 flex items-center px-1.5">
-                            <span className="h-2 w-8 rounded bg-[#0D9488]" />
+                            <span className="h-2 w-8 rounded bg-[#0F766E]" />
                           </div>
                           <div className="space-y-1">
                             <div className="h-2 w-full rounded bg-[#F3EFE6]" />
@@ -2071,12 +2120,12 @@ export function LandingPage() {
                       <div className="w-full max-w-[210px] rounded-xl bg-white p-2.5 shadow-md border border-[#BBF7D0]">
                         <div className="flex items-center justify-between text-[9.5px] font-extrabold text-[#141D38] mb-2">
                           <span>Thu · 1:1 Slot</span>
-                          <span className="text-[#0D9488]">Confirmed</span>
+                          <span className="text-[#0F766E]">Confirmed</span>
                         </div>
                         <div className="grid grid-cols-3 gap-1 text-[9px] font-mono font-bold text-center">
-                          <span className="py-1 rounded bg-[#F3EFE6] text-[#64748B]">10:00</span>
+                          <span className="py-1 rounded bg-[#F3EFE6] text-[#475569]">10:00</span>
                           <span className="py-1 rounded bg-[#001F3F] text-white">14:00</span>
-                          <span className="py-1 rounded bg-[#F3EFE6] text-[#64748B]">16:30</span>
+                          <span className="py-1 rounded bg-[#F3EFE6] text-[#475569]">16:30</span>
                         </div>
                       </div>
                     )}
@@ -2090,7 +2139,7 @@ export function LandingPage() {
                           <span className="block text-xs font-extrabold mt-0.5">
                             Lagos Design Week
                           </span>
-                          <span className="block text-[9.5px] text-white/70 mt-0.5">
+                          <span className="block text-[9.5px] text-white/80 mt-0.5">
                             Sat · Landmark Centre
                           </span>
                         </div>
@@ -2126,10 +2175,10 @@ export function LandingPage() {
 
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <h3 className="text-[15.5px] font-extrabold text-[#141D38] leading-snug group-hover:text-[#0D9488] transition">
+                      <h3 className="text-[15.5px] font-extrabold text-[#141D38] leading-snug group-hover:text-[#0F766E] transition">
                         {item.title}
                       </h3>
-                      <p className="mt-0.5 text-[11.5px] font-mono text-[#64748B] truncate">
+                      <p className="mt-0.5 text-[11.5px] font-mono text-[#475569] truncate">
                         {item.handle}
                       </p>
                     </div>
@@ -2143,7 +2192,7 @@ export function LandingPage() {
                   <span className="font-mono text-sm font-extrabold text-[#001F3F]">
                     {item.price}
                   </span>
-                  <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#64748B]">
+                  <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#475569]">
                     Launch this format &rarr;
                   </span>
                 </div>
@@ -2151,7 +2200,7 @@ export function LandingPage() {
             ))}
           </div>
 
-          <p className="mt-7 text-center text-xs font-medium text-[#64748B]">
+          <p className="mt-7 text-center text-xs font-medium text-[#475569]">
             Your storefront is yours: your handle, your colours, your customer list — and your own
             custom domain on Pro Studio.
           </p>
@@ -2185,8 +2234,8 @@ export function LandingPage() {
             {AUTOMATION_PILLARS.map((p) => (
               <div key={p.title} className="ed-role-card">
                 <div className="ed-role-bar" style={{ background: p.color }} />
-                <h4 className="text-[15.5px] font-extrabold text-[#141D38] mb-1.5">{p.title}</h4>
-                <p className="text-[13.5px] text-[#5B667D] leading-relaxed">{p.desc}</p>
+                <h3 className="text-[15.5px] font-extrabold text-[#141D38] mb-1.5">{p.title}</h3>
+                <p className="text-[13.5px] text-[#525D73] leading-relaxed">{p.desc}</p>
               </div>
             ))}
           </div>
@@ -2213,14 +2262,14 @@ export function LandingPage() {
                   key={rail}
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-[#E6DEC8] text-xs font-bold text-[#141D38]"
                 >
-                  <CreditCard className="h-3.5 w-3.5 text-[#0D9488]" />
+                  <CreditCard className="h-3.5 w-3.5 text-[#0F766E]" />
                   {rail}
                 </span>
               ))}
             </div>
 
             <div className="mt-6 rounded-2xl border border-[#E6DEC8] bg-white p-4 flex items-center gap-3.5">
-              <div className="h-10 w-10 rounded-xl bg-[#E6F8F5] text-[#0D9488] flex items-center justify-center shrink-0">
+              <div className="h-10 w-10 rounded-xl bg-[#E6F8F5] text-[#0F766E] flex items-center justify-center shrink-0">
                 <Lock className="h-5 w-5" />
               </div>
               <div className="text-xs text-[#525D73] leading-relaxed">
@@ -2241,7 +2290,7 @@ export function LandingPage() {
                   </span>
                   <div>
                     <b className="block text-sm text-[#141D38]">Creator Earnings Estimator</b>
-                    <span className="text-[11px] text-[#64748B]">
+                    <span className="text-[11px] text-[#475569]">
                       See your real take-home payout
                     </span>
                   </div>
@@ -2262,7 +2311,7 @@ export function LandingPage() {
                     type="button"
                     onClick={() => setCalcPlan('pro')}
                     className={`px-2.5 py-1 rounded-lg cursor-pointer transition ${calcPlan === 'pro'
-                      ? 'bg-[#0D9488] text-white'
+                      ? 'bg-[#0F766E] text-white'
                       : 'text-[#525D73] hover:text-[#141D38]'
                       }`}
                   >
@@ -2274,41 +2323,45 @@ export function LandingPage() {
               <div className="space-y-5">
                 <div>
                   <div className="flex justify-between text-xs font-bold text-[#141D38] mb-2">
-                    <span>Product Price</span>
-                    <span className="font-mono text-[#0D9488]">
+                    <label htmlFor="calc-price-range">Product Price</label>
+                    <span className="font-mono text-[#0F766E]">
                       ₦{calcPrice.toLocaleString()}
                     </span>
                   </div>
                   <input
+                    id="calc-price-range"
                     type="range"
                     min={2000}
                     max={150000}
                     step={1000}
                     value={calcPrice}
                     onChange={(e) => setCalcPrice(Number(e.target.value))}
-                    className="w-full accent-[#0D9488] cursor-pointer"
+                    aria-label="Product price in Naira"
+                    className="w-full accent-[#0F766E] cursor-pointer"
                   />
                 </div>
 
                 <div>
                   <div className="flex justify-between text-xs font-bold text-[#141D38] mb-2">
-                    <span>Monthly Buyers</span>
-                    <span className="font-mono text-[#0D9488]">{calcBuyers} buyers / mo</span>
+                    <label htmlFor="calc-buyers-range">Monthly Buyers</label>
+                    <span className="font-mono text-[#0F766E]">{calcBuyers} buyers / mo</span>
                   </div>
                   <input
+                    id="calc-buyers-range"
                     type="range"
                     min={5}
                     max={500}
                     step={5}
                     value={calcBuyers}
                     onChange={(e) => setCalcBuyers(Number(e.target.value))}
+                    aria-label="Estimated monthly buyers"
                     className="w-full accent-[#001F3F] cursor-pointer"
                   />
                 </div>
               </div>
 
               <div className="mt-6 rounded-2xl bg-[#001F3F] text-white p-5">
-                <div className="flex items-center justify-between text-xs text-white/70">
+                <div className="flex items-center justify-between text-xs text-white/80">
                   <span>Estimated Monthly Net Payout</span>
                   <span className="inline-flex items-center gap-1 text-[#5EEAD4] font-bold">
                     <TrendingUp className="h-3.5 w-3.5" /> T+1 Settled
@@ -2318,7 +2371,7 @@ export function LandingPage() {
                   ₦{netMonthly.toLocaleString()}
                 </p>
                 <div className="mt-3 pt-3 border-t border-white/15 flex items-center justify-between text-xs">
-                  <span className="text-white/70">Projected Yearly Net</span>
+                  <span className="text-white/80">Projected Yearly Net</span>
                   <b className="font-mono text-[#F5C542]">₦{netYearly.toLocaleString()} / yr</b>
                 </div>
               </div>
@@ -2344,7 +2397,7 @@ export function LandingPage() {
           </div>
 
           <div className="rounded-3xl border border-[#E6DEC8] bg-white overflow-hidden shadow-sm">
-            <div className="grid grid-cols-1 md:grid-cols-12 bg-[#F7F3EA] border-b border-[#EAE3D4] px-6 py-4 text-xs font-extrabold uppercase tracking-wider text-[#6E768A]">
+            <div className="grid grid-cols-1 md:grid-cols-12 bg-[#F7F3EA] border-b border-[#EAE3D4] px-6 py-4 text-xs font-extrabold uppercase tracking-wider text-[#4E586E]">
               <div className="md:col-span-3">Workflow</div>
               <div className="md:col-span-4 mt-1 md:mt-0">The Old Manual Way</div>
               <div className="md:col-span-5 mt-1 md:mt-0 text-[#0F766E]">
@@ -2358,12 +2411,12 @@ export function LandingPage() {
                   className="grid grid-cols-1 md:grid-cols-12 gap-2 md:gap-4 px-6 py-4 text-sm items-center"
                 >
                   <div className="md:col-span-3 font-extrabold text-[#141D38]">{row.feature}</div>
-                  <div className="md:col-span-4 text-xs sm:text-[13px] text-[#64748B] flex items-start gap-2">
+                  <div className="md:col-span-4 text-xs sm:text-[13px] text-[#475569] flex items-start gap-2">
                     <X className="h-4 w-4 text-[#DC2626] shrink-0 mt-0.5" />
                     <span>{row.oldWay}</span>
                   </div>
                   <div className="md:col-span-5 text-xs sm:text-[13.5px] font-semibold text-[#141D38] flex items-start gap-2">
-                    <Check className="h-4 w-4 text-[#0D9488] shrink-0 mt-0.5" />
+                    <Check className="h-4 w-4 text-[#0F766E] shrink-0 mt-0.5" />
                     <span>{row.zivanaWay}</span>
                   </div>
                 </div>
@@ -2397,7 +2450,7 @@ export function LandingPage() {
               >
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-4">
-                    <span className="text-[10.5px] font-extrabold tracking-[0.12em] uppercase text-[#B47B14]">
+                    <span className="text-[10.5px] font-extrabold tracking-[0.12em] uppercase text-[#8F5E08]">
                       {story.kicker}
                     </span>
                     <span className="px-2.5 py-0.5 rounded-full bg-[#E6F8F5] text-[#0F766E] text-[11px] font-extrabold font-mono">
@@ -2418,7 +2471,7 @@ export function LandingPage() {
                   </div>
                   <div>
                     <b className="block text-sm text-[#141D38]">{story.name}</b>
-                    <span className="text-xs text-[#64748B]">{story.category}</span>
+                    <span className="text-xs text-[#475569]">{story.category}</span>
                   </div>
                 </div>
               </div>
@@ -2487,7 +2540,7 @@ export function LandingPage() {
                   <div className="mt-4 flex items-baseline gap-1">
                     <span className="text-4xl font-extrabold font-mono">{plan.price}</span>
                     <span
-                      className={`text-xs ${plan.highlight ? 'text-white/70' : 'text-[#64748B]'}`}
+                      className={`text-xs ${plan.highlight ? 'text-white/80' : 'text-[#475569]'}`}
                     >
                       {plan.period}
                     </span>
@@ -2503,7 +2556,7 @@ export function LandingPage() {
                     {plan.features.map((f) => (
                       <li key={f} className="flex items-start gap-2">
                         <Check
-                          className={`h-4 w-4 shrink-0 mt-0.5 ${plan.highlight ? 'text-[#5EEAD4]' : 'text-[#0D9488]'
+                          className={`h-4 w-4 shrink-0 mt-0.5 ${plan.highlight ? 'text-[#5EEAD4]' : 'text-[#0F766E]'
                             }`}
                         />
                         <span>{f}</span>
@@ -2515,7 +2568,7 @@ export function LandingPage() {
                 <Link
                   href={plan.href}
                   className={`mt-8 block text-center py-3 rounded-xl text-xs font-extrabold transition ${plan.highlight
-                    ? 'bg-[#14B8A6] text-white hover:bg-[#0D9488]'
+                    ? 'bg-[#0F766E] text-white hover:bg-[#0B5F59]'
                     : 'bg-[#001F3F] text-white hover:bg-[#0B335C]'
                     }`}
                 >
@@ -2560,7 +2613,7 @@ export function LandingPage() {
                       {item.q}
                     </span>
                     <ChevronDown
-                      className={`h-4 w-4 text-[#64748B] shrink-0 transition-transform ${isOpen ? 'rotate-180 text-[#0D9488]' : ''
+                      className={`h-4 w-4 text-[#475569] shrink-0 transition-transform ${isOpen ? 'rotate-180 text-[#0F766E]' : ''
                         }`}
                     />
                   </button>
@@ -2611,19 +2664,19 @@ export function LandingPage() {
 
             <div className="rounded-2xl bg-white/[0.06] border border-white/15 p-6 space-y-3 text-sm">
               <div className="flex items-center justify-between pb-3 border-b border-white/10">
-                <span className="text-white/70">Setup Cost</span>
+                <span className="text-white/80">Setup Cost</span>
                 <b className="font-mono text-[#5EEAD4]">₦0 Free Forever</b>
               </div>
               <div className="flex items-center justify-between pb-3 border-b border-white/10">
-                <span className="text-white/70">Supported Currencies</span>
+                <span className="text-white/80">Supported Currencies</span>
                 <b className="font-mono text-white">NGN · USD · GHS · KES</b>
               </div>
               <div className="flex items-center justify-between pb-3 border-b border-white/10">
-                <span className="text-white/70">Payout Settlement</span>
+                <span className="text-white/80">Payout Settlement</span>
                 <b className="font-mono text-[#F5C542]">T+1 Direct Bank</b>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-white/70">Delivery &amp; Bot Access</span>
+                <span className="text-white/80">Delivery &amp; Bot Access</span>
                 <b className="font-mono text-white">Instant · 24/7</b>
               </div>
             </div>
@@ -2638,8 +2691,12 @@ export function LandingPage() {
             <div className="md:col-span-4">
               <div className="flex items-center gap-3">
                 <img
-                  src="/images/zivanahub-icon.png"
+                  src="/images/zivanahub-icon.webp"
                   alt="ZivanaHub"
+                  width={40}
+                  height={40}
+                  loading="lazy"
+                  decoding="async"
                   className="h-10 w-10 rounded-xl object-cover ring-1 ring-white/15"
                 />
                 <div>
@@ -2658,57 +2715,57 @@ export function LandingPage() {
               </div>
             </div>
 
-            <div className="md:col-span-2 space-y-2.5 text-xs">
-              <p className="text-[11px] font-extrabold uppercase tracking-wider text-white mb-3">
+            <div className="md:col-span-2 text-xs">
+              <p className="text-[11px] font-extrabold uppercase tracking-wider text-white mb-2">
                 Studio
               </p>
-              <Link href="/dashboard" className="block text-slate-300 hover:text-[#5EEAD4]">
+              <Link href="/dashboard" className="block py-1.5 text-slate-300 hover:text-[#5EEAD4]">
                 Creator Dashboard
               </Link>
-              <Link href="/marketplace" className="block text-slate-300 hover:text-[#5EEAD4]">
+              <Link href="/marketplace" className="block py-1.5 text-slate-300 hover:text-[#5EEAD4]">
                 Marketplace
               </Link>
-              <Link href="/products/new" className="block text-slate-300 hover:text-[#5EEAD4]">
+              <Link href="/products/new" className="block py-1.5 text-slate-300 hover:text-[#5EEAD4]">
                 Create Product
               </Link>
-              <Link href="/products/groups" className="block text-slate-300 hover:text-[#5EEAD4]">
+              <Link href="/products/groups" className="block py-1.5 text-slate-300 hover:text-[#5EEAD4]">
                 Bundles &amp; Groups
               </Link>
             </div>
 
-            <div className="md:col-span-3 space-y-2.5 text-xs">
-              <p className="text-[11px] font-extrabold uppercase tracking-wider text-white mb-3">
+            <div className="md:col-span-3 text-xs">
+              <p className="text-[11px] font-extrabold uppercase tracking-wider text-white mb-2">
                 Growth &amp; Tools
               </p>
-              <Link href="/connected-tools" className="block text-slate-300 hover:text-[#5EEAD4]">
+              <Link href="/connected-tools" className="block py-1.5 text-slate-300 hover:text-[#5EEAD4]">
                 Telegram &amp; WhatsApp Bots
               </Link>
-              <Link href="/payments" className="block text-slate-300 hover:text-[#5EEAD4]">
+              <Link href="/payments" className="block py-1.5 text-slate-300 hover:text-[#5EEAD4]">
                 Payouts &amp; Currencies
               </Link>
-              <Link href="/roadmap" className="block text-slate-300 hover:text-[#5EEAD4]">
+              <Link href="/roadmap" className="block py-1.5 text-slate-300 hover:text-[#5EEAD4]">
                 Product Roadmap
               </Link>
-              <Link href="/blog" className="block text-slate-300 hover:text-[#5EEAD4]">
+              <Link href="/blog" className="block py-1.5 text-slate-300 hover:text-[#5EEAD4]">
                 Creator Guides
               </Link>
-              <Link href="/library" className="block text-slate-300 hover:text-[#5EEAD4]">
+              <Link href="/library" className="block py-1.5 text-slate-300 hover:text-[#5EEAD4]">
                 My Purchases
               </Link>
-              <a href="#faq" className="block text-slate-300 hover:text-[#5EEAD4]">
+              <a href="#faq" className="block py-1.5 text-slate-300 hover:text-[#5EEAD4]">
                 Help &amp; FAQs
               </a>
             </div>
 
-            <div className="md:col-span-3 space-y-2.5 text-xs">
-              <p className="text-[11px] font-extrabold uppercase tracking-wider text-white mb-3">
+            <div className="md:col-span-3 text-xs">
+              <p className="text-[11px] font-extrabold uppercase tracking-wider text-white mb-2">
                 Zivana Ecosystem
               </p>
               <a
                 href="https://zivanahq.com"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="block text-slate-300 hover:text-[#5EEAD4]"
+                className="block py-1.5 text-slate-300 hover:text-[#5EEAD4]"
               >
                 Zivana HQ ↗
               </a>
@@ -2716,7 +2773,7 @@ export function LandingPage() {
                 href="https://clean.zivanacare.com"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="block text-slate-300 hover:text-[#5EEAD4]"
+                className="block py-1.5 text-slate-300 hover:text-[#5EEAD4]"
               >
                 ZivanaClean ↗
               </a>
@@ -2724,43 +2781,43 @@ export function LandingPage() {
                 href="https://zivanastore.com"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="block text-slate-300 hover:text-[#5EEAD4]"
+                className="block py-1.5 text-slate-300 hover:text-[#5EEAD4]"
               >
                 ZivanaStore ↗
               </a>
-              <Link href="/signup" className="block text-[#F5C542] font-bold hover:underline">
+              <Link href="/signup" className="block py-1.5 text-[#F5C542] font-bold hover:underline">
                 Start Selling Free &rarr;
               </Link>
             </div>
           </div>
 
-          <div className="pt-5 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
+          <div className="pt-5 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-300">
             <span>
               Part of the{' '}
               <a
                 href="https://zivanahq.com"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-[#5EEAD4] font-bold hover:underline"
+                className="inline-block py-1 text-[#5EEAD4] font-bold hover:underline"
               >
                 Zivana Ecosystem (zivanahq.com)
               </a>{' '}
               &middot; Built by Kingmind Technologies Ltd
             </span>
-            <div className="flex flex-wrap items-center gap-4">
-              <Link href="/about" className="hover:text-white transition">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+              <Link href="/about" className="py-1.5 px-1 hover:text-white transition">
                 About Us
               </Link>
-              <Link href="/contact" className="hover:text-white transition">
+              <Link href="/contact" className="py-1.5 px-1 hover:text-white transition">
                 Contact Us
               </Link>
-              <Link href="/privacy" className="hover:text-white transition">
+              <Link href="/privacy" className="py-1.5 px-1 hover:text-white transition">
                 Privacy Policy
               </Link>
-              <Link href="/terms" className="hover:text-white transition">
+              <Link href="/terms" className="py-1.5 px-1 hover:text-white transition">
                 Terms &amp; Conditions
               </Link>
-              <span>&copy; {new Date().getFullYear()} ZivanaHub</span>
+              <span className="py-1.5">&copy; {new Date().getFullYear()} ZivanaHub</span>
             </div>
           </div>
         </div>

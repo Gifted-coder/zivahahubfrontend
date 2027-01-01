@@ -10,12 +10,18 @@ export function CookieBanner() {
   const [analytics, setAnalytics] = useState(true);
 
   useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
     try {
       const saved = window.localStorage.getItem('zivana_cookie_consent');
-      if (!saved) setVisible(true);
+      if (!saved) {
+        timer = setTimeout(() => setVisible(true), 1200);
+      }
     } catch {
       // ignore storage errors
     }
+    return () => {
+      if (timer) clearTimeout(timer);
+    };
   }, []);
 
   if (!visible) return null;
@@ -45,7 +51,7 @@ export function CookieBanner() {
           type="button"
           onClick={() => saveConsent(false)}
           aria-label="Dismiss cookies"
-          className="text-[#8C9098] hover:text-[#001F3F] cursor-pointer"
+          className="h-8 w-8 -mr-1.5 -mt-1.5 rounded-lg flex items-center justify-center text-[#525D73] hover:text-[#001F3F] hover:bg-[#F7F6F2] cursor-pointer"
         >
           <X className="h-4 w-4" />
         </button>
