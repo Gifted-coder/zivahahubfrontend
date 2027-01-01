@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import { apiFetch, CURRENCIES, CurrencyCode, setAuthToken } from '@/lib/api';
 import { useApp } from '@/components/AppContext';
+import { GoogleAuthButton } from '@/components/GoogleAuthButton';
 
 const ROLES = [
   {
@@ -445,6 +446,8 @@ export default function SignupPage() {
                       Claim your storefront link and start selling globally in minutes.
                     </p>
                   </div>
+
+                  <GoogleAuthButton label="signup_with" />
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
