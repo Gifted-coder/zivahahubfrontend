@@ -334,10 +334,15 @@ export function CreatorDashboard() {
   }, [loadDashboard]);
 
   const handleQuickPayout = async () => {
+    const cleared = Number(data.kpis.cleared) || 0;
+    if (cleared < 100) {
+      notify('No cleared balance available for payout yet.');
+      return;
+    }
     try {
       await apiFetch('/payments/payouts', {
         method: 'POST',
-        body: JSON.stringify({ amountNgn: 25000 }),
+        body: JSON.stringify({ amountNgn: cleared }),
       });
       notify('Payout request submitted to your verified payout bank');
       loadDashboard();
