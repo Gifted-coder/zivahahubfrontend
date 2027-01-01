@@ -51,6 +51,9 @@ export default function CoursePlayerPage() {
   const [activeLessonId, setActiveLessonId] = useState<string>('');
   const [completedIds, setCompletedIds] = useState<string[]>([]);
   const [showCertificate, setShowCertificate] = useState(false);
+  const [showQuiz, setShowQuiz] = useState(false);
+  const [quizAnswers, setQuizAnswers] = useState<Record<number, number>>({});
+  const [quizScore, setQuizScore] = useState<number | null>(null);
 
   useEffect(() => {
     if (!reference) return;
@@ -206,7 +209,7 @@ export default function CoursePlayerPage() {
             </span>
           </div>
 
-          <div className="space-y-2">
+            <div className="space-y-2">
             {course.lessons.map((lesson) => {
               const isCurrent = lesson.id === activeLesson?.id;
               const isDone = completedIds.includes(lesson.id);
@@ -255,8 +258,165 @@ export default function CoursePlayerPage() {
               );
             })}
           </div>
+
+          {/* Interactive Course Quiz & Certificate Unlock Card */}
+          <div className="pt-4 border-t border-white/10 space-y-3">
+            <div className="rounded-2xl bg-white/[0.04] border border-white/10 p-4 space-y-2.5">
+              <div className="flex items-center justify-between">
+                <p className="text-xs font-bold text-white flex items-center gap-1.5">
+                  <Award className="h-4 w-4 text-[#F4A261]" />
+                  Course Quiz &amp; PDF Certificate
+                </p>
+                {quizScore !== null && (
+                  <span
+                    className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                      quizScore >= 70
+                        ? 'bg-[#2A9D8F]/20 text-[#7AE5D8]'
+                        : 'bg-amber-500/20 text-amber-300'
+                    }`}
+                  >
+                    Score: {quizScore}%
+                  </span>
+                )}
+              </div>
+              <p className="text-[11px] text-slate-400 leading-relaxed">
+                Complete the quick mastery check (70%+) to generate your verified printable PDF certificate.
+              </p>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => setShowQuiz(true)}
+                  className="px-3.5 py-2 rounded-full bg-white text-[#001F3F] text-[11px] font-extrabold cursor-pointer"
+                >
+                  {quizScore !== null ? 'Retake Quiz' : 'Take Assessment Quiz'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowCertificate(true)}
+                  className="px-3.5 py-2 rounded-full bg-[#2A9D8F] hover:bg-[#21867A] text-white text-[11px] font-bold cursor-pointer"
+                >
+                  View PDF Certificate
+                </button>
+              </div>
+            </div>
+          </div>
         </aside>
       </div>
+
+      {/* Interactive Assessment Quiz Modal */}
+      {showQuiz && (() => {
+        const questions = [
+          {
+            q: `What is the primary goal of "${course.courseTitle}"?`,
+            options: [
+              'Mastering the core frameworks & applying them step by step',
+              'Skipping all practical exercises',
+              'None of the above',
+            ],
+            correct: 0,
+          },
+          {
+            q: 'How should you track progress across lessons in this course?',
+            options: [
+              'Complete each module and mark lessons done in the curriculum',
+              'Close the course without reviewing resources',
+              'Wait without downloading the workbook',
+            ],
+            correct: 0,
+          },
+          {
+            q: 'Where can you always re-access your verified certificate & files?',
+            options: [
+              'Inside your ZivanaHub Library using your purchase email',
+              'Only once — never again',
+              'By repurchasing the course',
+            ],
+            correct: 0,
+          },
+        ];
+
+        const submitQuiz = () => {
+          const correctCount = questions.filter((q, idx) => quizAnswers[idx] === q.correct).length;
+          const pct = Math.round((correctCount / questions.length) * 100);
+          setQuizScore(pct);
+          if (pct >= 70) {
+            setShowQuiz(false);
+            setShowCertificate(true);
+          }
+        };
+
+        return (
+          <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
+            <div className="w-full max-w-xl rounded-3xl bg-[#0B1222] border border-white/15 p-6 sm:p-8 space-y-5 max-h-[88vh] overflow-y-auto">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h2 className="text-base font-extrabold text-white">Course Assessment Quiz</h2>
+                  <p className="text-xs text-slate-400">Score 70% or higher to unlock your PDF certificate</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowQuiz(false)}
+                  className="h-8 w-8 rounded-full bg-white/10 flex items-center justify-center cursor-pointer"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+
+              <div className="space-y-4">
+                {questions.map((item, idx) => (
+                  <div key={idx} className="rounded-2xl bg-white/[0.04] border border-white/10 p-4 space-y-2.5">
+                    <p className="text-xs font-bold text-white">
+                      {idx + 1}. {item.q}
+                    </p>
+                    <div className="space-y-1.5">
+                      {item.options.map((opt, optIdx) => {
+                        const selected = quizAnswers[idx] === optIdx;
+                        return (
+                          <button
+                            key={optIdx}
+                            type="button"
+                            onClick={() => setQuizAnswers((prev) => ({ ...prev, [idx]: optIdx }))}
+                            className={`w-full text-left px-3.5 py-2.5 rounded-xl text-xs border transition cursor-pointer ${
+                              selected
+                                ? 'bg-[#2A9D8F]/20 border-[#7AE5D8] text-white font-bold'
+                                : 'bg-white/[0.02] border-white/10 text-slate-300 hover:bg-white/[0.06]'
+                            }`}
+                          >
+                            {opt}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {quizScore !== null && quizScore < 70 && (
+                <p className="text-xs font-semibold text-amber-300">
+                  You scored {quizScore}%. Review your answers and try again to reach 70%+.
+                </p>
+              )}
+
+              <div className="flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setShowQuiz(false)}
+                  className="px-4 py-2 rounded-full border border-white/15 text-xs font-semibold text-slate-300 cursor-pointer"
+                >
+                  Close
+                </button>
+                <button
+                  type="button"
+                  onClick={submitQuiz}
+                  className="px-5 py-2 rounded-full bg-[#2A9D8F] hover:bg-[#21867A] text-white text-xs font-bold cursor-pointer"
+                >
+                  Submit &amp; Grade Quiz
+                </button>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
 
       {/* Printable Verified E-Certificate Modal */}
       {showCertificate && (

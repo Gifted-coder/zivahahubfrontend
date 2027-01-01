@@ -13,7 +13,9 @@ import {
   ShieldCheck,
   SlidersHorizontal,
   Store,
+  Trash2,
   User,
+  Users,
 } from 'lucide-react';
 import { apiFetch, CURRENCIES, CurrencyCode, formatMoney, resolveAssetUrl } from '@/lib/api';
 import { useApp } from '@/components/AppContext';
@@ -64,6 +66,7 @@ type SettingsTab =
   | 'delivery'
   | 'payouts'
   | 'kyc'
+  | 'team'
   | 'billing'
   | 'preferences';
 
@@ -106,6 +109,7 @@ export default function SettingsPage() {
       'delivery',
       'payouts',
       'kyc',
+      'team',
       'billing',
       'preferences',
     ];
@@ -119,6 +123,69 @@ export default function SettingsPage() {
   const [plan, setPlan] = useState<PlanSummary | null>(null);
   const [linkExpiryMin, setLinkExpiryMin] = useState('15');
   const [maxDownloads, setMaxDownloads] = useState('5');
+  const [team, setTeam] = useState<
+    Array<{ id: string; fullName: string; email: string; role: string; status: string; inviteUrl: string; createdAt: string }>
+  >([]);
+  const [inviteName, setInviteName] = useState('');
+  const [inviteEmail, setInviteEmail] = useState('');
+  const [inviteRole, setInviteRole] = useState<'admin' | 'support' | 'viewer'>('support');
+  const [inviting, setInviting] = useState(false);
+
+  const loadTeam = async () => {
+    try {
+      const res = await apiFetch<{ items: typeof team }>('/workspace/team');
+      setTeam(res.items || []);
+    } catch {
+      setTeam([]);
+    }
+  };
+
+  useEffect(() => {
+    loadTeam();
+  }, []);
+
+  const handleInviteMember = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!inviteEmail.trim()) return;
+    setInviting(true);
+    try {
+      await apiFetch('/workspace/team', {
+        method: 'POST',
+        body: JSON.stringify({ fullName: inviteName, email: inviteEmail, role: inviteRole }),
+      });
+      setInviteName('');
+      setInviteEmail('');
+      notify('Team invite created & emailed!');
+      loadTeam();
+    } catch (err) {
+      notify(err instanceof Error ? err.message : 'Could not invite teammate.');
+    } finally {
+      setInviting(false);
+    }
+  };
+
+  const handleRoleChange = async (id: string, role: string) => {
+    try {
+      await apiFetch(`/workspace/team/${id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ role }),
+      });
+      notify('Updated collaborator permissions');
+      loadTeam();
+    } catch {
+      notify('Could not update role');
+    }
+  };
+
+  const handleRemoveMember = async (id: string) => {
+    try {
+      await apiFetch(`/workspace/team/${id}`, { method: 'DELETE' });
+      notify('Collaborator removed');
+      loadTeam();
+    } catch {
+      notify('Could not remove collaborator');
+    }
+  };
 
   const [settings, setSettings] = useState<SettingsModel>({
     creatorName: '',
@@ -190,6 +257,7 @@ export default function SettingsPage() {
     { id: 'delivery', label: 'File Delivery', icon: ShieldCheck },
     { id: 'payouts', label: 'Payouts & Bank', icon: Landmark },
     { id: 'kyc', label: 'KYC Verification', icon: BadgeCheck },
+    { id: 'team', label: 'Team & Roles', icon: Users },
     { id: 'billing', label: 'Plan & Billing', icon: Crown },
     { id: 'preferences', label: 'Preferences', icon: SlidersHorizontal },
   ];
@@ -748,8 +816,133 @@ export default function SettingsPage() {
             </div>
           )}
 
+          {/* TEAM & COLLABORATOR ROLES TAB */}
+          {activeTab === 'team' && (
+            <div className="space-y-6">
+              <div>
+                <h2 className="text-lg font-extrabold text-[#0B1628]">
+                  Creator Team Seats &amp; Collaborator Permissions
+                </h2>
+                <p className="text-xs text-[#64748B] mt-0.5">
+                  Invite teammates to help run your storefront with granular access: <strong>Admin</strong> (full studio), <strong>Support</strong> (orders &amp; customers), or <strong>Viewer</strong> (read-only analytics).
+                </p>
+              </div>
+
+              <form
+                onSubmit={handleInviteMember}
+                className="rounded-2xl bg-[#FAF9F6] border border-[#ECE9E0] p-5 grid grid-cols-1 sm:grid-cols-12 gap-3 items-end"
+              >
+                <div className="sm:col-span-4">
+                  <label className="block text-[11px] font-bold text-[#475569] mb-1">
+                    Full Name
+                  </label>
+                  <input
+                    type="text"
+                    value={inviteName}
+                    onChange={(e) => setInviteName(e.target.value)}
+                    placeholder="e.g. Tunde Bello"
+                    className="w-full h-10 px-3 rounded-xl bg-white border border-[#DFDCD1] text-xs font-medium text-[#0B1628] focus:outline-none focus:border-[#001F3F]"
+                  />
+                </div>
+                <div className="sm:col-span-4">
+                  <label className="block text-[11px] font-bold text-[#475569] mb-1">
+                    Teammate Email
+                  </label>
+                  <input
+                    type="email"
+                    required
+                    value={inviteEmail}
+                    onChange={(e) => setInviteEmail(e.target.value)}
+                    placeholder="teammate@studio.com"
+                    className="w-full h-10 px-3 rounded-xl bg-white border border-[#DFDCD1] text-xs font-medium text-[#0B1628] focus:outline-none focus:border-[#001F3F]"
+                  />
+                </div>
+                <div className="sm:col-span-2">
+                  <label className="block text-[11px] font-bold text-[#475569] mb-1">
+                    Role
+                  </label>
+                  <select
+                    value={inviteRole}
+                    onChange={(e) => setInviteRole(e.target.value as 'admin' | 'support' | 'viewer')}
+                    className="w-full h-10 px-2.5 rounded-xl bg-white border border-[#DFDCD1] text-xs font-bold text-[#0B1628]"
+                  >
+                    <option value="admin">Admin</option>
+                    <option value="support">Support</option>
+                    <option value="viewer">Viewer</option>
+                  </select>
+                </div>
+                <div className="sm:col-span-2">
+                  <button
+                    type="submit"
+                    disabled={inviting}
+                    className="w-full h-10 rounded-xl bg-[#001F3F] hover:bg-[#00152B] text-white text-xs font-bold cursor-pointer disabled:opacity-60"
+                  >
+                    {inviting ? 'Sending...' : 'Invite'}
+                  </button>
+                </div>
+              </form>
+
+              <div className="space-y-2.5">
+                {team.length === 0 ? (
+                  <div className="rounded-2xl border border-dashed border-[#DFDCD1] p-8 text-center text-xs text-[#64748B]">
+                    No collaborators invited yet. Add an Admin, Support, or Viewer seat above.
+                  </div>
+                ) : (
+                  team.map((m) => (
+                    <div
+                      key={m.id}
+                      className="rounded-2xl border border-[#ECE9E0] bg-white p-4 flex flex-wrap items-center justify-between gap-3"
+                    >
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2">
+                          <p className="text-sm font-bold text-[#0B1628]">{m.fullName}</p>
+                          <span className="px-2 py-0.5 rounded-full bg-[#F2F0EA] text-[10px] font-bold uppercase text-[#475569]">
+                            {m.status}
+                          </span>
+                        </div>
+                        <p className="text-xs text-[#64748B]">{m.email}</p>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <select
+                          value={m.role}
+                          onChange={(e) => handleRoleChange(m.id, e.target.value)}
+                          className="h-9 px-2.5 rounded-xl bg-[#FAF9F6] border border-[#E2D9C6] text-xs font-bold text-[#0B1628]"
+                        >
+                          <option value="admin">Admin</option>
+                          <option value="support">Support</option>
+                          <option value="viewer">Viewer</option>
+                        </select>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            navigator.clipboard?.writeText(m.inviteUrl);
+                            notify('Invite link copied!');
+                          }}
+                          className="inline-flex items-center gap-1 h-9 px-3 rounded-xl bg-[#FAF9F6] border border-[#E2D9C6] text-xs font-semibold text-[#0B1628] hover:border-[#001F3F] cursor-pointer"
+                        >
+                          <Copy className="h-3.5 w-3.5" /> Invite Link
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveMember(m.id)}
+                          className="h-9 w-9 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 inline-flex items-center justify-center cursor-pointer"
+                          title="Remove collaborator"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
+            </div>
+          )}
+
           {/* Bottom Save Bar (shown on editable settings tabs) */}
-          {activeTab !== 'payouts' && activeTab !== 'kyc' && activeTab !== 'billing' && (
+          {activeTab !== 'payouts' &&
+            activeTab !== 'kyc' &&
+            activeTab !== 'team' &&
+            activeTab !== 'billing' && (
             <div className="pt-4 border-t border-[#F0EDE5] flex items-center justify-end gap-2.5">
               <button
                 type="button"

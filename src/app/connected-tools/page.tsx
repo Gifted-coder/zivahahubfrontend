@@ -6,13 +6,17 @@ import {
   ArrowRight,
   ChevronDown,
   ChevronUp,
+  Copy,
   CreditCard,
   Download,
   LayoutGrid,
   Mail,
   Plug,
   Save,
+  Send,
   ShieldCheck,
+  Trash2,
+  Webhook,
 } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
 import { useApp } from '@/components/AppContext';
@@ -79,15 +83,32 @@ export default function ConnectedToolsPage() {
   const [drafts, setDrafts] = useState<Record<string, Record<string, string>>>({});
   const [savingId, setSavingId] = useState<string | null>(null);
   const [showApps, setShowApps] = useState(false);
+  const [webhooks, setWebhooks] = useState<
+    Array<{
+      id: string;
+      label: string;
+      url: string;
+      secret: string;
+      events: string[];
+      lastTriggeredAt: string | null;
+      lastStatusCode: number | null;
+    }>
+  >([]);
+  const [whLabel, setWhLabel] = useState('Zapier / Make Automation');
+  const [whUrl, setWhUrl] = useState('');
+  const [whSaving, setWhSaving] = useState(false);
+  const [testingWhId, setTestingWhId] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     try {
-      const [toolsRes, settingsRes] = await Promise.all([
+      const [toolsRes, settingsRes, whRes] = await Promise.all([
         apiFetch<{ items: ToolItem[] }>('/workspace/tools').catch(() => ({ items: [] })),
         apiFetch<WorkspaceSettingsSummary>('/workspace/settings').catch(() => ({})),
+        apiFetch<{ items: typeof webhooks }>('/workspace/webhooks').catch(() => ({ items: [] })),
       ]);
       setTools(toolsRes.items);
       setSettings(settingsRes);
+      setWebhooks(whRes.items || []);
       const nextDrafts: Record<string, Record<string, string>> = {};
       for (const t of toolsRes.items) {
         nextDrafts[t.id] = { ...(t.config || {}) };
@@ -97,6 +118,54 @@ export default function ConnectedToolsPage() {
       setTools([]);
     }
   }, []);
+
+  const addWebhook = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!whUrl.trim()) return;
+    setWhSaving(true);
+    try {
+      await apiFetch('/workspace/webhooks', {
+        method: 'POST',
+        body: JSON.stringify({
+          label: whLabel,
+          url: whUrl,
+          events: ['sale.paid', 'tip.received', 'payout.requested', 'order.shipped'],
+        }),
+      });
+      setWhUrl('');
+      notify('Zapier / Make webhook added!');
+      load();
+    } catch (err) {
+      notify(err instanceof Error ? err.message : 'Could not add webhook.');
+    } finally {
+      setWhSaving(false);
+    }
+  };
+
+  const testWebhook = async (id: string) => {
+    setTestingWhId(id);
+    try {
+      const res = await apiFetch<{ ok: boolean; message: string }>(`/workspace/webhooks/${id}/test`, {
+        method: 'POST',
+      });
+      notify(res.message);
+      load();
+    } catch (err) {
+      notify(err instanceof Error ? err.message : 'Webhook test failed.');
+    } finally {
+      setTestingWhId(null);
+    }
+  };
+
+  const deleteWebhook = async (id: string) => {
+    try {
+      await apiFetch(`/workspace/webhooks/${id}`, { method: 'DELETE' });
+      notify('Webhook deleted');
+      load();
+    } catch {
+      notify('Could not delete webhook');
+    }
+  };
 
   useEffect(() => {
     load();
@@ -372,6 +441,105 @@ export default function ConnectedToolsPage() {
                 })}
               </div>
             </PlanGate>
+          </div>
+        )}
+      </div>
+      {/* Zapier & Make Outbound Webhooks (5,000+ App Automations) */}
+      <div className="zivana-card p-6 space-y-5">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="flex items-start gap-3">
+            <span className="h-10 w-10 rounded-xl bg-[#001F3F] text-[#5EEAD4] flex items-center justify-center shrink-0">
+              <Webhook className="h-5 w-5" />
+            </span>
+            <div>
+              <h2 className="text-[16px] font-bold text-[#16191D]">
+                Zapier &amp; Make Outbound Webhooks
+              </h2>
+              <p className="text-xs text-[#64686F] mt-0.5">
+                Connect ZivanaHub to Google Sheets, WhatsApp, Notion, Slack &amp; 5,000+ apps. Signed with HMAC-SHA256 on every sale, tip, payout &amp; shipment.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <form onSubmit={addWebhook} className="grid grid-cols-1 sm:grid-cols-12 gap-3">
+          <input
+            type="text"
+            value={whLabel}
+            onChange={(e) => setWhLabel(e.target.value)}
+            placeholder="Label (e.g. Zapier Google Sheets)"
+            className="sm:col-span-3 h-10 px-3 rounded-xl bg-[#FAF9F6] border border-[#E5E2D9] text-xs font-medium text-[#16191D] focus:outline-none focus:border-[#001F3F]"
+          />
+          <input
+            type="url"
+            required
+            value={whUrl}
+            onChange={(e) => setWhUrl(e.target.value)}
+            placeholder="https://hooks.zapier.com/hooks/catch/..."
+            className="sm:col-span-7 h-10 px-3 rounded-xl bg-[#FAF9F6] border border-[#E5E2D9] text-xs font-mono text-[#16191D] focus:outline-none focus:border-[#001F3F]"
+          />
+          <button
+            type="submit"
+            disabled={whSaving}
+            className="sm:col-span-2 h-10 rounded-xl bg-[#001F3F] hover:bg-[#00152B] text-white text-xs font-bold cursor-pointer disabled:opacity-60"
+          >
+            {whSaving ? 'Adding...' : 'Add Webhook'}
+          </button>
+        </form>
+
+        {webhooks.length > 0 && (
+          <div className="space-y-2.5">
+            {webhooks.map((w) => (
+              <div
+                key={w.id}
+                className="rounded-xl border border-[#ECE9E0] bg-[#FAF9F6] p-3.5 flex flex-wrap items-center justify-between gap-3"
+              >
+                <div className="min-w-0 space-y-0.5">
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs font-bold text-[#0B1628]">{w.label}</span>
+                    {w.lastStatusCode != null && (
+                      <span
+                        className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                          w.lastStatusCode >= 200 && w.lastStatusCode < 300
+                            ? 'bg-[#E6F8F5] text-[#0F766E]'
+                            : 'bg-red-50 text-red-700'
+                        }`}
+                      >
+                        HTTP {w.lastStatusCode || 'ERR'}
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-[11px] font-mono text-[#64748B] truncate max-w-md">{w.url}</p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      navigator.clipboard?.writeText(w.secret);
+                      notify('Webhook signing secret copied!');
+                    }}
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white border border-[#E5E2D9] text-[11px] font-semibold text-[#0B1628] cursor-pointer"
+                  >
+                    <Copy className="h-3 w-3" /> Secret
+                  </button>
+                  <button
+                    type="button"
+                    disabled={testingWhId === w.id}
+                    onClick={() => testWebhook(w.id)}
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#0D9488] hover:bg-[#0F766E] text-white text-[11px] font-bold cursor-pointer disabled:opacity-50"
+                  >
+                    <Send className="h-3 w-3" /> {testingWhId === w.id ? 'Sending...' : 'Send Test'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => deleteWebhook(w.id)}
+                    className="p-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 cursor-pointer"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              </div>
+            ))}
           </div>
         )}
       </div>

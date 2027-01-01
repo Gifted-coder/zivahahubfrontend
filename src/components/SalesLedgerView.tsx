@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { Download, FileText, Receipt, Search } from 'lucide-react';
+import { Download, FileText, PackageCheck, Receipt, Search, Truck, X } from 'lucide-react';
 import { apiFetch, formatMoney } from '@/lib/api';
 import { downloadCsv } from '@/lib/csv';
 import { useApp } from '@/components/AppContext';
@@ -18,6 +18,10 @@ interface SaleItem {
   netNgn: number;
   status: string;
   paymentMethod: string;
+  fulfillmentStatus?: string | null;
+  courierName?: string | null;
+  trackingNumber?: string | null;
+  shippingAddress?: string | null;
   createdAt: string;
 }
 
@@ -35,6 +39,65 @@ export function SalesLedgerView({
   const [loading, setLoading] = useState(true);
   const [statusFilter, setStatusFilter] = useState<'all' | 'paid' | 'clearing' | 'refunded'>('all');
   const [query, setQuery] = useState('');
+  const [trackingOrder, setTrackingOrder] = useState<SaleItem | null>(null);
+  const [fulfillmentStatus, setFulfillmentStatus] = useState<'pending' | 'packed' | 'shipped' | 'delivered'>('shipped');
+  const [courierName, setCourierName] = useState('GIG Logistics');
+  const [trackingNumber, setTrackingNumber] = useState('');
+  const [shippingAddress, setShippingAddress] = useState('');
+  const [savingTracking, setSavingTracking] = useState(false);
+
+  const openTrackingModal = (order: SaleItem) => {
+    setTrackingOrder(order);
+    setFulfillmentStatus(
+      (['pending', 'packed', 'shipped', 'delivered'].includes(order.fulfillmentStatus || '')
+        ? order.fulfillmentStatus
+        : 'shipped') as 'pending' | 'packed' | 'shipped' | 'delivered',
+    );
+    setCourierName(order.courierName || 'GIG Logistics');
+    setTrackingNumber(order.trackingNumber || '');
+    setShippingAddress(order.shippingAddress || '');
+  };
+
+  const saveFulfillment = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!trackingOrder) return;
+    setSavingTracking(true);
+    try {
+      const res = await apiFetch<{
+        fulfillmentStatus: string;
+        courierName: string | null;
+        trackingNumber: string | null;
+        shippingAddress: string | null;
+      }>(`/sales/${trackingOrder.id}/fulfillment`, {
+        method: 'PATCH',
+        body: JSON.stringify({
+          fulfillmentStatus,
+          courierName,
+          trackingNumber,
+          shippingAddress,
+        }),
+      });
+      setItems((prev) =>
+        prev.map((item) =>
+          item.id === trackingOrder.id
+            ? {
+                ...item,
+                fulfillmentStatus: res.fulfillmentStatus,
+                courierName: res.courierName,
+                trackingNumber: res.trackingNumber,
+                shippingAddress: res.shippingAddress,
+              }
+            : item,
+        ),
+      );
+      setTrackingOrder(null);
+      notify(`Order updated to ${res.fulfillmentStatus} & buyer notified!`);
+    } catch (err) {
+      notify(err instanceof Error ? err.message : 'Could not update fulfillment.');
+    } finally {
+      setSavingTracking(false);
+    }
+  };
 
   useEffect(() => {
     setLoading(true);
@@ -224,6 +287,7 @@ export function SalesLedgerView({
                   <th className="py-3.5 px-3">Gross</th>
                   <th className="py-3.5 px-3">Net Proceeds</th>
                   <th className="py-3.5 px-3">Status</th>
+                  {variant === 'orders' && <th className="py-3.5 px-3">Fulfillment / Waybill</th>}
                   <th className="py-3.5 pl-3 pr-6 text-right">Date</th>
                 </tr>
               </thead>
@@ -267,6 +331,27 @@ export function SalesLedgerView({
                         {s.status}
                       </span>
                     </td>
+                    {variant === 'orders' && (
+                      <td className="py-4 px-3">
+                        <button
+                          type="button"
+                          onClick={() => openTrackingModal(s)}
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#FAF9F6] border border-[#E2D9C6] hover:border-[#001F3F] text-xs font-semibold text-[#0B1628] cursor-pointer"
+                        >
+                          {s.trackingNumber ? (
+                            <>
+                              <Truck className="h-3.5 w-3.5 text-[#0D9488]" />
+                              <span className="font-mono">{s.trackingNumber}</span>
+                            </>
+                          ) : (
+                            <>
+                              <PackageCheck className="h-3.5 w-3.5 text-[#64748B]" />
+                              <span className="capitalize">{s.fulfillmentStatus || 'Add Waybill'}</span>
+                            </>
+                          )}
+                        </button>
+                      </td>
+                    )}
                     <td className="py-4 pl-3 pr-6 text-right font-mono text-[12.5px] font-medium text-[#334155] whitespace-nowrap">
                       {s.createdAt}
                     </td>
@@ -277,6 +362,113 @@ export function SalesLedgerView({
           </div>
         )}
       </div>
+
+      {/* Waybill & Physical Fulfillment Modal */}
+      {trackingOrder && (
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="w-full max-w-md rounded-2xl bg-white border border-[#E7E4DA] p-6 shadow-2xl space-y-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <h2 className="text-base font-extrabold text-[#0B1628]">
+                  Fulfillment &amp; Waybill Tracking
+                </h2>
+                <p className="text-xs text-[#64748B]">
+                  {trackingOrder.reference} · {trackingOrder.customerName}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setTrackingOrder(null)}
+                className="h-8 w-8 rounded-full bg-[#FAF9F6] flex items-center justify-center text-[#64748B] cursor-pointer"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <form onSubmit={saveFulfillment} className="space-y-3.5">
+              <div>
+                <label className="block text-xs font-bold text-[#475569] mb-1">
+                  Fulfillment Status
+                </label>
+                <select
+                  value={fulfillmentStatus}
+                  onChange={(e) =>
+                    setFulfillmentStatus(
+                      e.target.value as 'pending' | 'packed' | 'shipped' | 'delivered',
+                    )
+                  }
+                  className="w-full h-10 px-3 rounded-xl bg-[#FAF9F6] border border-[#E2D9C6] text-xs font-bold text-[#0B1628]"
+                >
+                  <option value="pending">Pending</option>
+                  <option value="packed">Packed</option>
+                  <option value="shipped">Shipped (Emails Buyer)</option>
+                  <option value="delivered">Delivered (Emails Buyer)</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-[#475569] mb-1">
+                  Logistics Partner / Courier
+                </label>
+                <select
+                  value={courierName}
+                  onChange={(e) => setCourierName(e.target.value)}
+                  className="w-full h-10 px-3 rounded-xl bg-[#FAF9F6] border border-[#E2D9C6] text-xs font-bold text-[#0B1628]"
+                >
+                  <option value="GIG Logistics">GIG Logistics</option>
+                  <option value="DHL Express">DHL Express</option>
+                  <option value="FedEx / Red Star">FedEx / Red Star</option>
+                  <option value="Sendbox">Sendbox</option>
+                  <option value="KWIK / Local Dispatch">KWIK / Local Dispatch</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-[#475569] mb-1">
+                  Waybill / Tracking Number
+                </label>
+                <input
+                  type="text"
+                  value={trackingNumber}
+                  onChange={(e) => setTrackingNumber(e.target.value)}
+                  placeholder="e.g. GIG-2027-884910"
+                  className="w-full h-10 px-3 rounded-xl bg-[#FAF9F6] border border-[#E2D9C6] text-xs font-mono text-[#0B1628]"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-[#475569] mb-1">
+                  Delivery Address (Optional)
+                </label>
+                <textarea
+                  rows={2}
+                  value={shippingAddress}
+                  onChange={(e) => setShippingAddress(e.target.value)}
+                  placeholder="Recipient street address & city"
+                  className="w-full p-3 rounded-xl bg-[#FAF9F6] border border-[#E2D9C6] text-xs text-[#0B1628]"
+                />
+              </div>
+
+              <div className="pt-2 flex items-center justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setTrackingOrder(null)}
+                  className="px-4 py-2 rounded-full border border-[#E2D9C6] text-xs font-semibold text-[#475569] cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={savingTracking}
+                  className="px-5 py-2 rounded-full bg-[#001F3F] hover:bg-[#00152B] text-white text-xs font-bold cursor-pointer disabled:opacity-60"
+                >
+                  {savingTracking ? 'Saving...' : 'Save & Notify Buyer'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
