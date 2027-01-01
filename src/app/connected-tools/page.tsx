@@ -9,6 +9,7 @@ import {
   Copy,
   CreditCard,
   Download,
+  KeyRound,
   LayoutGrid,
   Mail,
   Plug,
@@ -57,6 +58,15 @@ const TOOL_FIELDS: Record<string, { field: string; label: string; placeholder: s
     { field: 'apiKey', label: 'Mailchimp API Key', placeholder: 'xxxxx-us21' },
     { field: 'audienceId', label: 'Audience / List ID', placeholder: 'e.g. a1b2c3d4e5' },
   ],
+  'tiktok-pixel': [
+    { field: 'pixelId', label: 'TikTok Pixel ID', placeholder: 'e.g. C9XXXXXXXXXXXXXX' },
+  ],
+  'snapchat-pixel': [
+    { field: 'pixelId', label: 'Snapchat Pixel ID', placeholder: 'e.g. 12345678-xxxx-xxxx-xxxx' },
+  ],
+  'google-calendar': [
+    { field: 'calendarId', label: 'Google Calendar Email / Booking Link', placeholder: 'e.g. studio@gmail.com or cal link' },
+  ],
 };
 
 function StatusPill({ active, label }: { active: boolean; label?: string }) {
@@ -98,17 +108,25 @@ export default function ConnectedToolsPage() {
   const [whUrl, setWhUrl] = useState('');
   const [whSaving, setWhSaving] = useState(false);
   const [testingWhId, setTestingWhId] = useState<string | null>(null);
+  const [apiKeys, setApiKeys] = useState<
+    Array<{ id: string; label: string; keyPrefix: string; createdAt: string }>
+  >([]);
+  const [apiKeyLabel, setApiKeyLabel] = useState('Production REST API Key');
+  const [creatingKey, setCreatingKey] = useState(false);
+  const [newlyCreatedSecret, setNewlyCreatedSecret] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     try {
-      const [toolsRes, settingsRes, whRes] = await Promise.all([
+      const [toolsRes, settingsRes, whRes, keysRes] = await Promise.all([
         apiFetch<{ items: ToolItem[] }>('/workspace/tools').catch(() => ({ items: [] })),
         apiFetch<WorkspaceSettingsSummary>('/workspace/settings').catch(() => ({})),
         apiFetch<{ items: typeof webhooks }>('/workspace/webhooks').catch(() => ({ items: [] })),
+        apiFetch<{ items: typeof apiKeys }>('/workspace/api-keys').catch(() => ({ items: [] })),
       ]);
       setTools(toolsRes.items);
       setSettings(settingsRes);
       setWebhooks(whRes.items || []);
+      setApiKeys(keysRes.items || []);
       const nextDrafts: Record<string, Record<string, string>> = {};
       for (const t of toolsRes.items) {
         nextDrafts[t.id] = { ...(t.config || {}) };
@@ -118,6 +136,30 @@ export default function ConnectedToolsPage() {
       setTools([]);
     }
   }, []);
+
+  const createApiKey = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setCreatingKey(true);
+    try {
+      const res = await apiFetch<{ secretKey: string }>('/workspace/api-keys', {
+        method: 'POST',
+        body: JSON.stringify({ label: apiKeyLabel }),
+      });
+      setNewlyCreatedSecret(res.secretKey);
+      notify('API key created — copy it now!');
+      load();
+    } catch (err) {
+      notify(err instanceof Error ? err.message : 'Could not create API key.');
+    } finally {
+      setCreatingKey(false);
+    }
+  };
+
+  const revokeApiKey = async (id: string) => {
+    await apiFetch(`/workspace/api-keys/${id}`, { method: 'DELETE' });
+    notify('API key revoked');
+    load();
+  };
 
   const addWebhook = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -538,6 +580,89 @@ export default function ConnectedToolsPage() {
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
                 </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Developer REST API Keys */}
+      <div className="zivana-card p-6 space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <span className="h-10 w-10 rounded-xl bg-[#E6F8F5] text-[#0F766E] flex items-center justify-center shrink-0">
+              <KeyRound className="h-5 w-5" />
+            </span>
+            <div>
+              <h2 className="text-base font-extrabold text-[#0B1628]">
+                Developer REST API Keys
+              </h2>
+              <p className="text-xs text-[#64748B]">
+                Connect external websites, custom checkouts, or automations to your ZivanaHub
+                storefront via Bearer API keys.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <form onSubmit={createApiKey} className="flex flex-col sm:flex-row gap-2.5">
+          <input
+            type="text"
+            value={apiKeyLabel}
+            onChange={(e) => setApiKeyLabel(e.target.value)}
+            placeholder="Key label (e.g. Website Storefront Sync)"
+            className="flex-1 h-10 px-3.5 rounded-xl bg-[#FAF9F6] border border-[#E5E2D9] text-xs font-medium text-[#16191D] focus:outline-none focus:border-[#001F3F]"
+          />
+          <button
+            type="submit"
+            disabled={creatingKey}
+            className="h-10 px-5 rounded-xl bg-[#001F3F] hover:bg-[#00152B] text-white text-xs font-bold cursor-pointer disabled:opacity-60 shrink-0"
+          >
+            {creatingKey ? 'Generating...' : 'Generate API Key'}
+          </button>
+        </form>
+
+        {newlyCreatedSecret && (
+          <div className="rounded-xl bg-[#E6F8F5] border border-[#99F6E4] p-4 space-y-2">
+            <p className="text-xs font-extrabold text-[#0F766E]">
+              Copy your new secret API key now — it won&apos;t be shown again:
+            </p>
+            <div className="flex items-center gap-2">
+              <code className="flex-1 text-xs font-mono bg-white border border-[#CBEAD9] rounded-lg px-3 py-2 text-[#0B1628] break-all">
+                {newlyCreatedSecret}
+              </code>
+              <button
+                type="button"
+                onClick={() => {
+                  navigator.clipboard?.writeText(newlyCreatedSecret);
+                  notify('API secret key copied!');
+                }}
+                className="inline-flex items-center gap-1 px-3 py-2 rounded-lg bg-[#001F3F] text-white text-xs font-bold cursor-pointer shrink-0"
+              >
+                <Copy className="h-3.5 w-3.5" /> Copy
+              </button>
+            </div>
+          </div>
+        )}
+
+        {apiKeys.length > 0 && (
+          <div className="space-y-2">
+            {apiKeys.map((k) => (
+              <div
+                key={k.id}
+                className="rounded-xl border border-[#ECE9E0] bg-[#FAF9F6] px-4 py-3 flex items-center justify-between gap-3"
+              >
+                <div className="min-w-0">
+                  <p className="text-xs font-bold text-[#0B1628]">{k.label}</p>
+                  <p className="text-[11px] font-mono text-[#64748B]">{k.keyPrefix}</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => revokeApiKey(k.id)}
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 text-[11px] font-bold cursor-pointer"
+                >
+                  <Trash2 className="h-3 w-3" /> Revoke
+                </button>
               </div>
             ))}
           </div>

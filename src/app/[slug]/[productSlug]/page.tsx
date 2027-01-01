@@ -37,6 +37,9 @@ interface ProductPageData {
     pwyw: boolean;
     preOrder: boolean;
     launchDate: string | null;
+    allowInstallments?: boolean;
+    maxInstallments?: number;
+    installmentInterval?: string;
     ratingAvg: number | null;
     reviewCount: number;
     waitlistCount: number;
@@ -80,6 +83,7 @@ export default function ProductDetailPage() {
   const [buyerEmail, setBuyerEmail] = useState('');
   const [buyerPhone, setBuyerPhone] = useState('');
   const [shippingAddress, setShippingAddress] = useState('');
+  const [selectedInstallments, setSelectedInstallments] = useState<number>(1);
   const [customAmount, setCustomAmount] = useState('');
   const [buying, setBuying] = useState(false);
   const [accessUrl, setAccessUrl] = useState<string | null>(null);
@@ -152,6 +156,9 @@ export default function ProductDetailPage() {
           currency: 'NGN',
           ...(data.product.format?.toLowerCase().includes('physical')
             ? { shippingAddress: shippingAddress.trim(), buyerPhone: buyerPhone.trim() }
+            : {}),
+          ...(data.product.allowInstallments && selectedInstallments >= 2
+            ? { installments: selectedInstallments }
             : {}),
           ...(data.product.pwyw && Number.isFinite(amount) ? { customAmountNgn: amount } : {}),
         }),
@@ -432,6 +439,68 @@ export default function ProductDetailPage() {
                         />
                       </>
                     )}
+                    {product.allowInstallments && product.priceNgn > 0 && (
+                      <div className="rounded-xl bg-[#F0F7F6] border border-[#CBEAD9] p-3.5 space-y-2.5">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#0F766E]">
+                            Payment Plan
+                          </span>
+                          <span className="text-[11px] font-bold text-[#0F766E]">
+                            Pay as you go
+                          </span>
+                        </div>
+                        <div className="grid grid-cols-2 gap-2">
+                          <button
+                            type="button"
+                            onClick={() => setSelectedInstallments(1)}
+                            className={`px-3 py-2 rounded-lg text-xs font-bold border transition cursor-pointer ${
+                              selectedInstallments === 1
+                                ? 'bg-[#001F3F] text-white border-[#001F3F]'
+                                : 'bg-white text-[#141D38] border-[#DFDCD1]'
+                            }`}
+                          >
+                            Pay in Full
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setSelectedInstallments(Math.min(product.maxInstallments || 3, 3))
+                            }
+                            className={`px-3 py-2 rounded-lg text-xs font-bold border transition cursor-pointer ${
+                              selectedInstallments >= 2
+                                ? 'bg-[#001F3F] text-white border-[#001F3F]'
+                                : 'bg-white text-[#141D38] border-[#DFDCD1]'
+                            }`}
+                          >
+                            Split in Instalments
+                          </button>
+                        </div>
+                        {selectedInstallments >= 2 && (
+                          <div className="space-y-1.5 pt-1">
+                            <label className="block text-[11px] font-semibold text-[#141D38]">
+                              Number of {product.installmentInterval || 'monthly'} instalments:
+                            </label>
+                            <select
+                              value={selectedInstallments}
+                              onChange={(e) => setSelectedInstallments(Number(e.target.value))}
+                              className="w-full h-9 px-2.5 rounded-lg bg-white border border-[#CBEAD9] text-xs font-bold text-[#0B1628]"
+                            >
+                              {Array.from(
+                                { length: Math.max(1, (product.maxInstallments || 3) - 1) },
+                                (_, i) => i + 2,
+                              ).map((n) => (
+                                <option key={n} value={n}>
+                                  {n} instalments · ₦{Math.ceil(product.priceNgn / n).toLocaleString()} each
+                                </option>
+                              ))}
+                            </select>
+                            <p className="text-[11px] text-[#0F766E] font-semibold">
+                              Due today: ₦{Math.ceil(product.priceNgn / selectedInstallments).toLocaleString()} (1 of {selectedInstallments})
+                            </p>
+                          </div>
+                        )}
+                      </div>
+                    )}
                   </div>
 
                   <button
@@ -445,7 +514,9 @@ export default function ProductDetailPage() {
                         ? 'Pre-order now'
                         : product.priceNgn <= 0
                           ? 'Get it free'
-                          : 'Buy now'}
+                          : selectedInstallments >= 2
+                            ? `Pay Instalment 1 (₦${Math.ceil(product.priceNgn / selectedInstallments).toLocaleString()})`
+                            : 'Buy now'}
                     {!buying && <ArrowRight className="h-4 w-4" />}
                   </button>
 

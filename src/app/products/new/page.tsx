@@ -172,6 +172,9 @@ export default function NewProductPage() {
   const [pwyw, setPwyw] = useState(false);
   const [preOrder, setPreOrder] = useState(false);
   const [launchDate, setLaunchDate] = useState('');
+  const [allowInstallments, setAllowInstallments] = useState(false);
+  const [maxInstallments, setMaxInstallments] = useState('3');
+  const [installmentInterval, setInstallmentInterval] = useState<'monthly' | 'weekly'>('monthly');
   const isProPlan = planKey === 'pro' || planKey === 'turbo';
 
   useEffect(() => {
@@ -347,6 +350,13 @@ export default function NewProductPage() {
             ...(isProPlan && pwyw && !isFree ? { pwyw: true } : {}),
             ...(isProPlan && preOrder
               ? { preOrder: true, ...(launchDate ? { launchDate } : {}) }
+              : {}),
+            ...(allowInstallments && !isFree
+              ? {
+                  allowInstallments: true,
+                  maxInstallments: Math.min(10, Math.max(2, Number(maxInstallments) || 3)),
+                  installmentInterval,
+                }
               : {}),
             ...(form.deliveryType === 'Read-Only (No Download)' ? { readOnly: true } : {}),
             ...(digitalFile
@@ -809,6 +819,67 @@ export default function NewProductPage() {
                   onChange={(e) => setLaunchDate(e.target.value)}
                   className="w-full sm:w-64 h-10 px-3.5 rounded-xl bg-[#FAF9F6] border border-[#DFDCD1] text-sm text-[#0B1628] focus:outline-none focus:border-[#0B1628]"
                 />
+              </div>
+            )}
+
+            <label
+              className={`flex items-start justify-between gap-3 p-3 rounded-xl border ${
+                !isFree
+                  ? 'bg-[#FAF9F6] border-[#E5E2D9] cursor-pointer'
+                  : 'bg-[#FAF9F6]/60 border-[#EFECE4] opacity-60 cursor-not-allowed'
+              }`}
+            >
+              <div>
+                <span className="text-[13px] font-bold text-[#0B1628] block">
+                  Allow Split Payments (2–10 Instalments)
+                </span>
+                <span className="text-xs text-[#475569]">
+                  Let buyers pay in smaller instalments instead of all at once — great for courses,
+                  bootcamps, and high-ticket offers.
+                </span>
+              </div>
+              <input
+                type="checkbox"
+                disabled={isFree}
+                checked={allowInstallments && !isFree}
+                onChange={(e) => setAllowInstallments(e.target.checked)}
+                className="h-4 w-4 mt-1 accent-[#0B1628]"
+              />
+            </label>
+
+            {allowInstallments && !isFree && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                <div>
+                  <label className="block text-xs font-bold text-[#0B1628] mb-1.5">
+                    Max Instalments (2 – 10)
+                  </label>
+                  <select
+                    value={maxInstallments}
+                    onChange={(e) => setMaxInstallments(e.target.value)}
+                    className="w-full h-10 px-3 rounded-xl bg-[#FAF9F6] border border-[#DFDCD1] text-xs font-bold text-[#0B1628]"
+                  >
+                    {[2, 3, 4, 5, 6, 8, 10].map((n) => (
+                      <option key={n} value={String(n)}>
+                        Up to {n} instalments ({formatMoney(Math.ceil(priceNum / n), listingCurrency)} each)
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-[#0B1628] mb-1.5">
+                    Payment Schedule
+                  </label>
+                  <select
+                    value={installmentInterval}
+                    onChange={(e) =>
+                      setInstallmentInterval(e.target.value as 'monthly' | 'weekly')
+                    }
+                    className="w-full h-10 px-3 rounded-xl bg-[#FAF9F6] border border-[#DFDCD1] text-xs font-bold text-[#0B1628]"
+                  >
+                    <option value="monthly">Monthly</option>
+                    <option value="weekly">Weekly</option>
+                  </select>
+                </div>
               </div>
             )}
           </div>
