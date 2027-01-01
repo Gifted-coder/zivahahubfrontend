@@ -128,6 +128,14 @@ export default function PaymentsPage() {
   const [data, setData] = useState<PaymentsData>(EMPTY_PAYMENTS);
   const [activeStage, setActiveStage] = useState(1);
   const [ledgerTab, setLedgerTab] = useState<'transactions' | 'payouts' | 'clearing'>('transactions');
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const tab = new URLSearchParams(window.location.search).get('tab');
+    if (tab === 'payouts' || tab === 'clearing' || tab === 'transactions') {
+      setLedgerTab(tab);
+    }
+  }, []);
   const [filterText, setFilterText] = useState('');
   const [payoutModal, setPayoutModal] = useState(false);
   const [payoutAmount, setPayoutAmount] = useState('25000');

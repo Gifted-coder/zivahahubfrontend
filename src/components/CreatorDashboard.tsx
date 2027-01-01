@@ -338,8 +338,15 @@ export function CreatorDashboard() {
 
   const handleQuickPayout = async () => {
     const cleared = Number(data.kpis.cleared) || 0;
+    const clearingSoon = Number(data.kpis.clearingSoon) || 0;
     if (cleared < 100) {
-      notify('No cleared balance available for payout yet.');
+      if (clearingSoon > 0) {
+        notify(
+          `Your ${formatMoney(clearingSoon, currency)} is still clearing (24h T+1 settlement) and will unlock automatically.`,
+        );
+      } else {
+        notify('No cleared balance available for payout yet.');
+      }
       return;
     }
     try {
@@ -348,7 +355,7 @@ export function CreatorDashboard() {
         body: JSON.stringify({ amountNgn: cleared }),
       });
       notify('Payout request submitted to your verified payout bank');
-      loadDashboard();
+      router.push('/payments?tab=payouts');
     } catch (err: any) {
       const msg = err?.message || 'Link a payout bank in Settings before requesting a payout';
       notify(msg);
