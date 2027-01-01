@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
   ArrowUpRight,
+  Copy,
   Download,
   Info,
   Landmark,
@@ -130,15 +131,54 @@ export default function PaymentsPage() {
   const [filterText, setFilterText] = useState('');
   const [payoutModal, setPayoutModal] = useState(false);
   const [payoutAmount, setPayoutAmount] = useState('25000');
+  const [virtualAcc, setVirtualAcc] = useState<{
+    hasVirtualAccount: boolean;
+    bankName: string | null;
+    accountNumber: string | null;
+    accountName: string | null;
+  }>({ hasVirtualAccount: false, bankName: null, accountNumber: null, accountName: null });
+  const [creatingDva, setCreatingDva] = useState(false);
 
   const loadPayments = useCallback(async () => {
     try {
-      const res = await apiFetch<PaymentsData>(`/payments?currency=${currency}`);
+      const [res, dva] = await Promise.all([
+        apiFetch<PaymentsData>(`/payments?currency=${currency}`),
+        apiFetch<{
+          hasVirtualAccount: boolean;
+          bankName: string | null;
+          accountNumber: string | null;
+          accountName: string | null;
+        }>('/payments/virtual-account').catch(() => ({
+          hasVirtualAccount: false,
+          bankName: null,
+          accountNumber: null,
+          accountName: null,
+        })),
+      ]);
       setData(res);
+      setVirtualAcc(dva);
     } catch {
       setData((prev) => ({ ...prev, currency }));
     }
   }, [currency]);
+
+  const handleGenerateVirtualAccount = async () => {
+    setCreatingDva(true);
+    try {
+      const res = await apiFetch<{
+        hasVirtualAccount: boolean;
+        bankName: string | null;
+        accountNumber: string | null;
+        accountName: string | null;
+      }>('/payments/virtual-account', { method: 'POST', body: JSON.stringify({}) });
+      setVirtualAcc(res);
+      notify('Dedicated virtual account generated!');
+    } catch (err) {
+      notify(err instanceof Error ? err.message : 'Could not generate virtual account.');
+    } finally {
+      setCreatingDva(false);
+    }
+  };
 
   useEffect(() => {
     loadPayments();
@@ -265,6 +305,64 @@ export default function PaymentsPage() {
             <Landmark className="h-3.5 w-3.5" />
             Request Payout
           </button>
+        </div>
+      </div>
+
+      {/* Studio Dedicated Virtual Account Card */}
+      <div className="zivana-card p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 border border-[#DCE5F2] bg-gradient-to-r from-[#061A40] via-[#0A2E7A] to-[#0D47A1] text-white">
+        <div className="space-y-1">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-[#5EEAD4]">
+            Dedicated Virtual Account (Direct Bank Transfers)
+          </p>
+          {virtualAcc.hasVirtualAccount && virtualAcc.accountNumber ? (
+            <>
+              <div className="flex flex-wrap items-center gap-3 pt-0.5">
+                <span className="text-2xl font-extrabold font-mono tracking-wider text-white">
+                  {virtualAcc.accountNumber}
+                </span>
+                <span className="px-2.5 py-0.5 rounded-full bg-white/15 text-[11px] font-semibold text-white">
+                  {virtualAcc.bankName}
+                </span>
+              </div>
+              <p className="text-xs text-white/80">
+                Account Name: <strong className="text-white">{virtualAcc.accountName}</strong> · Transfers credit your ZivanaHub balance automatically (minus your plan fee).
+              </p>
+            </>
+          ) : (
+            <>
+              <h2 className="text-[16px] font-bold text-white">
+                Get your permanent Nigerian bank account number
+              </h2>
+              <p className="text-xs text-white/75 max-w-2xl">
+                Share one permanent NUBAN for direct transfers and Fan Support. Deposits auto-credit your ZivanaHub balance via Paystack webhook.
+              </p>
+            </>
+          )}
+        </div>
+
+        <div className="shrink-0">
+          {virtualAcc.hasVirtualAccount && virtualAcc.accountNumber ? (
+            <button
+              type="button"
+              onClick={() => {
+                navigator.clipboard.writeText(virtualAcc.accountNumber || '');
+                notify('Virtual account number copied!');
+              }}
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-white hover:bg-slate-100 text-[#0B1628] text-xs font-extrabold cursor-pointer transition"
+            >
+              <Copy className="h-3.5 w-3.5" /> Copy Account Number
+            </button>
+          ) : (
+            <button
+              type="button"
+              disabled={creatingDva}
+              onClick={handleGenerateVirtualAccount}
+              className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#14B8A6] hover:bg-[#0D9488] text-white text-xs font-extrabold cursor-pointer transition disabled:opacity-60"
+            >
+              <Landmark className="h-3.5 w-3.5" />
+              {creatingDva ? 'Generating...' : 'Generate Virtual Account'}
+            </button>
+          )}
         </div>
       </div>
 
