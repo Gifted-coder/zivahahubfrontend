@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import {
   ArrowRight,
   ArrowUpRight,
@@ -310,6 +311,7 @@ const FORMAT_BAR_CLASSES = [
 const FORMAT_DOT_COLORS = ['#001F3F', '#4361EE', '#D97736', '#E76F51'];
 
 export function CreatorDashboard() {
+  const router = useRouter();
   const { currency, setCurrency, notify } = useApp();
   const [range, setRange] = useState<'7d' | '30d' | '90d'>('30d');
   const [data, setData] = useState<DashboardData>(EMPTY_DASHBOARD);
@@ -347,7 +349,11 @@ export function CreatorDashboard() {
       notify('Payout request submitted to your verified payout bank');
       loadDashboard();
     } catch (err: any) {
-      notify(err?.message || 'Link a payout bank in Settings before requesting a payout');
+      const msg = err?.message || 'Link a payout bank in Settings before requesting a payout';
+      notify(msg);
+      if (msg.toLowerCase().includes('bank')) {
+        router.push('/settings?tab=payouts');
+      }
     }
   };
 

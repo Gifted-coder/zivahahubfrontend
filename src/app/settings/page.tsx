@@ -96,6 +96,23 @@ function ToggleSwitch({
 export default function SettingsPage() {
   const { notify } = useApp();
   const [activeTab, setActiveTab] = useState<SettingsTab>('account');
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const tab = new URLSearchParams(window.location.search).get('tab');
+    const valid: SettingsTab[] = [
+      'account',
+      'storefront',
+      'delivery',
+      'payouts',
+      'kyc',
+      'billing',
+      'preferences',
+    ];
+    if (tab && valid.includes(tab as SettingsTab)) {
+      setActiveTab(tab as SettingsTab);
+    }
+  }, []);
   const [saving, setSaving] = useState(false);
   const [copiedId, setCopiedId] = useState(false);
   const [me, setMe] = useState<AuthMeSummary>({});

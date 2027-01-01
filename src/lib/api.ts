@@ -61,7 +61,22 @@ export async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> 
   });
   if (!res.ok) {
     const errText = await res.text().catch(() => '');
-    throw new Error(errText || `API ${res.status}: ${path}`);
+    let message = `Request failed (${res.status})`;
+    if (errText) {
+      try {
+        const parsed = JSON.parse(errText) as { message?: string | string[]; error?: string };
+        if (Array.isArray(parsed.message)) {
+          message = parsed.message.join(', ');
+        } else if (typeof parsed.message === 'string' && parsed.message.trim()) {
+          message = parsed.message;
+        } else if (typeof parsed.error === 'string' && parsed.error.trim()) {
+          message = parsed.error;
+        }
+      } catch {
+        message = errText;
+      }
+    }
+    throw new Error(message);
   }
   return res.json() as Promise<T>;
 }

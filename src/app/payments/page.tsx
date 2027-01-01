@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import {
   ArrowUpRight,
   Download,
@@ -121,6 +122,7 @@ function MiniDots({ values, color }: { values: number[]; color: string }) {
 }
 
 export default function PaymentsPage() {
+  const router = useRouter();
   const { currency, setCurrency, notify } = useApp();
   const [data, setData] = useState<PaymentsData>(EMPTY_PAYMENTS);
   const [activeStage, setActiveStage] = useState(1);
@@ -146,7 +148,9 @@ export default function PaymentsPage() {
     e.preventDefault();
     const amount = Number(payoutAmount);
     if (!data.bankPayoutsSummary.bankName || data.bankPayoutsSummary.bankName === 'No bank connected') {
-      notify('Connect a payout bank account in Settings before requesting a payout.');
+      notify('Connect a payout bank account to continue.');
+      setPayoutModal(false);
+      router.push('/settings?tab=payouts');
       return;
     }
     if (!Number.isFinite(amount) || amount < 100) {
@@ -168,6 +172,10 @@ export default function PaymentsPage() {
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Unable to request payout right now.';
       notify(msg);
+      if (msg.toLowerCase().includes('bank')) {
+        setPayoutModal(false);
+        router.push('/settings?tab=payouts');
+      }
     }
   };
 
