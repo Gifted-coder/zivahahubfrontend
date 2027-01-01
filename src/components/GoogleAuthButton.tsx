@@ -121,10 +121,10 @@ export function GoogleAuthButton({ label = 'continue_with' }: { label?: 'signin_
         needsOnboarding?: boolean;
         email?: string;
         suggestedHandle?: string;
-        profile?: {
+        googleProfile?: {
           email?: string;
           fullName?: string;
-          suggestedHandle?: string;
+          picture?: string;
         };
       }>('/auth/google', {
         method: 'POST',
@@ -133,7 +133,7 @@ export function GoogleAuthButton({ label = 'continue_with' }: { label?: 'signin_
 
       if (res.requires2fa) {
         setPendingToken(idToken);
-        setPendingEmail(res.email || res.profile?.email || '');
+        setPendingEmail(res.email || res.googleProfile?.email || '');
         setNeeds2fa(true);
         setTotpCode('');
         notify('Enter your 6-digit authenticator code to finish signing in');
@@ -142,12 +142,18 @@ export function GoogleAuthButton({ label = 'continue_with' }: { label?: 'signin_
 
       if (res.needsOnboarding) {
         setPendingToken(idToken);
-        setPendingEmail(res.profile?.fullName || res.profile?.email || res.email || '');
-        const rawHandle =
-          res.profile?.suggestedHandle ||
+        const gName = res.googleProfile?.fullName || '';
+        const gEmail = res.googleProfile?.email || res.email || '';
+        setPendingEmail(gName || gEmail);
+        const rawHandle = (
           res.suggestedHandle ||
-          (res.profile?.email || res.email || '').split('@')[0]?.toLowerCase().replace(/[^a-z0-9-]/g, '') ||
-          '';
+          gName ||
+          gEmail.split('@')[0] ||
+          ''
+        )
+          .toLowerCase()
+          .replace(/[^a-z0-9-]+/g, '-')
+          .replace(/(^-|-$)/g, '');
         setStoreHandle(rawHandle);
         setNeedsOnboarding(true);
         return;
