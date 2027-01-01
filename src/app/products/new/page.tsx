@@ -710,6 +710,30 @@ export default function NewProductPage() {
             </div>
           )}
 
+          {form.format === 'Physical Goods' && (
+            <div className="rounded-xl bg-[#E8EEF5] border border-[#D4DFEC] px-4 py-3 text-xs text-[#001F3F] space-y-1">
+              {form.deliveryType === 'Local Pickup' ? (
+                <>
+                  <strong>Local Pickup:</strong> Buyers pay online and collect the item in person
+                  from your studio, shop, or event venue (no courier shipping required).
+                </>
+              ) : form.deliveryType === 'Physical Shipping + Local Pickup' ? (
+                <>
+                  <strong>Physical Shipping + Local Pickup:</strong> Nearby buyers can pick up in
+                  person, while out-of-state buyers receive courier delivery with waybill tracking
+                  from <strong>Sales → Orders</strong>.
+                </>
+              ) : (
+                <>
+                  <strong>Physical Shipping:</strong> You dispatch the item to the buyer&apos;s
+                  delivery address via a courier (e.g. GIG Logistics, DHL, FedEx, Sendbox, or local
+                  dispatch) and send them a waybill tracking number from{' '}
+                  <strong>Sales → Orders</strong>.
+                </>
+              )}
+            </div>
+          )}
+
           {/* Pro Selling Options: Pay-What-You-Want & Pre-Order / Waitlist */}
           <div className="rounded-2xl border border-[#E7E4DA] bg-white p-4 space-y-3">
             <div className="flex items-center justify-between gap-2">
