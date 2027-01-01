@@ -27,7 +27,6 @@ import {
   MessageCircle,
   MessageSquareHeart,
   Package,
-  Pencil,
   PlayCircle,
   QrCode,
   Send,
@@ -619,9 +618,10 @@ export function LandingPage() {
   const [sellWay, setSellWay] = useState<keyof typeof FOUR_WAYS_TABS>('downloads');
   const [bentoCurrency, setBentoCurrency] = useState<(typeof BENTO_CURRENCIES)[number]['code']>('NGN');
   const [calcCurrency, setCalcCurrency] = useState<'NGN' | 'USD' | 'GHS' | 'KES'>('NGN');
-  const [calcProduct, setCalcProduct] = useState('course');
-  const [calcPrice, setCalcPrice] = useState(15000);
-  const [calcBuyers, setCalcBuyers] = useState(15);
+  const [calcProduct, setCalcProduct] = useState('Course');
+  const [calcPrice, setCalcPrice] = useState(20000);
+  const [calcBuyers, setCalcBuyers] = useState(30);
+  const [calcPlan, setCalcPlan] = useState<'starter' | 'pro' | 'turbo'>('starter');
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [storeHandle, setStoreHandle] = useState('');
   const [liveIdx, setLiveIdx] = useState(0);
@@ -777,19 +777,33 @@ export function LandingPage() {
     'NGN' | 'USD' | 'GHS' | 'KES',
     { symbol: string; defaultPrice: number; step: number; max: number }
   > = {
-    NGN: { symbol: '₦', defaultPrice: 15000, step: 1000, max: 5000000 },
-    USD: { symbol: '$', defaultPrice: 15, step: 5, max: 50000 },
-    GHS: { symbol: '₵', defaultPrice: 150, step: 10, max: 500000 },
-    KES: { symbol: 'KSh', defaultPrice: 1500, step: 100, max: 5000000 },
+    NGN: { symbol: '₦', defaultPrice: 20000, step: 1000, max: 5000000 },
+    USD: { symbol: '$', defaultPrice: 20, step: 5, max: 50000 },
+    GHS: { symbol: '₵', defaultPrice: 200, step: 10, max: 500000 },
+    KES: { symbol: 'KSh', defaultPrice: 2000, step: 100, max: 5000000 },
+  };
+  const CALC_PLAN_DEFAULTS: Record<'starter' | 'pro' | 'turbo', { label: string; feePct: number }> = {
+    starter: {
+      label: 'Starter',
+      feePct: apiPlans.find((p) => p.key === 'starter')?.salesFeePercent ?? 5,
+    },
+    pro: {
+      label: 'Pro',
+      feePct: apiPlans.find((p) => p.key === 'pro')?.salesFeePercent ?? 4,
+    },
+    turbo: {
+      label: 'Turbo',
+      feePct: apiPlans.find((p) => p.key === 'turbo')?.salesFeePercent ?? 3,
+    },
   };
   const activeCalcCur = CALC_CURRENCIES[calcCurrency];
+  const activeCalcPlan = CALC_PLAN_DEFAULTS[calcPlan];
   const safeBuyers = Math.max(0, Math.min(100000, Number.isFinite(calcBuyers) ? calcBuyers : 0));
   const safePrice = Math.max(0, Math.min(activeCalcCur.max, Number.isFinite(calcPrice) ? calcPrice : 0));
   const grossMonthly = safePrice * safeBuyers;
-  const grossYearly = grossMonthly * 12;
-  const starterFeePct =
-    apiPlans.find((p) => p.key === 'starter')?.salesFeePercent ?? 5;
-  const netStarterMonthly = Math.max(0, Math.round(grossMonthly * (1 - starterFeePct / 100)));
+  const platformFeeMonthly = Math.round(grossMonthly * (activeCalcPlan.feePct / 100));
+  const netMonthly = Math.max(0, grossMonthly - platformFeeMonthly);
+  const netYearly = netMonthly * 12;
   const fmtCalc = (n: number) => `${activeCalcCur.symbol}${Math.round(n).toLocaleString('en-US')}`;
   const switchCalcCurrency = (next: 'NGN' | 'USD' | 'GHS' | 'KES') => {
     setCalcCurrency(next);
@@ -2278,174 +2292,264 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* ── 06 · Interactive Mad-Libs Earnings Estimator (Dark Navy Band) ─ */}
-      <section className="py-20 bg-[#0B1628] text-white relative overflow-hidden">
-        <div
-          className="absolute inset-0 pointer-events-none"
-          style={{
-            background:
-              'radial-gradient(60% 60% at 50% 10%, rgba(20, 184, 166, 0.18) 0%, transparent 70%), radial-gradient(45% 45% at 85% 90%, rgba(245, 197, 66, 0.10) 0%, transparent 70%)',
-          }}
-        />
-        <div className="ed-wrap relative z-10 max-w-3xl text-center">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/[0.08] border border-white/15 text-[11px] font-extrabold uppercase tracking-[0.14em] text-[#5EEAD4] mb-5">
-            <Calculator className="h-3.5 w-3.5" />
-            <span>06 &middot; Earnings Estimator</span>
-          </div>
+      {/* ── 06 · Original Craft Editorial Payout Simulator (Warm Sand) ─── */}
+      <section className="ed-sec sand">
+        <div className="ed-wrap space-y-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+            {/* Left: Interactive Scenario Builder */}
+            <div className="lg:col-span-7 space-y-6">
+              <div>
+                <span className="ed-kicker">06 &middot; PAYOUT SIMULATOR</span>
+                <h2 className="ed-h2">
+                  Model your next <em className="teal">launch.</em>
+                </h2>
+                <p className="mt-3 text-[15px] leading-relaxed text-[#525D73] max-w-xl">
+                  Choose a format, set your price and audience size, and preview your real T+1 bank
+                  settlement across NGN, USD, GHS &amp; KES.
+                </p>
+              </div>
 
-          <h2 className="ed-serif text-3xl sm:text-5xl font-extrabold text-white leading-[1.1] tracking-[-0.025em]">
-            What could your idea <span className="italic text-[#F5C542]">earn?</span>
-          </h2>
+              {/* Format Chips */}
+              <div>
+                <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#4E586E] mb-2.5">
+                  Product format
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {['Course', 'Ebook', 'UI Kit', 'Template', 'Community', 'Coaching', 'Ticket'].map(
+                    (fmt) => {
+                      const active = calcProduct === fmt;
+                      return (
+                        <button
+                          key={fmt}
+                          type="button"
+                          onClick={() => setCalcProduct(fmt)}
+                          className={`px-3.5 py-2 rounded-full text-xs font-bold cursor-pointer transition border ${
+                            active
+                              ? 'bg-[#001F3F] text-white border-[#001F3F]'
+                              : 'bg-white text-[#3F4A63] border-[#DDD5C5] hover:border-[#0F766E] hover:text-[#141D38]'
+                          }`}
+                        >
+                          {fmt}
+                        </button>
+                      );
+                    },
+                  )}
+                </div>
+              </div>
 
-          {/* Interactive Fill-in-the-Blank Sentence */}
-          <div className="mt-8 text-xl sm:text-[26px] font-semibold leading-[1.9] sm:leading-[2] text-white/85 flex flex-wrap items-center justify-center gap-x-2.5 gap-y-3">
-            <span>If</span>
+              {/* Currency & Price / Buyers Controls */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="rounded-2xl bg-white border border-[#E6DEC8] p-4 space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <label
+                      htmlFor="sim-price"
+                      className="text-xs font-extrabold text-[#141D38]"
+                    >
+                      Price per {calcProduct.toLowerCase()}
+                    </label>
+                    <div className="inline-flex rounded-lg bg-[#F3EFE6] p-0.5 border border-[#E6DEC8]">
+                      {(['NGN', 'USD', 'GHS', 'KES'] as const).map((cur) => (
+                        <button
+                          key={cur}
+                          type="button"
+                          onClick={() => switchCalcCurrency(cur)}
+                          className={`px-2 py-1 rounded-md text-[10.5px] font-mono font-extrabold cursor-pointer transition border-0 ${
+                            calcCurrency === cur
+                              ? 'bg-[#001F3F] text-white'
+                              : 'bg-transparent text-[#475569] hover:text-[#141D38]'
+                          }`}
+                        >
+                          {cur}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="flex items-center h-11 px-3.5 rounded-xl bg-[#FAF8F3] border border-[#DDD5C5] focus-within:border-[#0F766E]">
+                    <span className="font-mono font-extrabold text-[#0F766E] text-sm mr-1.5 select-none">
+                      {activeCalcCur.symbol}
+                    </span>
+                    <input
+                      id="sim-price"
+                      type="number"
+                      min={0}
+                      step={activeCalcCur.step}
+                      value={calcPrice}
+                      onChange={(e) => setCalcPrice(Number(e.target.value))}
+                      aria-label={`Price per ${calcProduct} in ${calcCurrency}`}
+                      className="w-full bg-transparent outline-none font-mono font-extrabold text-[#141D38] text-base"
+                    />
+                  </div>
+                </div>
 
-            <label htmlFor="madlib-buyers" className="sr-only">
-              Number of monthly buyers
-            </label>
-            <input
-              id="madlib-buyers"
-              type="number"
-              min={1}
-              max={100000}
-              value={calcBuyers}
-              onChange={(e) => setCalcBuyers(Number(e.target.value))}
-              aria-label="Number of monthly buyers"
-              className="w-[88px] sm:w-[98px] h-11 sm:h-12 px-3 rounded-full bg-[#142B4F] border border-[#38BDF8]/55 focus:border-[#5EEAD4] focus:outline-none text-center font-mono font-extrabold text-white text-lg sm:text-xl transition"
-            />
+                <div className="rounded-2xl bg-white border border-[#E6DEC8] p-4 space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <label
+                      htmlFor="sim-buyers"
+                      className="text-xs font-extrabold text-[#141D38]"
+                    >
+                      Buyers per month
+                    </label>
+                    <div className="inline-flex gap-1">
+                      {[15, 50, 100, 250].map((preset) => (
+                        <button
+                          key={preset}
+                          type="button"
+                          onClick={() => setCalcBuyers(preset)}
+                          className={`px-2 py-1 rounded-md text-[10.5px] font-mono font-bold cursor-pointer transition border ${
+                            calcBuyers === preset
+                              ? 'bg-[#E6F8F5] text-[#0F766E] border-[#99F6E4]'
+                              : 'bg-[#FAF8F3] text-[#475569] border-[#E6DEC8] hover:border-[#0F766E]'
+                          }`}
+                        >
+                          {preset}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <input
+                    id="sim-buyers"
+                    type="number"
+                    min={1}
+                    max={100000}
+                    value={calcBuyers}
+                    onChange={(e) => setCalcBuyers(Number(e.target.value))}
+                    aria-label="Buyers per month"
+                    className="w-full h-11 px-3.5 rounded-xl bg-[#FAF8F3] border border-[#DDD5C5] focus:border-[#0F766E] focus:outline-none font-mono font-extrabold text-[#141D38] text-base"
+                  />
+                </div>
+              </div>
 
-            <span>people pay for your</span>
+              {/* Real Plan Fee Tier Selector */}
+              <div className="rounded-2xl bg-white border border-[#E6DEC8] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <p className="text-xs font-extrabold text-[#141D38]">Compare plan fee rates</p>
+                  <p className="text-[11.5px] text-[#475569]">
+                    Actual ZivanaHub platform fee per sale (before payment processing).
+                  </p>
+                </div>
+                <div className="inline-flex rounded-xl bg-[#F3EFE6] p-1 border border-[#E6DEC8] shrink-0">
+                  {(['starter', 'pro', 'turbo'] as const).map((tier) => {
+                    const info = CALC_PLAN_DEFAULTS[tier];
+                    const active = calcPlan === tier;
+                    return (
+                      <button
+                        key={tier}
+                        type="button"
+                        onClick={() => setCalcPlan(tier)}
+                        className={`px-3 py-1.5 rounded-lg text-[11px] font-extrabold cursor-pointer transition border-0 whitespace-nowrap ${
+                          active
+                            ? 'bg-[#001F3F] text-white shadow-xs'
+                            : 'bg-transparent text-[#475569] hover:text-[#141D38]'
+                        }`}
+                      >
+                        {info.label} &middot; {info.feePct}%
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
 
-            <label htmlFor="madlib-product" className="sr-only">
-              Product type
-            </label>
-            <span className="relative inline-flex items-center">
-              <select
-                id="madlib-product"
-                value={calcProduct}
-                onChange={(e) => setCalcProduct(e.target.value)}
-                aria-label="Product type"
-                className="h-11 sm:h-12 pl-4 pr-9 rounded-full bg-[#142B4F] border border-[#38BDF8]/55 focus:border-[#5EEAD4] focus:outline-none font-bold text-white text-lg sm:text-xl appearance-none cursor-pointer transition"
+            {/* Right: Tactile T+1 Settlement Statement Card */}
+            <div className="lg:col-span-5">
+              <div
+                className="rounded-3xl p-6 sm:p-7 text-white border border-[#0B335C] shadow-2xl space-y-6"
+                style={{
+                  background:
+                    'radial-gradient(80% 80% at 90% 10%, rgba(20, 184, 166, 0.22) 0%, transparent 65%), #0B1628',
+                }}
               >
-                <option value="course" className="bg-[#0B1628] text-white">course</option>
-                <option value="ebook" className="bg-[#0B1628] text-white">ebook</option>
-                <option value="UI kit" className="bg-[#0B1628] text-white">UI kit</option>
-                <option value="template" className="bg-[#0B1628] text-white">template</option>
-                <option value="community" className="bg-[#0B1628] text-white">community</option>
-                <option value="coaching" className="bg-[#0B1628] text-white">coaching</option>
-                <option value="ticket" className="bg-[#0B1628] text-white">ticket</option>
-              </select>
-              <ChevronDown className="h-4 w-4 text-[#7DD3FC] absolute right-3.5 pointer-events-none" />
-            </span>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-[0.12em] text-slate-300">
+                    <Calculator className="h-3.5 w-3.5 text-[#5EEAD4]" />
+                    Monthly Settlement
+                  </span>
+                  <span className="px-2.5 py-1 rounded-full bg-[#14B8A6]/20 border border-[#5EEAD4]/35 text-[#5EEAD4] text-[10.5px] font-extrabold">
+                    T+1 Bank Payout
+                  </span>
+                </div>
 
-            <span>at</span>
+                <div>
+                  <p className="text-xs text-slate-300">Estimated take-home ({activeCalcPlan.label})</p>
+                  <p className="mt-1.5 text-4xl sm:text-[42px] font-extrabold font-mono tracking-tight text-white leading-none">
+                    {fmtCalc(netMonthly)}
+                  </p>
+                  <p className="mt-2 text-xs text-slate-300">
+                    Projected annual net:{' '}
+                    <b className="font-mono text-[#F5C542]">{fmtCalc(netYearly)} / yr</b>
+                  </p>
+                </div>
 
-            <label htmlFor="madlib-price" className="sr-only">
-              Price per product
-            </label>
-            <span className="inline-flex items-center h-11 sm:h-12 px-4 rounded-full bg-[#142B4F] border border-[#38BDF8]/55 focus-within:border-[#5EEAD4] transition">
-              <span className="font-mono font-extrabold text-[#5EEAD4] text-lg sm:text-xl mr-1 select-none">
-                {activeCalcCur.symbol}
-              </span>
-              <input
-                id="madlib-price"
-                type="number"
-                min={0}
-                step={activeCalcCur.step}
-                value={calcPrice}
-                onChange={(e) => setCalcPrice(Number(e.target.value))}
-                aria-label={`Price per ${calcProduct} in ${calcCurrency}`}
-                className="w-[104px] sm:w-[126px] bg-transparent outline-none font-mono font-extrabold text-white text-lg sm:text-xl"
-              />
-            </span>
+                <div className="space-y-3 pt-4 border-t border-white/12 text-xs">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-slate-300">
+                      Gross sales ({safeBuyers.toLocaleString()} &times; {fmtCalc(safePrice)})
+                    </span>
+                    <span className="font-mono font-bold text-white">
+                      {fmtCalc(grossMonthly)}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-slate-300">
+                      ZivanaHub fee ({activeCalcPlan.label} &middot; {activeCalcPlan.feePct}%)
+                    </span>
+                    <span className="font-mono font-bold text-[#FDA4AF]">
+                      &minus;{fmtCalc(platformFeeMonthly)}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between gap-2 pt-3 border-t border-white/12">
+                    <span className="font-bold text-white">Paid to your bank</span>
+                    <span className="font-mono font-extrabold text-[#5EEAD4] text-sm">
+                      {fmtCalc(netMonthly)}
+                    </span>
+                  </div>
+                </div>
 
-            <span>each, you will earn</span>
-          </div>
-
-          <p className="mt-4 inline-flex items-center gap-1.5 text-xs font-medium text-slate-300">
-            <Pencil className="h-3.5 w-3.5 text-[#5EEAD4]" />
-            <span>Tap the highlighted fields to change the numbers</span>
-          </p>
-
-          {/* Currency Switcher Pill (Real Supported Currencies) */}
-          <div className="mt-6 flex justify-center">
-            <div className="inline-flex items-center gap-1 p-1 rounded-full bg-white/[0.08] border border-white/15">
-              {(['NGN', 'USD', 'GHS', 'KES'] as const).map((cur) => (
-                <button
-                  key={cur}
-                  type="button"
-                  onClick={() => switchCalcCurrency(cur)}
-                  className={`min-h-[36px] px-4 rounded-full text-xs font-extrabold font-mono cursor-pointer transition border-0 ${
-                    calcCurrency === cur
-                      ? 'bg-white text-[#0B1628] shadow-sm'
-                      : 'bg-transparent text-slate-300 hover:text-white'
-                  }`}
+                <Link
+                  href="/signup"
+                  className="ed-btn-teal w-full justify-center"
                 >
-                  {cur}
-                </button>
-              ))}
+                  Launch your storefront <ArrowRight className="h-4 w-4" />
+                </Link>
+              </div>
             </div>
           </div>
 
-          {/* Big Output Card */}
-          <div className="mt-7 mx-auto max-w-xl rounded-3xl bg-white/[0.06] border border-white/15 backdrop-blur-sm px-6 py-8 sm:py-10 shadow-2xl">
-            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-slate-300">
-              Every month
-            </p>
-            <p className="mt-2 text-4xl sm:text-6xl font-extrabold font-mono tracking-tight text-white">
-              {fmtCalc(grossMonthly)}
-            </p>
-            <p className="mt-3 text-sm text-slate-200">
-              That is <b className="font-mono text-[#F5C542]">{fmtCalc(grossYearly)}</b> a year.
-            </p>
-            <p className="mt-1.5 text-xs text-slate-300">
-              Estimates before fees and taxes &middot; After {starterFeePct}% Starter fee:{' '}
-              <span className="font-mono font-bold text-[#5EEAD4]">
-                {fmtCalc(netStarterMonthly)}/mo
-              </span>
-            </p>
-          </div>
-
-          <div className="mt-7">
-            <Link
-              href="/signup"
-              className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-white hover:bg-[#FAF8F3] text-[#0B1628] font-extrabold text-sm shadow-xl transition"
-            >
-              Start earning now <ArrowRight className="h-4 w-4" />
-            </Link>
-          </div>
-
           {/* Payment Rails Strip */}
-          <div className="mt-10 pt-6 border-t border-white/10 flex flex-wrap items-center justify-center gap-2">
-            {PAYMENT_RAILS.map((rail) => (
-              <span
-                key={rail}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/[0.07] border border-white/12 text-xs font-semibold text-slate-200"
-              >
-                <CreditCard className="h-3.5 w-3.5 text-[#5EEAD4]" />
-                {rail}
-              </span>
-            ))}
+          <div className="pt-6 border-t border-[#E6DEC8] flex flex-wrap items-center justify-between gap-3">
+            <span className="text-xs font-bold text-[#4E586E] uppercase tracking-wider">
+              Checkout rails supported via Paystack
+            </span>
+            <div className="flex flex-wrap gap-2">
+              {PAYMENT_RAILS.map((rail) => (
+                <span
+                  key={rail}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-[#E6DEC8] text-xs font-semibold text-[#141D38]"
+                >
+                  <CreditCard className="h-3.5 w-3.5 text-[#0F766E]" />
+                  {rail}
+                </span>
+              ))}
+            </div>
           </div>
         </div>
       </section>
 
-      {/* ── 07 · Before vs With ZivanaHub Visual Comparison ─────────────── */}
+      {/* ── 07 · From Manual Juggling to Autopilot (Original ZivanaHub Flow) */}
       <section className="ed-sec">
         <div className="ed-wrap space-y-10">
-          {/* Before ZivanaHub Tray */}
+          {/* Replaced Stack Grid */}
           <div>
             <div className="ed-sec-top" style={{ marginBottom: 24 }}>
               <div>
-                <span className="ed-kicker">07 &middot; WHY CREATORS SWITCH</span>
+                <span className="ed-kicker">07 &middot; ONE STUDIO, ZERO MANUAL WORK</span>
                 <h2 className="ed-h2">
-                  Before <em>ZivanaHub.</em>
+                  From manual juggling <em>to autopilot.</em>
                 </h2>
               </div>
               <p className="ed-sec-aside">
-                Six separate apps, endless transfer screenshots, and manual WhatsApp replies for
-                every single sale.
+                Replace six disconnected apps, transfer screenshots, and late-night DM replies with
+                one verified storefront workflow.
               </p>
             </div>
 
@@ -2544,15 +2648,15 @@ export function LandingPage() {
               </div>
 
               <p className="mt-7 text-center text-sm sm:text-base font-extrabold text-white tracking-tight">
-                Six tools. Every order processed manually.
+                Stop stitching six separate apps together for every sale.
               </p>
             </div>
           </div>
 
-          {/* With ZivanaHub 3-Step Flow */}
+          {/* Automated 3-Step Flow */}
           <div className="space-y-5">
             <h3 className="ed-serif text-2xl sm:text-4xl font-extrabold text-[#141D38] tracking-[-0.025em]">
-              With <span className="italic text-[#0F766E]">ZivanaHub.</span>
+              One automated flow <span className="italic text-[#0F766E]">in ZivanaHub.</span>
             </h3>
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 lg:gap-5 relative items-stretch">
