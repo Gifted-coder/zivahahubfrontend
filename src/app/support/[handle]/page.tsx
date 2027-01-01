@@ -33,7 +33,8 @@ export default function DedicatedFanSupportPage() {
 
   const [info, setInfo] = useState<CreatorSupportInfo | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [amount, setAmount] = useState(5000);
+  const [amountInput, setAmountInput] = useState('5000');
+  const amount = Number(amountInput) || 0;
   const [anonymous, setAnonymous] = useState(false);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -276,7 +277,7 @@ export default function DedicatedFanSupportPage() {
                         <button
                           key={amt}
                           type="button"
-                          onClick={() => setAmount(amt)}
+                          onClick={() => setAmountInput(String(amt))}
                           className={`h-10 rounded-xl text-xs font-bold font-mono border cursor-pointer transition ${
                             amount === amt
                               ? 'bg-[#0B1628] text-white border-[#0B1628]'
@@ -298,10 +299,18 @@ export default function DedicatedFanSupportPage() {
                         </span>
                         <input
                           type="number"
+                          inputMode="numeric"
                           min={200}
                           required
-                          value={amount}
-                          onChange={(e) => setAmount(Number(e.target.value))}
+                          value={amountInput}
+                          onChange={(e) => {
+                            const raw = e.target.value;
+                            if (raw === '') {
+                              setAmountInput('');
+                              return;
+                            }
+                            setAmountInput(raw.replace(/^0+(?=\d)/, ''));
+                          }}
                           placeholder="Enter custom amount"
                           className="w-full h-12 pl-9 pr-16 rounded-xl bg-[#FAF9F6] border border-[#DFDCD1] font-mono text-base font-bold text-[#0B1628] focus:outline-none focus:border-[#0B1628] focus:bg-white transition"
                         />
