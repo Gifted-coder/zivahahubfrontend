@@ -168,6 +168,7 @@ export default function NewProductPage() {
   const [leaveIntent, setLeaveIntent] = useState<'products' | 'change-format' | { href: string } | null>(null);
   const allowLeaveRef = useRef(false);
   const [planKey, setPlanKey] = useState<string>('starter');
+  const [savedCategories, setSavedCategories] = useState<string[]>([]);
   const [pwyw, setPwyw] = useState(false);
   const [preOrder, setPreOrder] = useState(false);
   const [launchDate, setLaunchDate] = useState('');
@@ -177,6 +178,13 @@ export default function NewProductPage() {
     apiFetch<{ key?: string; planKey?: string }>('/plans/me')
       .then((res) => setPlanKey(String(res.key || res.planKey || 'starter').toLowerCase()))
       .catch(() => setPlanKey('starter'));
+    apiFetch<{ items?: { name: string }[] }>('/products/categories')
+      .then((res) =>
+        setSavedCategories(
+          Array.from(new Set((res.items || []).map((c) => c.name).filter(Boolean))),
+        ),
+      )
+      .catch(() => {});
   }, []);
 
   const [digitalFile, setDigitalFile] = useState<UploadedAsset | null>(null);
@@ -631,10 +639,26 @@ export default function NewProductPage() {
               <label className="block text-xs font-semibold text-[#16191D] mb-1.5">Category</label>
               <input
                 type="text"
+                list="creator-categories-list"
                 value={form.category}
                 onChange={(e) => setForm({ ...form, category: e.target.value })}
+                placeholder="Pick or type a category"
                 className="w-full h-10 px-3.5 rounded-xl bg-[#FAF9F6] border border-[#E7E4DA] text-sm focus:outline-none focus:border-[#001F3F]"
               />
+              <datalist id="creator-categories-list">
+                {Array.from(
+                  new Set([
+                    ...savedCategories,
+                    'Business & Growth',
+                    'Design & Creative',
+                    'Tech & Coding',
+                    'Merch & Apparel',
+                    'Books & Guides',
+                  ]),
+                ).map((c) => (
+                  <option key={c} value={c} />
+                ))}
+              </datalist>
             </div>
             <div>
               <label className="block text-xs font-semibold text-[#16191D] mb-1.5">
