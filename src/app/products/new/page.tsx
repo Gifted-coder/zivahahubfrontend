@@ -22,6 +22,7 @@ import {
   Star,
   Ticket,
   Trash2,
+  Truck,
   UploadCloud,
   Users,
   X,
@@ -127,6 +128,16 @@ const PRODUCT_TYPE_CARDS = [
     color: '#C2410C',
     icon: Calendar,
   },
+  {
+    format: 'Physical Goods',
+    title: 'Physical Product / Merch',
+    desc: 'Books, apparel, kits & tangible items shipped with courier waybill tracking.',
+    deliveryType: 'Physical Shipping',
+    deliveryTag: 'Waybill & Courier Tracking',
+    tint: '#E0F2FE',
+    color: '#0369A1',
+    icon: Truck,
+  },
 ];
 
 interface UploadedAsset {
@@ -184,6 +195,8 @@ export default function NewProductPage() {
     telegramChatId: '',
     billingInterval: 'one_time',
     dripIntervalDays: '0',
+    stockQuantity: '25',
+    shippingNote: 'Ships nationwide in 2–4 business days via GIG / DHL',
     featured: true,
     description: '',
   });
@@ -347,6 +360,12 @@ export default function NewProductPage() {
             ...(Number(form.dripIntervalDays) > 0
               ? { dripIntervalDays: Number(form.dripIntervalDays) }
               : {}),
+            ...(form.format === 'Physical Goods'
+              ? {
+                  stockQuantity: Math.max(0, Number(form.stockQuantity) || 0),
+                  shippingNote: form.shippingNote.trim(),
+                }
+              : {}),
           },
         }),
       });
@@ -367,10 +386,15 @@ export default function NewProductPage() {
     { label: 'Price set (NGN)', done: priceNum >= 500 },
     {
       label:
-        form.deliveryType === 'Instant Download'
-          ? 'E-book / digital file uploaded'
-          : 'Access link or file attached',
-      done: Boolean(digitalFile || form.externalUrl.trim()),
+        form.format === 'Physical Goods'
+          ? 'Stock & shipping note set'
+          : form.deliveryType === 'Instant Download'
+            ? 'E-book / digital file uploaded'
+            : 'Access link or file attached',
+      done:
+        form.format === 'Physical Goods'
+          ? Number(form.stockQuantity) > 0
+          : Boolean(digitalFile || form.externalUrl.trim()),
     },
     { label: 'Buyer description written', done: form.description.trim().length >= 10 },
   ];
@@ -771,7 +795,40 @@ export default function NewProductPage() {
             </div>
           )}
 
-          {/* Digital File Upload (Ebook PDF, EPUB, ZIP, etc.) */}
+          {/* Physical Goods Stock & Logistics OR Digital File Upload */}
+          {form.format === 'Physical Goods' ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 rounded-2xl bg-[#F0F4F9] border border-[#D4DFEC] p-4">
+              <div>
+                <label className="block text-xs font-semibold text-[#001F3F] mb-1.5">
+                  Available Stock Quantity
+                </label>
+                <input
+                  type="number"
+                  min={1}
+                  value={form.stockQuantity}
+                  onChange={(e) => setForm({ ...form, stockQuantity: e.target.value })}
+                  placeholder="e.g. 50"
+                  className="w-full h-10 px-3 rounded-xl bg-white border border-[#D4DFEC] text-xs font-mono focus:outline-none focus:border-[#001F3F]"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-[#001F3F] mb-1.5">
+                  Estimated Dispatch &amp; Delivery Note
+                </label>
+                <input
+                  type="text"
+                  value={form.shippingNote}
+                  onChange={(e) => setForm({ ...form, shippingNote: e.target.value })}
+                  placeholder="e.g. Ships in 2–4 business days via GIG Logistics"
+                  className="w-full h-10 px-3 rounded-xl bg-white border border-[#D4DFEC] text-xs focus:outline-none focus:border-[#001F3F]"
+                />
+              </div>
+              <p className="sm:col-span-2 text-[11px] text-[#475569]">
+                Buyers will be asked for their delivery address &amp; phone number at checkout. You can attach courier waybills and notify buyers from{' '}
+                <strong className="text-[#0B1628]">Sales → Orders</strong>.
+              </p>
+            </div>
+          ) : (
           <div className="space-y-3 pt-1">
             <label className="block text-xs font-semibold text-[#16191D]">
               Digital Product File (E-book PDF, EPUB, ZIP, Template — max 50MB)
@@ -823,6 +880,7 @@ export default function NewProductPage() {
               </label>
             )}
           </div>
+          )}
 
           {/* Conditional Event / Booking / Telegram Bot Fields */}
           {(form.format === 'Event Tickets' || form.format === 'Bookings') && (

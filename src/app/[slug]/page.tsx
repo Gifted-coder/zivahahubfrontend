@@ -254,6 +254,8 @@ export default function PublicStorefrontPage() {
   const [drawerStep, setDrawerStep] = useState<'cart' | 'checkout' | 'confirmed'>('cart');
   const [buyerName, setBuyerName] = useState('');
   const [buyerEmail, setBuyerEmail] = useState('');
+  const [buyerPhone, setBuyerPhone] = useState('');
+  const [shippingAddress, setShippingAddress] = useState('');
   const [country, setCountry] = useState('Nigeria');
   const [paymentMethod, setPaymentMethod] = useState<'Card' | 'Bank Transfer' | 'USSD' | 'PayPal'>(
     'Card'
@@ -333,6 +335,12 @@ export default function PublicStorefrontPage() {
       c.product.format === 'Bookings' ||
       c.product.deliveryType === '1:1 Booking Slot' ||
       c.product.format.toLowerCase().includes('booking'),
+  );
+  const hasPhysicalInCart = cart.some(
+    (c) =>
+      c.product.format?.toLowerCase().includes('physical') ||
+      c.product.deliveryType?.toLowerCase().includes('physical') ||
+      c.product.deliveryType?.toLowerCase().includes('shipping'),
   );
 
   useEffect(() => {
@@ -479,6 +487,8 @@ export default function PublicStorefrontPage() {
             couponCode: appliedCoupon?.code,
             affiliateCode: refCode,
             bookingSlot: selectedBookingSlot || undefined,
+            shippingAddress: hasPhysicalInCart ? shippingAddress.trim() : undefined,
+            buyerPhone: hasPhysicalInCart ? buyerPhone.trim() : undefined,
             orderBumpProductId:
               idx === 0 && bumpSelected && suggestedBump ? suggestedBump.id : undefined,
           }),
@@ -1665,7 +1675,7 @@ export default function PublicStorefrontPage() {
 
                   <div>
                     <label className="block text-xs font-bold text-[#141D38] mb-1">
-                      Email address (for instant delivery)
+                      Email address ({hasPhysicalInCart ? 'for receipt & waybill updates' : 'for instant delivery'})
                     </label>
                     <input
                       type="email"
@@ -1676,6 +1686,40 @@ export default function PublicStorefrontPage() {
                       className="w-full h-11 px-3.5 rounded-xl bg-[#FAF8F3] border border-[#DFDCD1] text-sm focus:outline-none focus:border-[#001F3F]"
                     />
                   </div>
+
+                  {hasPhysicalInCart && (
+                    <div className="space-y-3 rounded-xl bg-[#F0F4F9] border border-[#D4DFEC] p-3.5">
+                      <p className="text-[11px] font-bold uppercase tracking-wider text-[#001F3F]">
+                        Physical Delivery Details
+                      </p>
+                      <div>
+                        <label className="block text-xs font-bold text-[#141D38] mb-1">
+                          Phone number (for courier dispatch)
+                        </label>
+                        <input
+                          type="tel"
+                          required
+                          value={buyerPhone}
+                          onChange={(e) => setBuyerPhone(e.target.value)}
+                          placeholder="e.g. +234 803 123 4567"
+                          className="w-full h-10 px-3 rounded-xl bg-white border border-[#D4DFEC] text-sm focus:outline-none focus:border-[#001F3F]"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-bold text-[#141D38] mb-1">
+                          Delivery address (Street, City, State)
+                        </label>
+                        <textarea
+                          rows={2}
+                          required
+                          value={shippingAddress}
+                          onChange={(e) => setShippingAddress(e.target.value)}
+                          placeholder="e.g. 14 Admiralty Way, Lekki Phase 1, Lagos"
+                          className="w-full p-3 rounded-xl bg-white border border-[#D4DFEC] text-sm focus:outline-none focus:border-[#001F3F]"
+                        />
+                      </div>
+                    </div>
+                  )}
 
                   <div className="grid grid-cols-2 gap-3">
                     <div>

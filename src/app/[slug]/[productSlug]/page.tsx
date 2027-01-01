@@ -78,6 +78,8 @@ export default function ProductDetailPage() {
   // Checkout
   const [buyerName, setBuyerName] = useState('');
   const [buyerEmail, setBuyerEmail] = useState('');
+  const [buyerPhone, setBuyerPhone] = useState('');
+  const [shippingAddress, setShippingAddress] = useState('');
   const [customAmount, setCustomAmount] = useState('');
   const [buying, setBuying] = useState(false);
   const [accessUrl, setAccessUrl] = useState<string | null>(null);
@@ -148,6 +150,9 @@ export default function ProductDetailPage() {
           customerName: buyerName,
           customerEmail: buyerEmail,
           currency: 'NGN',
+          ...(data.product.format?.toLowerCase().includes('physical')
+            ? { shippingAddress: shippingAddress.trim(), buyerPhone: buyerPhone.trim() }
+            : {}),
           ...(data.product.pwyw && Number.isFinite(amount) ? { customAmountNgn: amount } : {}),
         }),
       });
@@ -407,6 +412,26 @@ export default function ProductDetailPage() {
                       placeholder="Email for your receipt & access"
                       className="w-full h-11 px-3.5 rounded-xl bg-[#FAF9F6] border border-[#DFDCD1] text-[13px] placeholder:text-[#64748B] focus:outline-none focus:border-[#0B1628]"
                     />
+                    {product.format?.toLowerCase().includes('physical') && (
+                      <>
+                        <input
+                          type="tel"
+                          required
+                          value={buyerPhone}
+                          onChange={(e) => setBuyerPhone(e.target.value)}
+                          placeholder="Phone number for courier delivery"
+                          className="w-full h-11 px-3.5 rounded-xl bg-[#FAF9F6] border border-[#DFDCD1] text-[13px] placeholder:text-[#64748B] focus:outline-none focus:border-[#0B1628]"
+                        />
+                        <textarea
+                          rows={2}
+                          required
+                          value={shippingAddress}
+                          onChange={(e) => setShippingAddress(e.target.value)}
+                          placeholder="Full delivery address (Street, City, State)"
+                          className="w-full p-3 rounded-xl bg-[#FAF9F6] border border-[#DFDCD1] text-[13px] placeholder:text-[#64748B] focus:outline-none focus:border-[#0B1628]"
+                        />
+                      </>
+                    )}
                   </div>
 
                   <button
