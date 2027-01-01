@@ -537,7 +537,9 @@ export default function NewProductPage() {
             </button>
           </div>
           <p className="text-[13.5px] text-[#64686F] mt-0.5">
-            Upload your files and set pricing — buyers get instant automated delivery after checkout
+            {form.format === 'Physical Goods'
+              ? 'Upload your product photo, set pricing & stock — buyers enter their delivery address at checkout'
+              : 'Upload your files and set pricing — buyers get instant automated delivery after checkout'}
           </p>
         </div>
       </div>
@@ -555,7 +557,11 @@ export default function NewProductPage() {
               required
               value={form.title}
               onChange={(e) => setForm({ ...form, title: e.target.value })}
-              placeholder="e.g. Complete Creator Launch Ebook"
+              placeholder={
+                form.format === 'Physical Goods'
+                  ? 'e.g. Limited Edition Studio Hoodie or Printed Playbook'
+                  : 'e.g. Complete Creator Launch Ebook'
+              }
               className="w-full h-10 px-3.5 rounded-xl bg-[#FAF9F6] border border-[#E7E4DA] text-sm focus:outline-none focus:border-[#001F3F]"
             />
           </div>
@@ -650,7 +656,9 @@ export default function NewProductPage() {
                 onChange={(e) => setForm({ ...form, deliveryType: e.target.value })}
                 className="w-full h-10 px-3.5 rounded-xl bg-[#FAF9F6] border border-[#E7E4DA] text-sm focus:outline-none focus:border-[#001F3F]"
               >
-                {(form.format === 'Ebooks'
+                {(form.format === 'Physical Goods'
+                  ? ['Physical Shipping', 'Local Pickup', 'Physical Shipping + Local Pickup']
+                  : form.format === 'Ebooks'
                   ? ['Instant Download', 'Read-Only (No Download)', 'External Redirect']
                   : form.format === 'Courses'
                   ? ['Hosted Course', 'Instant Download', 'External Redirect']
@@ -795,38 +803,99 @@ export default function NewProductPage() {
             </div>
           )}
 
-          {/* Physical Goods Stock & Logistics OR Digital File Upload */}
+          {/* Physical Goods Product Photo + Stock & Logistics OR Digital File Upload */}
           {form.format === 'Physical Goods' ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 rounded-2xl bg-[#F0F4F9] border border-[#D4DFEC] p-4">
-              <div>
-                <label className="block text-xs font-semibold text-[#001F3F] mb-1.5">
-                  Available Stock Quantity
+            <div className="space-y-4">
+              {/* Dedicated Product Photo Uploader */}
+              <div className="space-y-2">
+                <label className="block text-xs font-semibold text-[#16191D]">
+                  Product Photo (PNG, JPG, WEBP — shown on your storefront &amp; checkout)
                 </label>
-                <input
-                  type="number"
-                  min={1}
-                  value={form.stockQuantity}
-                  onChange={(e) => setForm({ ...form, stockQuantity: e.target.value })}
-                  placeholder="e.g. 50"
-                  className="w-full h-10 px-3 rounded-xl bg-white border border-[#D4DFEC] text-xs font-mono focus:outline-none focus:border-[#001F3F]"
-                />
+                {coverAsset ? (
+                  <div className="rounded-2xl bg-[#E8EEF5] border border-[#D4DFEC] px-4 py-3 flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-3 min-w-0">
+                      {coverFullUrl ? (
+                        <img
+                          src={coverFullUrl}
+                          alt="Product preview"
+                          className="h-12 w-12 rounded-xl object-cover border border-white shrink-0"
+                        />
+                      ) : (
+                        <span className="h-10 w-10 rounded-xl bg-[#001F3F] text-white flex items-center justify-center shrink-0">
+                          <ImageIcon className="h-4 w-4" />
+                        </span>
+                      )}
+                      <div className="min-w-0">
+                        <p className="text-xs font-bold text-[#001F3F] truncate">
+                          {coverAsset.fileName}
+                        </p>
+                        <p className="text-[11px] text-[#4B4F56]">
+                          Product image ready · Visible on storefront card
+                        </p>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setCoverAsset(null)}
+                      className="h-8 w-8 rounded-lg bg-white border border-[#D4DFEC] text-[#64686F] hover:text-[#E76F51] flex items-center justify-center cursor-pointer"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                ) : (
+                  <label className="flex flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-[#D8D4C8] bg-[#FAF9F6] hover:border-[#001F3F]/50 px-4 py-6 text-center cursor-pointer transition">
+                    <span className="h-10 w-10 rounded-xl bg-[#E8EEF5] text-[#001F3F] flex items-center justify-center">
+                      <ImageIcon className="h-5 w-5" />
+                    </span>
+                    <div>
+                      <p className="text-xs font-semibold text-[#16191D]">
+                        {uploadingCover ? 'Uploading product photo...' : 'Click to upload product photo'}
+                      </p>
+                      <p className="text-[11px] text-[#8C9098] mt-0.5">
+                        Clear high-resolution PNG, JPG, or WEBP photo of your physical item
+                      </p>
+                    </div>
+                    <input
+                      type="file"
+                      accept="image/png,image/jpeg,image/webp"
+                      onChange={handleCoverChange}
+                      className="hidden"
+                    />
+                  </label>
+                )}
               </div>
-              <div>
-                <label className="block text-xs font-semibold text-[#001F3F] mb-1.5">
-                  Estimated Dispatch &amp; Delivery Note
-                </label>
-                <input
-                  type="text"
-                  value={form.shippingNote}
-                  onChange={(e) => setForm({ ...form, shippingNote: e.target.value })}
-                  placeholder="e.g. Ships in 2–4 business days via GIG Logistics"
-                  className="w-full h-10 px-3 rounded-xl bg-white border border-[#D4DFEC] text-xs focus:outline-none focus:border-[#001F3F]"
-                />
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 rounded-2xl bg-[#F0F4F9] border border-[#D4DFEC] p-4">
+                <div>
+                  <label className="block text-xs font-semibold text-[#001F3F] mb-1.5">
+                    Available Stock Quantity
+                  </label>
+                  <input
+                    type="number"
+                    min={1}
+                    value={form.stockQuantity}
+                    onChange={(e) => setForm({ ...form, stockQuantity: e.target.value })}
+                    placeholder="e.g. 50"
+                    className="w-full h-10 px-3 rounded-xl bg-white border border-[#D4DFEC] text-xs font-mono focus:outline-none focus:border-[#001F3F]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-[#001F3F] mb-1.5">
+                    Estimated Dispatch &amp; Delivery Note
+                  </label>
+                  <input
+                    type="text"
+                    value={form.shippingNote}
+                    onChange={(e) => setForm({ ...form, shippingNote: e.target.value })}
+                    placeholder="e.g. Ships in 2–4 business days via GIG Logistics"
+                    className="w-full h-10 px-3 rounded-xl bg-white border border-[#D4DFEC] text-xs focus:outline-none focus:border-[#001F3F]"
+                  />
+                </div>
+                <p className="sm:col-span-2 text-[11px] text-[#475569]">
+                  Buyers will be asked for their delivery address &amp; phone number at checkout. You can attach courier waybills and notify buyers from{' '}
+                  <strong className="text-[#0B1628]">Sales → Orders</strong>.
+                </p>
               </div>
-              <p className="sm:col-span-2 text-[11px] text-[#475569]">
-                Buyers will be asked for their delivery address &amp; phone number at checkout. You can attach courier waybills and notify buyers from{' '}
-                <strong className="text-[#0B1628]">Sales → Orders</strong>.
-              </p>
             </div>
           ) : (
           <div className="space-y-3 pt-1">
@@ -934,7 +1003,8 @@ export default function NewProductPage() {
             </div>
           )}
 
-          {/* Optional External / Community Link + Cover Image */}
+          {/* Optional External / Community Link + Cover Image (for digital formats) */}
+          {form.format !== 'Physical Goods' && (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-semibold text-[#16191D] mb-1.5">
@@ -980,6 +1050,7 @@ export default function NewProductPage() {
               </label>
             </div>
           </div>
+          )}
 
           <div>
             <label className="block text-xs font-semibold text-[#16191D] mb-1.5">Description</label>
@@ -987,7 +1058,11 @@ export default function NewProductPage() {
               rows={4}
               value={form.description}
               onChange={(e) => setForm({ ...form, description: e.target.value })}
-              placeholder="Describe what buyers receive immediately after checkout..."
+              placeholder={
+                form.format === 'Physical Goods'
+                  ? 'Describe material, sizing, dimensions, what is included in the box, and dispatch timeline...'
+                  : 'Describe what buyers receive immediately after checkout...'
+              }
               className="w-full p-3.5 rounded-xl bg-[#FAF9F6] border border-[#E7E4DA] text-sm focus:outline-none focus:border-[#001F3F]"
             />
           </div>
