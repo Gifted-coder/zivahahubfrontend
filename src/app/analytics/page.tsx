@@ -49,6 +49,36 @@ interface TopProductRow {
   abandonedCount: number;
 }
 
+interface TimelinePoint {
+  label: string;
+  netNgn: number;
+  grossNgn: number;
+  orders: number;
+  views: number;
+  abandoned: number;
+}
+
+interface PaymentMethodRow {
+  method: string;
+  count: number;
+  netNgn: number;
+  sharePct: number;
+}
+
+interface FormatRevenueRow {
+  format: string;
+  orders: number;
+  netNgn: number;
+  sharePct: number;
+}
+
+interface FunnelData {
+  visitors: number;
+  abandoned: number;
+  paidOrders: number;
+  repeatBuyers: number;
+}
+
 interface AnalyticsResponse {
   period: string;
   compare: boolean;
@@ -67,6 +97,309 @@ interface AnalyticsResponse {
     repeatBuyers: MetricSeries;
   };
   topProducts: TopProductRow[];
+  charts?: {
+    timeline: TimelinePoint[];
+    paymentMethods: PaymentMethodRow[];
+    revenueByFormat: FormatRevenueRow[];
+    funnel: FunnelData;
+  };
+}
+
+const CHART_PALETTE = ['#0B1628', '#0F766E', '#2563EB', '#D97706', '#7C3AED', '#E11D48'];
+
+function RevenueTimelineChart({
+  points,
+  mode,
+}: {
+  points: TimelinePoint[];
+  mode: 'revenue' | 'traffic' | 'abandoned';
+}) {
+  const [hoverIdx, setHoverIdx] = useState<number | null>(null);
+  const safe = points.length > 0 ? points : [{ label: '—', netNgn: 0, grossNgn: 0, orders: 0, views: 0, abandoned: 0 }];
+  const values = safe.map((p) =>
+    mode === 'revenue' ? p.netNgn : mode === 'traffic' ? p.views : p.abandoned,
+  );
+  const secondary = safe.map((p) => (mode === 'traffic' ? p.orders : 0));
+  const maxVal = Math.max(1, ...values, ...secondary);
+  const niceMax = mode === 'revenue' ? Math.ceil(maxVal / 1000) * 1000 : Math.ceil(maxVal);
+
+  const w = 680;
+  const h = 210;
+  const padL = 56;
+  const padR = 16;
+  const padT = 18;
+  const padB = 34;
+  const plotW = w - padL - padR;
+  const plotH = h - padT - padB;
+  const xFor = (i: number) =>
+    safe.length === 1 ? padL + plotW / 2 : padL + (i / (safe.length - 1)) * plotW;
+  const yFor = (v: number) => padT + plotH - (v / Math.max(1, niceMax)) * plotH;
+
+  const primaryColor =
+    mode === 'revenue' ? '#0F766E' : mode === 'traffic' ? '#2563EB' : '#D97706';
+  const fillColor =
+    mode === 'revenue'
+      ? 'rgba(15, 118, 110, 0.14)'
+      : mode === 'traffic'
+        ? 'rgba(37, 99, 235, 0.12)'
+        : 'rgba(217, 119, 6, 0.14)';
+
+  const primaryLine = safe
+    .map((p, i) => `${i === 0 ? 'M' : 'L'} ${xFor(i).toFixed(1)},${yFor(values[i]).toFixed(1)}`)
+    .join(' ');
+  const areaPath =
+    safe.length > 1
+      ? `${primaryLine} L ${xFor(safe.length - 1).toFixed(1)},${(padT + plotH).toFixed(1)} L ${xFor(0).toFixed(1)},${(padT + plotH).toFixed(1)} Z`
+      : '';
+
+  const secondaryLine =
+    mode === 'traffic'
+      ? safe
+          .map((_, i) => `${i === 0 ? 'M' : 'L'} ${xFor(i).toFixed(1)},${yFor(secondary[i]).toFixed(1)}`)
+          .join(' ')
+      : '';
+
+  const yTicks = [0, 0.5, 1].map((t) => Math.round(niceMax * t));
+  const fmtAxis = (v: number) => {
+    if (mode !== 'revenue') return String(v);
+    if (v >= 1000000) return `₦${(v / 1000000).toFixed(1)}M`;
+    if (v >= 1000) return `₦${Math.round(v / 1000)}k`;
+    return `₦${v}`;
+  };
+
+  const activePoint = hoverIdx !== null ? safe[hoverIdx] : null;
+
+  return (
+    <div className="space-y-3">
+      <div className="relative">
+        {activePoint && hoverIdx !== null && (
+          <div className="absolute right-2 top-0 z-10 rounded-xl bg-[#0B1628] text-white px-3 py-2 text-[11px] shadow-lg pointer-events-none">
+            <p className="font-bold text-[#5EEAD4]">{activePoint.label}</p>
+            {mode === 'revenue' && (
+              <>
+                <p className="font-mono mt-0.5">Net: {formatMoney(activePoint.netNgn, 'NGN')}</p>
+                <p className="font-mono text-white/75">{activePoint.orders} orders</p>
+              </>
+            )}
+            {mode === 'traffic' && (
+              <>
+                <p className="font-mono mt-0.5">{activePoint.views} visitors</p>
+                <p className="font-mono text-[#5EEAD4]">{activePoint.orders} paid orders</p>
+              </>
+            )}
+            {mode === 'abandoned' && (
+              <p className="font-mono mt-0.5">{activePoint.abandoned} unfinished</p>
+            )}
+          </div>
+        )}
+
+        <svg
+          viewBox={`0 0 ${w} ${h}`}
+          className="w-full h-56 overflow-visible"
+          role="img"
+          aria-label="Analytics time series chart"
+        >
+          {yTicks.map((t) => {
+            const y = yFor(t);
+            return (
+              <g key={t}>
+                <line
+                  x1={padL}
+                  y1={y}
+                  x2={w - padR}
+                  y2={y}
+                  stroke="#EFECE4"
+                  strokeDasharray={t === 0 ? undefined : '4 4'}
+                />
+                <text
+                  x={padL - 8}
+                  y={y + 4}
+                  textAnchor="end"
+                  fontSize="10"
+                  fill="#475569"
+                  fontFamily="ui-monospace, monospace"
+                >
+                  {fmtAxis(t)}
+                </text>
+              </g>
+            );
+          })}
+
+          {areaPath && <path d={areaPath} fill={fillColor} />}
+          <path
+            d={primaryLine}
+            fill="none"
+            stroke={primaryColor}
+            strokeWidth="2.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          {secondaryLine && (
+            <path
+              d={secondaryLine}
+              fill="none"
+              stroke="#0F766E"
+              strokeWidth="2"
+              strokeDasharray="5 4"
+              strokeLinecap="round"
+            />
+          )}
+
+          {safe.map((p, i) => {
+            const x = xFor(i);
+            const y = yFor(values[i]);
+            const showLabel =
+              safe.length <= 8 || i === 0 || i === safe.length - 1 || i % 2 === 0;
+            return (
+              <g key={`${p.label}-${i}`}>
+                <circle
+                  cx={x}
+                  cy={y}
+                  r={hoverIdx === i ? 5 : 3}
+                  fill="#FFFFFF"
+                  stroke={primaryColor}
+                  strokeWidth="2.2"
+                />
+                {mode === 'traffic' && (
+                  <circle
+                    cx={x}
+                    cy={yFor(secondary[i])}
+                    r={hoverIdx === i ? 4.5 : 2.5}
+                    fill="#0F766E"
+                  />
+                )}
+                {showLabel && (
+                  <text
+                    x={x}
+                    y={h - 10}
+                    textAnchor="middle"
+                    fontSize="10"
+                    fill="#475569"
+                    fontFamily="ui-monospace, monospace"
+                  >
+                    {p.label}
+                  </text>
+                )}
+                <rect
+                  x={x - plotW / Math.max(2, safe.length * 2)}
+                  y={padT}
+                  width={plotW / Math.max(1, safe.length)}
+                  height={plotH}
+                  fill="transparent"
+                  onMouseEnter={() => setHoverIdx(i)}
+                  onMouseLeave={() => setHoverIdx(null)}
+                  className="cursor-pointer"
+                />
+              </g>
+            );
+          })}
+        </svg>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-4 text-[11.5px] font-semibold text-[#475569]">
+        {mode === 'revenue' && (
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-2.5 w-2.5 rounded-full bg-[#0F766E]" /> Net Revenue (NGN)
+          </span>
+        )}
+        {mode === 'traffic' && (
+          <>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-2.5 w-2.5 rounded-full bg-[#2563EB]" /> Visitors
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-2.5 w-2.5 rounded-full bg-[#0F766E]" /> Paid Orders
+            </span>
+          </>
+        )}
+        {mode === 'abandoned' && (
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-2.5 w-2.5 rounded-full bg-[#D97706]" /> Abandoned Checkouts
+          </span>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function FormatDonutChart({
+  rows,
+  totalNet,
+}: {
+  rows: FormatRevenueRow[];
+  totalNet: number;
+}) {
+  const size = 148;
+  const r = 52;
+  const c = 2 * Math.PI * r;
+  let offset = 0;
+
+  return (
+    <div className="flex flex-col sm:flex-row items-center gap-6">
+      <div className="relative shrink-0" style={{ width: size, height: size }}>
+        <svg viewBox="0 0 140 140" className="w-full h-full -rotate-90" aria-hidden="true">
+          <circle
+            cx="70"
+            cy="70"
+            r={r}
+            fill="none"
+            stroke="#EFECE4"
+            strokeWidth="18"
+          />
+          {rows.map((row, i) => {
+            const frac = totalNet > 0 ? row.netNgn / totalNet : 0;
+            const dash = Math.max(0, frac * c);
+            const currOffset = offset;
+            offset += dash;
+            return (
+              <circle
+                key={row.format}
+                cx="70"
+                cy="70"
+                r={r}
+                fill="none"
+                stroke={CHART_PALETTE[i % CHART_PALETTE.length]}
+                strokeWidth="18"
+                strokeDasharray={`${dash} ${c - dash}`}
+                strokeDashoffset={-currOffset}
+              />
+            );
+          })}
+        </svg>
+        <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-2">
+          <span className="text-[10px] font-bold uppercase tracking-wider text-[#4E586E]">
+            Total Net
+          </span>
+          <span className="text-sm font-extrabold font-mono text-[#0B1628] leading-tight mt-0.5">
+            {formatMoney(totalNet, 'NGN')}
+          </span>
+        </div>
+      </div>
+
+      <div className="flex-1 w-full space-y-2.5">
+        {rows.length === 0 ? (
+          <p className="text-xs text-[#475569]">No completed sales in this period yet.</p>
+        ) : (
+          rows.map((row, i) => (
+            <div key={row.format} className="flex items-center justify-between gap-3 text-xs">
+              <div className="flex items-center gap-2 min-w-0">
+                <span
+                  className="h-2.5 w-2.5 rounded-full shrink-0"
+                  style={{ background: CHART_PALETTE[i % CHART_PALETTE.length] }}
+                />
+                <span className="font-bold text-[#0B1628] truncate">{row.format}</span>
+                <span className="text-[#475569]">({row.orders})</span>
+              </div>
+              <div className="flex items-center gap-2 shrink-0 font-mono">
+                <span className="font-bold text-[#0B1628]">{formatMoney(row.netNgn, 'NGN')}</span>
+                <span className="text-[11px] text-[#475569] w-9 text-right">{row.sharePct}%</span>
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+    </div>
+  );
 }
 
 const PERIOD_OPTIONS = [
@@ -161,6 +494,7 @@ export default function AnalyticsPage() {
   const [toDate, setToDate] = useState<string>(todayIso);
   const [compare, setCompare] = useState<boolean>(true);
   const [productId, setProductId] = useState<string>(initialProduct);
+  const [chartMode, setChartMode] = useState<'revenue' | 'traffic' | 'abandoned'>('revenue');
   const [data, setData] = useState<AnalyticsResponse | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
@@ -508,6 +842,168 @@ export default function AnalyticsPage() {
               </div>
             </div>
           ))}
+        </div>
+      )}
+
+      {/* Main Graphs & Charts Section */}
+      {data && (
+        <div className="space-y-4">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            {/* Revenue / Traffic / Abandoned Timeline Chart */}
+            <div className="lg:col-span-8 rounded-2xl bg-white border border-[#E7E4DA] p-5 sm:p-6 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h2 className="text-sm font-extrabold text-[#0B1628]">Performance Over Time</h2>
+                  <p className="text-xs text-[#475569]">
+                    Hover any point to inspect period values ({data.range.label}).
+                  </p>
+                </div>
+                <div className="inline-flex rounded-xl bg-[#F3EFE6] p-1 border border-[#E7E4DA] text-[11px] font-bold">
+                  {(
+                    [
+                      ['revenue', 'Revenue'],
+                      ['traffic', 'Visitors vs Orders'],
+                      ['abandoned', 'Abandoned'],
+                    ] as const
+                  ).map(([key, label]) => (
+                    <button
+                      key={key}
+                      type="button"
+                      onClick={() => setChartMode(key)}
+                      className={`px-3 py-1.5 rounded-lg cursor-pointer transition ${
+                        chartMode === key
+                          ? 'bg-[#0B1628] text-white'
+                          : 'text-[#475569] hover:text-[#0B1628]'
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <RevenueTimelineChart
+                points={data.charts?.timeline || []}
+                mode={chartMode}
+              />
+            </div>
+
+            {/* Conversion Funnel */}
+            <div className="lg:col-span-4 rounded-2xl bg-white border border-[#E7E4DA] p-5 sm:p-6 flex flex-col justify-between gap-4">
+              <div>
+                <h2 className="text-sm font-extrabold text-[#0B1628]">Conversion Funnel</h2>
+                <p className="text-xs text-[#475569]">
+                  How visitors move from browsing to repeat purchases.
+                </p>
+              </div>
+
+              {(() => {
+                const f = data.charts?.funnel || {
+                  visitors: m?.visitorsWhoPaid.visitors || 0,
+                  abandoned: m?.abandoned.value || 0,
+                  paidOrders: m?.paidOrders.value || 0,
+                  repeatBuyers: m?.repeatBuyers.value || 0,
+                };
+                const base = Math.max(1, f.visitors, f.paidOrders, f.abandoned);
+                const stages = [
+                  { label: 'Storefront visitors', value: f.visitors, color: '#2563EB' },
+                  { label: "Didn't finish paying", value: f.abandoned, color: '#D97706' },
+                  { label: 'Paid orders', value: f.paidOrders, color: '#0F766E' },
+                  { label: 'Repeat buyers', value: f.repeatBuyers, color: '#0B1628' },
+                ];
+                return (
+                  <div className="space-y-3.5">
+                    {stages.map((st) => {
+                      const pct = Math.min(100, Math.round((st.value / base) * 100));
+                      return (
+                        <div key={st.label} className="space-y-1.5">
+                          <div className="flex items-center justify-between text-xs">
+                            <span className="font-semibold text-[#334155]">{st.label}</span>
+                            <span className="font-mono font-bold text-[#0B1628]">
+                              {st.value.toLocaleString()}
+                            </span>
+                          </div>
+                          <div className="h-2.5 w-full rounded-full bg-[#EFECE4] overflow-hidden">
+                            <div
+                              className="h-full rounded-full transition-all"
+                              style={{
+                                width: `${st.value > 0 ? Math.max(4, pct) : 0}%`,
+                                background: st.color,
+                              }}
+                            />
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                );
+              })()}
+
+              <div className="pt-3 border-t border-[#EFECE4] flex items-center justify-between text-xs">
+                <span className="text-[#475569] font-medium">Checkout conversion</span>
+                <span className="font-mono font-extrabold text-[#0F766E]">
+                  {m?.visitorsWhoPaid.value ?? 0}%
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            {/* Revenue by Format Donut */}
+            <div className="lg:col-span-6 rounded-2xl bg-white border border-[#E7E4DA] p-5 sm:p-6 space-y-4">
+              <div>
+                <h2 className="text-sm font-extrabold text-[#0B1628]">Revenue by Format</h2>
+                <p className="text-xs text-[#475569]">
+                  Share of net earnings across ebooks, courses, UI kits &amp; more.
+                </p>
+              </div>
+              <FormatDonutChart
+                rows={data.charts?.revenueByFormat || []}
+                totalNet={m?.moneyIn.value || 0}
+              />
+            </div>
+
+            {/* Payment Methods Horizontal Bars */}
+            <div className="lg:col-span-6 rounded-2xl bg-white border border-[#E7E4DA] p-5 sm:p-6 space-y-4">
+              <div>
+                <h2 className="text-sm font-extrabold text-[#0B1628]">Payment Methods</h2>
+                <p className="text-xs text-[#475569]">
+                  How buyers completed Paystack checkout during this period.
+                </p>
+              </div>
+              {(data.charts?.paymentMethods || []).length === 0 ? (
+                <p className="text-xs text-[#475569] py-6">
+                  No payment method data yet — completed orders will appear here automatically.
+                </p>
+              ) : (
+                <div className="space-y-3">
+                  {(data.charts?.paymentMethods || []).map((pm, idx) => (
+                    <div key={pm.method} className="space-y-1.5">
+                      <div className="flex items-center justify-between text-xs gap-2">
+                        <span className="font-bold text-[#0B1628]">
+                          {pm.method}{' '}
+                          <span className="font-normal text-[#475569]">({pm.count})</span>
+                        </span>
+                        <span className="font-mono font-bold text-[#0B1628]">
+                          {formatMoney(pm.netNgn, 'NGN')}{' '}
+                          <span className="text-[#475569] font-normal">({pm.sharePct}%)</span>
+                        </span>
+                      </div>
+                      <div className="h-2.5 w-full rounded-full bg-[#EFECE4] overflow-hidden">
+                        <div
+                          className="h-full rounded-full transition-all"
+                          style={{
+                            width: `${Math.max(4, pm.sharePct)}%`,
+                            background: CHART_PALETTE[idx % CHART_PALETTE.length],
+                          }}
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
         </div>
       )}
 
