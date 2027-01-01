@@ -353,7 +353,8 @@ export function CreatorDashboard() {
   if (isFirstTimeEmpty) {
     const storeSlug = data.fulfilment?.storeUrl || 'zivanahub.com';
     const storeHandle = storeSlug.split('/').pop() || '';
-    const storeHref = storeHandle ? `/${storeHandle}` : '/storefront';
+    const displayStoreUrl = storeHandle ? `${storeHandle}.zivanahub.com` : 'zivanahub.com';
+    const storeHref = storeHandle ? `https://${storeHandle}.zivanahub.com` : '/storefront';
 
     const QUICK_FORMATS = [
       {
@@ -409,7 +410,7 @@ export function CreatorDashboard() {
                 target="_blank"
                 className="font-mono font-bold text-[#0D9488] underline"
               >
-                {storeSlug}
+                {displayStoreUrl}
               </Link>{' '}
               to start collecting payments and sending instant downloads.
             </span>
@@ -495,7 +496,7 @@ export function CreatorDashboard() {
               <span className="px-2.5 py-1 rounded-md bg-white/10 border border-white/15 font-bold text-[#5EEAD4]">
                 Storefront Ready
               </span>
-              <span className="font-mono text-slate-300">{storeSlug}</span>
+              <span className="font-mono text-slate-300">{displayStoreUrl}</span>
             </div>
             <h2 className="ed-serif text-2xl sm:text-[28px] font-extrabold leading-tight text-white">
               Launch your storefront &amp; collect instant payouts

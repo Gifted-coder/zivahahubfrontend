@@ -6,6 +6,8 @@ import {
   ArrowUpRight,
   BadgeCheck,
   Globe2,
+  Mail,
+  MapPin,
   ShieldCheck,
   ShoppingBag,
   Sparkles,
@@ -171,8 +173,16 @@ export function BentoStorefrontView({
             </p>
             {(creator.storeLocation || creator.storeEmail) && (
               <div className="flex flex-wrap items-center gap-4 text-xs text-white/75 pt-1">
-                {creator.storeLocation && <span>📍 {creator.storeLocation}</span>}
-                {creator.storeEmail && <span>✉ {creator.storeEmail}</span>}
+                {creator.storeLocation && (
+                  <span className="inline-flex items-center gap-1.5">
+                    <MapPin className="h-3.5 w-3.5" /> {creator.storeLocation}
+                  </span>
+                )}
+                {creator.storeEmail && (
+                  <span className="inline-flex items-center gap-1.5">
+                    <Mail className="h-3.5 w-3.5" /> {creator.storeEmail}
+                  </span>
+                )}
               </div>
             )}
           </div>

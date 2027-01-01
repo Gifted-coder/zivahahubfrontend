@@ -20,6 +20,7 @@ import {
   MailCheck,
   Menu,
   MessageSquareHeart,
+  Package,
   PlayCircle,
   QrCode,
   ShieldCheck,
@@ -65,14 +66,14 @@ const SOLUTIONS_AUTOMATION = [
 ];
 
 const CLOTHESLINE_ITEMS = [
-  { emoji: '📘', title: 'Ebooks & PDFs', tint: '#E6F8F5', href: '/products/new' },
-  { emoji: '🎬', title: 'Video Courses', tint: '#FEF3C7', href: '/products' },
-  { emoji: '💬', title: 'Paid Groups', tint: '#E0E7FF', href: '/connected-tools' },
-  { emoji: '📅', title: '1:1 Bookings', tint: '#DCFCE7', href: '/dashboard' },
-  { emoji: '🎟️', title: 'Event Tickets', tint: '#FFE4E6', href: '/dashboard' },
-  { emoji: '📦', title: 'Bundles', tint: '#FFEDD5', href: '/products/groups' },
-  { emoji: '💛', title: 'Fan Support', tint: '#FEF9C3', href: '/payments' },
-  { emoji: '🌍', title: 'Multi-Currency', tint: '#E8EEF5', href: '/payments' },
+  { icon: BookOpen, color: '#0D9488', title: 'Ebooks & PDFs', tint: '#E6F8F5', href: '/products/new' },
+  { icon: PlayCircle, color: '#B45309', title: 'Video Courses', tint: '#FEF3C7', href: '/products' },
+  { icon: Users, color: '#3730A3', title: 'Paid Groups', tint: '#E0E7FF', href: '/connected-tools' },
+  { icon: CalendarCheck, color: '#15803D', title: '1:1 Bookings', tint: '#DCFCE7', href: '/dashboard' },
+  { icon: Ticket, color: '#BE123C', title: 'Event Tickets', tint: '#FFE4E6', href: '/dashboard' },
+  { icon: Package, color: '#C2410C', title: 'Bundles', tint: '#FFEDD5', href: '/products/groups' },
+  { icon: HeartHandshake, color: '#A16207', title: 'Fan Support', tint: '#FEF9C3', href: '/payments' },
+  { icon: Globe2, color: '#0B1628', title: 'Multi-Currency', tint: '#E8EEF5', href: '/payments' },
 ];
 
 const FEATURE_TABS = {
@@ -1479,15 +1480,18 @@ export function LandingPage() {
             </svg>
 
             <div className="ed-pegs">
-              {CLOTHESLINE_ITEMS.map((item) => (
-                <Link key={item.title} href={item.href} className="ed-peg-card">
-                  <span className="ed-peg-pin" />
-                  <div className="ed-peg-ic" style={{ background: item.tint }}>
-                    {item.emoji}
-                  </div>
-                  <b>{item.title}</b>
-                </Link>
-              ))}
+              {CLOTHESLINE_ITEMS.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <Link key={item.title} href={item.href} className="ed-peg-card">
+                    <span className="ed-peg-pin" />
+                    <div className="ed-peg-ic" style={{ background: item.tint, color: item.color }}>
+                      <Icon className="h-5 w-5" />
+                    </div>
+                    <b>{item.title}</b>
+                  </Link>
+                );
+              })}
             </div>
           </div>
         </div>

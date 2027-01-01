@@ -996,8 +996,15 @@ export default function NewProductPage() {
                 </div>
                 <div>
                   <p className="text-[11px] text-white/75">{form.category || 'Category'}</p>
-                  <p className="text-xs font-mono text-[#7AE5D8]">
-                    {digitalFile ? `📄 ${digitalFile.fileName}` : form.deliveryType}
+                  <p className="text-xs font-mono text-[#7AE5D8] inline-flex items-center gap-1.5">
+                    {digitalFile ? (
+                      <>
+                        <FileText className="h-3.5 w-3.5 shrink-0" />
+                        {digitalFile.fileName}
+                      </>
+                    ) : (
+                      form.deliveryType
+                    )}
                   </p>
                 </div>
               </div>
