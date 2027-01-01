@@ -683,23 +683,23 @@ export function CreatorDashboard() {
                 </span>
               </div>
 
-              <div className="mt-4 flex flex-wrap gap-3">
-                <div className="rounded-2xl bg-white/90 border border-[#E7E4DA] px-4 py-2.5 min-w-[148px]">
+              <div className="mt-4 grid grid-cols-2 sm:flex sm:flex-wrap gap-2.5 sm:gap-3">
+                <div className="rounded-2xl bg-white/90 border border-[#E7E4DA] px-3.5 sm:px-4 py-2.5 sm:min-w-[148px]">
                   <div className="flex items-center gap-1.5 text-[11px] font-medium text-[#64686F]">
-                    <span className="h-2 w-2 rounded-full bg-[#2A9D8F]" />
+                    <span className="h-2 w-2 rounded-full bg-[#2A9D8F] shrink-0" />
                     Cleared
                   </div>
-                  <p className="mt-0.5 text-[15px] font-bold font-mono text-[#16191D]">
+                  <p className="mt-0.5 text-[15px] font-bold font-mono text-[#16191D] truncate">
                     {formatMoney(data.kpis.cleared, currency)}
                   </p>
                 </div>
 
-                <div className="rounded-2xl bg-white/90 border border-[#E7E4DA] px-4 py-2.5 min-w-[148px]">
+                <div className="rounded-2xl bg-white/90 border border-[#E7E4DA] px-3.5 sm:px-4 py-2.5 sm:min-w-[148px]">
                   <div className="flex items-center gap-1.5 text-[11px] font-medium text-[#64686F]">
-                    <span className="h-2 w-2 rounded-full bg-[#D97736]" />
+                    <span className="h-2 w-2 rounded-full bg-[#D97736] shrink-0" />
                     Clearing soon
                   </div>
-                  <p className="mt-0.5 text-[15px] font-bold font-mono text-[#16191D]">
+                  <p className="mt-0.5 text-[15px] font-bold font-mono text-[#16191D] truncate">
                     {formatMoney(data.kpis.clearingSoon, currency)}
                   </p>
                   {data.kpis.clearingSoon > 0 && data.kpis.nextClearAt && (() => {
@@ -716,9 +716,9 @@ export function CreatorDashboard() {
                   })()}
                 </div>
 
-                <div className="rounded-2xl bg-white/90 border border-[#E7E4DA] px-4 py-2.5 min-w-[164px]">
+                <div className="col-span-2 sm:col-span-1 rounded-2xl bg-white/90 border border-[#E7E4DA] px-3.5 sm:px-4 py-2.5 sm:min-w-[164px]">
                   <div className="flex items-center gap-1.5 text-[11px] font-medium text-[#64686F]">
-                    <span className="h-2 w-2 rounded-full bg-[#0B1628]" />
+                    <span className="h-2 w-2 rounded-full bg-[#0B1628] shrink-0" />
                     Storefront Views (30d)
                   </div>
                   <p className="mt-0.5 text-[15px] font-bold font-mono text-[#16191D]">
@@ -731,19 +731,19 @@ export function CreatorDashboard() {
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3 pt-1">
+            <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 sm:gap-3 pt-1">
               <button
                 onClick={handleQuickPayout}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#001F3F] hover:bg-[#00152B] text-white text-[13px] font-semibold shadow-sm transition cursor-pointer"
+                className="inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 rounded-full bg-[#001F3F] hover:bg-[#00152B] text-white text-[12.5px] sm:text-[13px] font-semibold shadow-sm transition cursor-pointer"
               >
-                <Landmark className="h-4 w-4" />
+                <Landmark className="h-4 w-4 shrink-0" />
                 Request Payout
               </button>
               <Link
                 href="/products/new"
-                className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-white hover:bg-[#F7F6F2] text-[#16191D] border border-[#DFDCD1] text-[13px] font-semibold transition"
+                className="inline-flex items-center justify-center gap-1.5 px-4 sm:px-5 py-2.5 rounded-full bg-white hover:bg-[#F7F6F2] text-[#16191D] border border-[#DFDCD1] text-[12.5px] sm:text-[13px] font-semibold transition"
               >
-                <Plus className="h-4 w-4" />
+                <Plus className="h-4 w-4 shrink-0" />
                 Add Product
               </Link>
             </div>
