@@ -9,27 +9,34 @@ import {
   ArrowRight,
   Award,
   BookOpen,
+  Building2,
   Calculator,
   CalendarCheck,
   Check,
   ChevronDown,
   CreditCard,
+  FileText,
   Globe2,
+  HardDrive,
   HeartHandshake,
   Layers,
+  Link2,
   Lock,
   MailCheck,
   Menu,
+  MessageCircle,
   MessageSquareHeart,
   Package,
+  Pencil,
   PlayCircle,
   QrCode,
+  Send,
   ShieldCheck,
   ShoppingBag,
   Sparkles,
   Star,
+  Table2,
   Ticket,
-  TrendingUp,
   Users,
   Wallet,
   X,
@@ -611,9 +618,10 @@ export function LandingPage() {
   const [activeTab, setActiveTab] = useState<keyof typeof FEATURE_TABS>('monetize');
   const [sellWay, setSellWay] = useState<keyof typeof FOUR_WAYS_TABS>('downloads');
   const [bentoCurrency, setBentoCurrency] = useState<(typeof BENTO_CURRENCIES)[number]['code']>('NGN');
-  const [calcPrice, setCalcPrice] = useState(25000);
-  const [calcBuyers, setCalcBuyers] = useState(60);
-  const [calcPlan, setCalcPlan] = useState<'starter' | 'pro'>('pro');
+  const [calcCurrency, setCalcCurrency] = useState<'NGN' | 'USD' | 'GHS' | 'KES'>('NGN');
+  const [calcProduct, setCalcProduct] = useState('course');
+  const [calcPrice, setCalcPrice] = useState(15000);
+  const [calcBuyers, setCalcBuyers] = useState(15);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [storeHandle, setStoreHandle] = useState('');
   const [liveIdx, setLiveIdx] = useState(0);
@@ -765,11 +773,28 @@ export function LandingPage() {
 
   const activeLive = HERO_LIVE_EVENTS[liveIdx];
 
-  const grossMonthly = calcPrice * calcBuyers;
-  const feeRate = calcPlan === 'pro' ? 0.025 : 0.05;
-  const planCost = calcPlan === 'pro' ? 15000 : 0;
-  const netMonthly = Math.max(0, Math.round(grossMonthly * (1 - feeRate) - planCost));
-  const netYearly = netMonthly * 12;
+  const CALC_CURRENCIES: Record<
+    'NGN' | 'USD' | 'GHS' | 'KES',
+    { symbol: string; defaultPrice: number; step: number; max: number }
+  > = {
+    NGN: { symbol: '₦', defaultPrice: 15000, step: 1000, max: 5000000 },
+    USD: { symbol: '$', defaultPrice: 15, step: 5, max: 50000 },
+    GHS: { symbol: '₵', defaultPrice: 150, step: 10, max: 500000 },
+    KES: { symbol: 'KSh', defaultPrice: 1500, step: 100, max: 5000000 },
+  };
+  const activeCalcCur = CALC_CURRENCIES[calcCurrency];
+  const safeBuyers = Math.max(0, Math.min(100000, Number.isFinite(calcBuyers) ? calcBuyers : 0));
+  const safePrice = Math.max(0, Math.min(activeCalcCur.max, Number.isFinite(calcPrice) ? calcPrice : 0));
+  const grossMonthly = safePrice * safeBuyers;
+  const grossYearly = grossMonthly * 12;
+  const starterFeePct =
+    apiPlans.find((p) => p.key === 'starter')?.salesFeePercent ?? 5;
+  const netStarterMonthly = Math.max(0, Math.round(grossMonthly * (1 - starterFeePct / 100)));
+  const fmtCalc = (n: number) => `${activeCalcCur.symbol}${Math.round(n).toLocaleString('en-US')}`;
+  const switchCalcCurrency = (next: 'NGN' | 'USD' | 'GHS' | 'KES') => {
+    setCalcCurrency(next);
+    setCalcPrice(CALC_CURRENCIES[next].defaultPrice);
+  };
 
   return (
     <div className="ed">
@@ -2253,185 +2278,410 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* ── 06 · Global Payment Rails + Interactive Earnings Calculator ─── */}
-      <section className="ed-sec sand">
-        <div className="ed-wrap grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-          <div className="lg:col-span-6">
-            <span className="ed-kicker">06 &middot; GLOBAL PAYMENTS &amp; PAYOUTS</span>
-            <h2 className="ed-h2">
-              Get paid locally &amp; globally. <em>Keep more of every sale.</em>
-            </h2>
-            <p className="mt-4 text-[15px] leading-relaxed text-[#525D73]">
-              Your audience shouldn’t fail checkout because of card declines. ZivanaHub routes
-              every buyer through local bank transfers, USSD, Mobile Money, or international cards
-              and settles straight into your bank account.
-            </p>
+      {/* ── 06 · Interactive Mad-Libs Earnings Estimator (Dark Navy Band) ─ */}
+      <section className="py-20 bg-[#0B1628] text-white relative overflow-hidden">
+        <div
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            background:
+              'radial-gradient(60% 60% at 50% 10%, rgba(20, 184, 166, 0.18) 0%, transparent 70%), radial-gradient(45% 45% at 85% 90%, rgba(245, 197, 66, 0.10) 0%, transparent 70%)',
+          }}
+        />
+        <div className="ed-wrap relative z-10 max-w-3xl text-center">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/[0.08] border border-white/15 text-[11px] font-extrabold uppercase tracking-[0.14em] text-[#5EEAD4] mb-5">
+            <Calculator className="h-3.5 w-3.5" />
+            <span>06 &middot; Earnings Estimator</span>
+          </div>
 
-            <div className="mt-6 flex flex-wrap gap-2">
-              {PAYMENT_RAILS.map((rail) => (
-                <span
-                  key={rail}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-[#E6DEC8] text-xs font-bold text-[#141D38]"
+          <h2 className="ed-serif text-3xl sm:text-5xl font-extrabold text-white leading-[1.1] tracking-[-0.025em]">
+            What could your idea <span className="italic text-[#F5C542]">earn?</span>
+          </h2>
+
+          {/* Interactive Fill-in-the-Blank Sentence */}
+          <div className="mt-8 text-xl sm:text-[26px] font-semibold leading-[1.9] sm:leading-[2] text-white/85 flex flex-wrap items-center justify-center gap-x-2.5 gap-y-3">
+            <span>If</span>
+
+            <label htmlFor="madlib-buyers" className="sr-only">
+              Number of monthly buyers
+            </label>
+            <input
+              id="madlib-buyers"
+              type="number"
+              min={1}
+              max={100000}
+              value={calcBuyers}
+              onChange={(e) => setCalcBuyers(Number(e.target.value))}
+              aria-label="Number of monthly buyers"
+              className="w-[88px] sm:w-[98px] h-11 sm:h-12 px-3 rounded-full bg-[#142B4F] border border-[#38BDF8]/55 focus:border-[#5EEAD4] focus:outline-none text-center font-mono font-extrabold text-white text-lg sm:text-xl transition"
+            />
+
+            <span>people pay for your</span>
+
+            <label htmlFor="madlib-product" className="sr-only">
+              Product type
+            </label>
+            <span className="relative inline-flex items-center">
+              <select
+                id="madlib-product"
+                value={calcProduct}
+                onChange={(e) => setCalcProduct(e.target.value)}
+                aria-label="Product type"
+                className="h-11 sm:h-12 pl-4 pr-9 rounded-full bg-[#142B4F] border border-[#38BDF8]/55 focus:border-[#5EEAD4] focus:outline-none font-bold text-white text-lg sm:text-xl appearance-none cursor-pointer transition"
+              >
+                <option value="course" className="bg-[#0B1628] text-white">course</option>
+                <option value="ebook" className="bg-[#0B1628] text-white">ebook</option>
+                <option value="UI kit" className="bg-[#0B1628] text-white">UI kit</option>
+                <option value="template" className="bg-[#0B1628] text-white">template</option>
+                <option value="community" className="bg-[#0B1628] text-white">community</option>
+                <option value="coaching" className="bg-[#0B1628] text-white">coaching</option>
+                <option value="ticket" className="bg-[#0B1628] text-white">ticket</option>
+              </select>
+              <ChevronDown className="h-4 w-4 text-[#7DD3FC] absolute right-3.5 pointer-events-none" />
+            </span>
+
+            <span>at</span>
+
+            <label htmlFor="madlib-price" className="sr-only">
+              Price per product
+            </label>
+            <span className="inline-flex items-center h-11 sm:h-12 px-4 rounded-full bg-[#142B4F] border border-[#38BDF8]/55 focus-within:border-[#5EEAD4] transition">
+              <span className="font-mono font-extrabold text-[#5EEAD4] text-lg sm:text-xl mr-1 select-none">
+                {activeCalcCur.symbol}
+              </span>
+              <input
+                id="madlib-price"
+                type="number"
+                min={0}
+                step={activeCalcCur.step}
+                value={calcPrice}
+                onChange={(e) => setCalcPrice(Number(e.target.value))}
+                aria-label={`Price per ${calcProduct} in ${calcCurrency}`}
+                className="w-[104px] sm:w-[126px] bg-transparent outline-none font-mono font-extrabold text-white text-lg sm:text-xl"
+              />
+            </span>
+
+            <span>each, you will earn</span>
+          </div>
+
+          <p className="mt-4 inline-flex items-center gap-1.5 text-xs font-medium text-slate-300">
+            <Pencil className="h-3.5 w-3.5 text-[#5EEAD4]" />
+            <span>Tap the highlighted fields to change the numbers</span>
+          </p>
+
+          {/* Currency Switcher Pill (Real Supported Currencies) */}
+          <div className="mt-6 flex justify-center">
+            <div className="inline-flex items-center gap-1 p-1 rounded-full bg-white/[0.08] border border-white/15">
+              {(['NGN', 'USD', 'GHS', 'KES'] as const).map((cur) => (
+                <button
+                  key={cur}
+                  type="button"
+                  onClick={() => switchCalcCurrency(cur)}
+                  className={`min-h-[36px] px-4 rounded-full text-xs font-extrabold font-mono cursor-pointer transition border-0 ${
+                    calcCurrency === cur
+                      ? 'bg-white text-[#0B1628] shadow-sm'
+                      : 'bg-transparent text-slate-300 hover:text-white'
+                  }`}
                 >
-                  <CreditCard className="h-3.5 w-3.5 text-[#0F766E]" />
-                  {rail}
-                </span>
+                  {cur}
+                </button>
               ))}
-            </div>
-
-            <div className="mt-6 rounded-2xl border border-[#E6DEC8] bg-white p-4 flex items-center gap-3.5">
-              <div className="h-10 w-10 rounded-xl bg-[#E6F8F5] text-[#0F766E] flex items-center justify-center shrink-0">
-                <Lock className="h-5 w-5" />
-              </div>
-              <div className="text-xs text-[#525D73] leading-relaxed">
-                <b className="text-[#141D38]">Bank-grade settlement &amp; audit trail.</b> Every
-                payout is logged with downloadable statements for Moniepoint, GTB, Access, Kuda, and
-                Wise.
-              </div>
             </div>
           </div>
 
-          {/* Interactive Revenue Calculator */}
-          <div className="lg:col-span-6">
-            <div className="rounded-3xl border-2 border-[#E6DEC8] bg-white p-6 sm:p-7 shadow-lg">
-              <div className="flex items-center justify-between gap-3 mb-5">
-                <div className="flex items-center gap-2.5">
-                  <span className="h-9 w-9 rounded-xl bg-[#001F3F] text-white flex items-center justify-center">
-                    <Calculator className="h-4 w-4" />
-                  </span>
-                  <div>
-                    <b className="block text-sm text-[#141D38]">Creator Earnings Estimator</b>
-                    <span className="text-[11px] text-[#475569]">
-                      See your real take-home payout
-                    </span>
-                  </div>
-                </div>
+          {/* Big Output Card */}
+          <div className="mt-7 mx-auto max-w-xl rounded-3xl bg-white/[0.06] border border-white/15 backdrop-blur-sm px-6 py-8 sm:py-10 shadow-2xl">
+            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-slate-300">
+              Every month
+            </p>
+            <p className="mt-2 text-4xl sm:text-6xl font-extrabold font-mono tracking-tight text-white">
+              {fmtCalc(grossMonthly)}
+            </p>
+            <p className="mt-3 text-sm text-slate-200">
+              That is <b className="font-mono text-[#F5C542]">{fmtCalc(grossYearly)}</b> a year.
+            </p>
+            <p className="mt-1.5 text-xs text-slate-300">
+              Estimates before fees and taxes &middot; After {starterFeePct}% Starter fee:{' '}
+              <span className="font-mono font-bold text-[#5EEAD4]">
+                {fmtCalc(netStarterMonthly)}/mo
+              </span>
+            </p>
+          </div>
 
-                <div className="inline-flex rounded-xl bg-[#F3EFE6] p-1 border border-[#E6DEC8] text-[11px] font-extrabold">
-                  <button
-                    type="button"
-                    onClick={() => setCalcPlan('starter')}
-                    className={`px-2.5 py-1 rounded-lg cursor-pointer transition ${calcPlan === 'starter'
-                      ? 'bg-[#001F3F] text-white'
-                      : 'text-[#525D73] hover:text-[#141D38]'
-                      }`}
-                  >
-                    Starter (5%)
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setCalcPlan('pro')}
-                    className={`px-2.5 py-1 rounded-lg cursor-pointer transition ${calcPlan === 'pro'
-                      ? 'bg-[#0F766E] text-white'
-                      : 'text-[#525D73] hover:text-[#141D38]'
-                      }`}
-                  >
-                    Pro (2.5%)
-                  </button>
-                </div>
-              </div>
+          <div className="mt-7">
+            <Link
+              href="/signup"
+              className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-white hover:bg-[#FAF8F3] text-[#0B1628] font-extrabold text-sm shadow-xl transition"
+            >
+              Start earning now <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
 
-              <div className="space-y-5">
-                <div>
-                  <div className="flex justify-between text-xs font-bold text-[#141D38] mb-2">
-                    <label htmlFor="calc-price-range">Product Price</label>
-                    <span className="font-mono text-[#0F766E]">
-                      ₦{calcPrice.toLocaleString()}
-                    </span>
-                  </div>
-                  <input
-                    id="calc-price-range"
-                    type="range"
-                    min={2000}
-                    max={150000}
-                    step={1000}
-                    value={calcPrice}
-                    onChange={(e) => setCalcPrice(Number(e.target.value))}
-                    aria-label="Product price in Naira"
-                    className="w-full accent-[#0F766E] cursor-pointer"
-                  />
-                </div>
-
-                <div>
-                  <div className="flex justify-between text-xs font-bold text-[#141D38] mb-2">
-                    <label htmlFor="calc-buyers-range">Monthly Buyers</label>
-                    <span className="font-mono text-[#0F766E]">{calcBuyers} buyers / mo</span>
-                  </div>
-                  <input
-                    id="calc-buyers-range"
-                    type="range"
-                    min={5}
-                    max={500}
-                    step={5}
-                    value={calcBuyers}
-                    onChange={(e) => setCalcBuyers(Number(e.target.value))}
-                    aria-label="Estimated monthly buyers"
-                    className="w-full accent-[#001F3F] cursor-pointer"
-                  />
-                </div>
-              </div>
-
-              <div className="mt-6 rounded-2xl bg-[#001F3F] text-white p-5">
-                <div className="flex items-center justify-between text-xs text-white/80">
-                  <span>Estimated Monthly Net Payout</span>
-                  <span className="inline-flex items-center gap-1 text-[#5EEAD4] font-bold">
-                    <TrendingUp className="h-3.5 w-3.5" /> T+1 Settled
-                  </span>
-                </div>
-                <p className="mt-1.5 text-3xl sm:text-4xl font-extrabold font-mono text-white">
-                  ₦{netMonthly.toLocaleString()}
-                </p>
-                <div className="mt-3 pt-3 border-t border-white/15 flex items-center justify-between text-xs">
-                  <span className="text-white/80">Projected Yearly Net</span>
-                  <b className="font-mono text-[#F5C542]">₦{netYearly.toLocaleString()} / yr</b>
-                </div>
-              </div>
-            </div>
+          {/* Payment Rails Strip */}
+          <div className="mt-10 pt-6 border-t border-white/10 flex flex-wrap items-center justify-center gap-2">
+            {PAYMENT_RAILS.map((rail) => (
+              <span
+                key={rail}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/[0.07] border border-white/12 text-xs font-semibold text-slate-200"
+              >
+                <CreditCard className="h-3.5 w-3.5 text-[#5EEAD4]" />
+                {rail}
+              </span>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* ── 07 · Side-by-Side Comparison: Why Creators Switch ───────────── */}
+      {/* ── 07 · Before vs With ZivanaHub Visual Comparison ─────────────── */}
       <section className="ed-sec">
-        <div className="ed-wrap">
-          <div className="ed-sec-top">
-            <div>
-              <span className="ed-kicker">07 &middot; WHY CREATORS SWITCH</span>
-              <h2 className="ed-h2">
-                Ditch the <em className="teal">duct-taped stack.</em>
-              </h2>
+        <div className="ed-wrap space-y-10">
+          {/* Before ZivanaHub Tray */}
+          <div>
+            <div className="ed-sec-top" style={{ marginBottom: 24 }}>
+              <div>
+                <span className="ed-kicker">07 &middot; WHY CREATORS SWITCH</span>
+                <h2 className="ed-h2">
+                  Before <em>ZivanaHub.</em>
+                </h2>
+              </div>
+              <p className="ed-sec-aside">
+                Six separate apps, endless transfer screenshots, and manual WhatsApp replies for
+                every single sale.
+              </p>
             </div>
-            <p className="ed-sec-aside">
-              Replace 4 separate tools, manual WhatsApp confirmations, and broken payment links
-              with one cohesive creator studio.
-            </p>
+
+            <div
+              className="rounded-3xl p-5 sm:p-8 lg:p-10 shadow-xl border border-[#0B335C]"
+              style={{
+                background:
+                  'radial-gradient(65% 85% at 88% 15%, rgba(20, 184, 166, 0.22) 0%, transparent 65%), linear-gradient(135deg, #001F3F 0%, #0A2E7A 100%)',
+              }}
+            >
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+                {[
+                  {
+                    icon: Building2,
+                    tint: '#1E3A8A',
+                    iconColor: '#93C5FD',
+                    title: 'Bank transfer',
+                    desc: 'Buyer sends a transfer screenshot',
+                    badge: 'Manually confirming payments',
+                    tilt: 'lg:-rotate-1',
+                  },
+                  {
+                    icon: Link2,
+                    tint: '#0F766E',
+                    iconColor: '#5EEAD4',
+                    title: 'Link-in-bio page',
+                    desc: 'Ten confusing link clicks',
+                    badge: 'Buyers drop off',
+                    tilt: 'lg:rotate-1',
+                  },
+                  {
+                    icon: HardDrive,
+                    tint: '#B45309',
+                    iconColor: '#FCD34D',
+                    title: 'Google Drive',
+                    desc: 'Email the file after payment',
+                    badge: 'Links get shared',
+                    tilt: 'lg:-rotate-1',
+                  },
+                  {
+                    icon: Table2,
+                    tint: '#166534',
+                    iconColor: '#86EFAC',
+                    title: 'Spreadsheet',
+                    desc: 'Track every order manually',
+                    badge: 'Orders slip through',
+                    tilt: 'lg:rotate-1',
+                  },
+                  {
+                    icon: MessageCircle,
+                    tint: '#9D174D',
+                    iconColor: '#F9A8D4',
+                    title: 'Instagram DMs',
+                    desc: "Answer 'how do I pay?' all day",
+                    badge: 'Hours lost daily',
+                    tilt: 'lg:-rotate-1',
+                  },
+                  {
+                    icon: Send,
+                    tint: '#065F46',
+                    iconColor: '#6EE7B7',
+                    title: 'WhatsApp broadcast',
+                    desc: 'Names typed into a group chat',
+                    badge: 'No check-in, no proof',
+                    tilt: 'lg:rotate-1',
+                  },
+                ].map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <div
+                      key={item.title}
+                      className={`rounded-2xl bg-[#071225] border border-white/12 p-5 shadow-lg transition-transform hover:rotate-0 hover:-translate-y-0.5 ${item.tilt}`}
+                    >
+                      <div className="flex items-start gap-3">
+                        <span
+                          className="h-9 w-9 rounded-xl flex items-center justify-center shrink-0"
+                          style={{ background: item.tint, color: item.iconColor }}
+                        >
+                          <Icon className="h-4 w-4" />
+                        </span>
+                        <div className="min-w-0">
+                          <h3 className="text-[14.5px] font-extrabold text-white leading-snug">
+                            {item.title}
+                          </h3>
+                          <p className="text-xs text-slate-300 mt-0.5">{item.desc}</p>
+                        </div>
+                      </div>
+                      <div className="mt-3.5">
+                        <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-[#7F1D1D]/70 border border-[#F87171]/35 text-[#FECACA] text-[11px] font-bold">
+                          {item.badge}
+                        </span>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <p className="mt-7 text-center text-sm sm:text-base font-extrabold text-white tracking-tight">
+                Six tools. Every order processed manually.
+              </p>
+            </div>
           </div>
 
-          <div className="rounded-3xl border border-[#E6DEC8] bg-white overflow-hidden shadow-sm">
-            <div className="grid grid-cols-1 md:grid-cols-12 bg-[#F7F3EA] border-b border-[#EAE3D4] px-6 py-4 text-xs font-extrabold uppercase tracking-wider text-[#4E586E]">
-              <div className="md:col-span-3">Workflow</div>
-              <div className="md:col-span-4 mt-1 md:mt-0">The Old Manual Way</div>
-              <div className="md:col-span-5 mt-1 md:mt-0 text-[#0F766E]">
-                With ZivanaHub Studio
-              </div>
-            </div>
-            <div className="divide-y divide-[#EFEAE0]">
-              {COMPARISON_ROWS.map((row) => (
-                <div
-                  key={row.feature}
-                  className="grid grid-cols-1 md:grid-cols-12 gap-2 md:gap-4 px-6 py-4 text-sm items-center"
-                >
-                  <div className="md:col-span-3 font-extrabold text-[#141D38]">{row.feature}</div>
-                  <div className="md:col-span-4 text-xs sm:text-[13px] text-[#475569] flex items-start gap-2">
-                    <X className="h-4 w-4 text-[#DC2626] shrink-0 mt-0.5" />
-                    <span>{row.oldWay}</span>
-                  </div>
-                  <div className="md:col-span-5 text-xs sm:text-[13.5px] font-semibold text-[#141D38] flex items-start gap-2">
-                    <Check className="h-4 w-4 text-[#0F766E] shrink-0 mt-0.5" />
-                    <span>{row.zivanaWay}</span>
+          {/* With ZivanaHub 3-Step Flow */}
+          <div className="space-y-5">
+            <h3 className="ed-serif text-2xl sm:text-4xl font-extrabold text-[#141D38] tracking-[-0.025em]">
+              With <span className="italic text-[#0F766E]">ZivanaHub.</span>
+            </h3>
+
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 lg:gap-5 relative items-stretch">
+              {/* Step 1: Payment */}
+              <div className="rounded-3xl bg-white border border-[#E6DEC8] p-5 sm:p-6 shadow-sm flex flex-col justify-between gap-4 relative">
+                <div className="space-y-4">
+                  <p className="text-[15px] font-extrabold text-[#141D38]">
+                    Customers pay in their currency
+                  </p>
+                  <div className="rounded-2xl bg-[#FAF8F3] border border-[#EAE2D2] p-3.5 flex items-center gap-3">
+                    <span className="h-9 w-9 rounded-full bg-[#E8EEF5] text-[#001F3F] text-xs font-extrabold flex items-center justify-center shrink-0">
+                      AD
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-xs sm:text-[13px] font-extrabold text-[#141D38] truncate">
+                        Ada bought Creator Playbook
+                      </p>
+                      <p className="text-[11.5px] text-[#475569]">
+                        <span className="font-mono font-bold text-[#0F766E]">₦24,000</span>{' '}
+                        &middot; paid via Paystack
+                      </p>
+                    </div>
                   </div>
                 </div>
-              ))}
+
+                <div className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-[#E6F8F5] border border-[#B8EAE2] text-[#0F766E] text-xs font-bold">
+                  <Check className="h-4 w-4 shrink-0" />
+                  <span>Payments are verified automatically</span>
+                </div>
+
+                <span
+                  aria-hidden="true"
+                  className="hidden lg:flex absolute -right-4 top-1/2 -translate-y-1/2 z-10 h-8 w-8 rounded-full bg-white border border-[#DDD5C5] shadow-md items-center justify-center text-[#001F3F]"
+                >
+                  <ArrowRight className="h-4 w-4" />
+                </span>
+              </div>
+
+              {/* Step 2: Instant Access */}
+              <div className="rounded-3xl bg-[#0B1628] border border-[#0B1628] p-5 sm:p-6 shadow-lg flex flex-col justify-between gap-4 relative text-white">
+                <p className="text-[15px] font-extrabold text-white">Gets instant access</p>
+                <div className="space-y-2.5">
+                  {[
+                    {
+                      icon: HardDrive,
+                      iconBg: '#E0F2FE',
+                      iconColor: '#0369A1',
+                      title: 'Course & templates',
+                      sub: 'Protected library vault',
+                    },
+                    {
+                      icon: FileText,
+                      iconBg: '#FEE2E2',
+                      iconColor: '#B91C1C',
+                      title: 'Playbook guide.pdf',
+                      sub: 'Read online or download',
+                    },
+                    {
+                      icon: MessageCircle,
+                      iconBg: '#DCFCE7',
+                      iconColor: '#15803D',
+                      title: 'Creator community',
+                      sub: 'Private Telegram / WhatsApp link',
+                    },
+                  ].map((res) => {
+                    const Icon = res.icon;
+                    return (
+                      <div
+                        key={res.title}
+                        className="rounded-xl bg-white p-3 flex items-center justify-between gap-2.5"
+                      >
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <span
+                            className="h-8 w-8 rounded-lg flex items-center justify-center shrink-0"
+                            style={{ background: res.iconBg, color: res.iconColor }}
+                          >
+                            <Icon className="h-4 w-4" />
+                          </span>
+                          <div className="min-w-0">
+                            <p className="text-xs font-extrabold text-[#141D38] truncate">
+                              {res.title}
+                            </p>
+                            <p className="text-[10.5px] text-[#475569] truncate">{res.sub}</p>
+                          </div>
+                        </div>
+                        <span className="px-2 py-0.5 rounded-full bg-[#E6F8F5] text-[#0F766E] text-[10px] font-extrabold shrink-0">
+                          Unlocked
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                <span
+                  aria-hidden="true"
+                  className="hidden lg:flex absolute -right-4 top-1/2 -translate-y-1/2 z-10 h-8 w-8 rounded-full bg-white border border-[#DDD5C5] shadow-md items-center justify-center text-[#001F3F]"
+                >
+                  <ArrowRight className="h-4 w-4" />
+                </span>
+              </div>
+
+              {/* Step 3: Welcome Email */}
+              <div className="rounded-3xl bg-[#FBF6E9] border border-[#E6DEC8] p-5 sm:p-6 shadow-sm flex flex-col justify-between gap-4">
+                <p className="text-[15px] font-extrabold text-[#141D38]">
+                  Gets your welcome email
+                </p>
+                <div className="space-y-3">
+                  <div className="rounded-2xl bg-white border border-[#E6DEC8] p-3.5 flex items-center gap-3">
+                    <span className="h-9 w-9 rounded-full bg-[#E6F8F5] text-[#0F766E] text-xs font-extrabold flex items-center justify-center shrink-0">
+                      KM
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-xs sm:text-[13px] font-extrabold text-[#141D38] truncate">
+                        Kemi from Polaris Studio
+                      </p>
+                      <p className="text-[11px] text-[#475569]">to Ada &middot; just now</p>
+                    </div>
+                  </div>
+                  <div className="px-1">
+                    <p className="text-[13.5px] font-extrabold text-[#141D38]">
+                      Welcome to Creator Playbook, Ada
+                    </p>
+                    <p className="mt-1 text-xs text-[#475569] leading-relaxed">
+                      So glad you are here. Open your library to start reading, then say hi in the
+                      community.
+                    </p>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
