@@ -2,7 +2,18 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowRight, ShieldCheck, X } from 'lucide-react';
+import {
+  ArrowRight,
+  BookOpen,
+  Briefcase,
+  Check,
+  GraduationCap,
+  Megaphone,
+  ShieldCheck,
+  Sparkles,
+  Users,
+  X,
+} from 'lucide-react';
 import { apiFetch, setAuthToken } from '@/lib/api';
 import { useApp } from '@/components/AppContext';
 
@@ -10,11 +21,42 @@ const DEFAULT_GOOGLE_CLIENT_ID =
   '420315294253-s6h8o5se5o17r9cekf580h4vcbr8fj4s.apps.googleusercontent.com';
 
 const CREATOR_ROLES = [
-  'Digital Creator',
-  'Educator & Course Builder',
-  'Coach & Consultant',
-  'Community Host',
-  'Team Collaborator',
+  {
+    id: 'Digital Creator',
+    title: 'Digital Creator',
+    desc: 'E-books, UI kits, templates & downloads',
+    icon: Sparkles,
+  },
+  {
+    id: 'Educator & Course Builder',
+    title: 'Course Educator',
+    desc: 'Video courses, cohorts & certificates',
+    icon: GraduationCap,
+  },
+  {
+    id: 'Coach & Consultant',
+    title: 'Coach & Consultant',
+    desc: '1:1 sessions, masterclasses & tickets',
+    icon: Briefcase,
+  },
+  {
+    id: 'Community Host',
+    title: 'Community Host',
+    desc: 'Paid Telegram, WhatsApp & memberships',
+    icon: Users,
+  },
+  {
+    id: 'Author & Publisher',
+    title: 'Author & Publisher',
+    desc: 'Books, physical merch & guides',
+    icon: BookOpen,
+  },
+  {
+    id: 'Team Collaborator',
+    title: 'Team / Agency',
+    desc: 'Manage studios, affiliates & payouts',
+    icon: Megaphone,
+  },
 ];
 
 const COUNTRIES: { name: string; currency: 'NGN' | 'USD' | 'GHS' | 'KES' }[] = [
@@ -79,6 +121,11 @@ export function GoogleAuthButton({ label = 'continue_with' }: { label?: 'signin_
         needsOnboarding?: boolean;
         email?: string;
         suggestedHandle?: string;
+        profile?: {
+          email?: string;
+          fullName?: string;
+          suggestedHandle?: string;
+        };
       }>('/auth/google', {
         method: 'POST',
         body: JSON.stringify({ idToken, ...extra }),
@@ -86,7 +133,7 @@ export function GoogleAuthButton({ label = 'continue_with' }: { label?: 'signin_
 
       if (res.requires2fa) {
         setPendingToken(idToken);
-        setPendingEmail(res.email || '');
+        setPendingEmail(res.email || res.profile?.email || '');
         setNeeds2fa(true);
         setTotpCode('');
         notify('Enter your 6-digit authenticator code to finish signing in');
@@ -95,8 +142,13 @@ export function GoogleAuthButton({ label = 'continue_with' }: { label?: 'signin_
 
       if (res.needsOnboarding) {
         setPendingToken(idToken);
-        setPendingEmail(res.email || '');
-        setStoreHandle(res.suggestedHandle || '');
+        setPendingEmail(res.profile?.fullName || res.profile?.email || res.email || '');
+        const rawHandle =
+          res.profile?.suggestedHandle ||
+          res.suggestedHandle ||
+          (res.profile?.email || res.email || '').split('@')[0]?.toLowerCase().replace(/[^a-z0-9-]/g, '') ||
+          '';
+        setStoreHandle(rawHandle);
         setNeedsOnboarding(true);
         return;
       }
@@ -248,14 +300,16 @@ export function GoogleAuthButton({ label = 'continue_with' }: { label?: 'signin_
       {/* First-Time Google Onboarding Modal */}
       {needsOnboarding && (
         <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="w-full max-w-md rounded-2xl bg-white border border-[#E6DEC8] p-6 shadow-2xl space-y-4">
+          <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl bg-white border border-[#E6DEC8] p-6 shadow-2xl space-y-4">
             <div className="flex items-center justify-between">
               <div>
                 <h3 className="text-base font-extrabold text-[#141D38]">
                   Complete Your Studio Setup
                 </h3>
                 <p className="text-xs text-[#525D73]">
-                  Welcome {pendingEmail}! Pick your role &amp; storefront link.
+                  {pendingEmail
+                    ? `Welcome, ${pendingEmail}! Pick your role & storefront link.`
+                    : 'Pick your creator role & claim your storefront link.'}
                 </p>
               </div>
               <button
@@ -267,22 +321,52 @@ export function GoogleAuthButton({ label = 'continue_with' }: { label?: 'signin_
               </button>
             </div>
 
-            <form onSubmit={handleOnboardingSubmit} className="space-y-3.5">
+            <form onSubmit={handleOnboardingSubmit} className="space-y-4">
               <div>
-                <label className="block text-xs font-extrabold text-[#141D38] mb-1">
-                  Your Role
+                <label className="block text-xs font-extrabold text-[#141D38] mb-2">
+                  Choose Your Role
                 </label>
-                <select
-                  value={role}
-                  onChange={(e) => setRole(e.target.value)}
-                  className="w-full h-10 px-3 rounded-xl bg-[#FAF8F3] border border-[#E2D9C6] text-xs font-semibold text-[#141D38]"
-                >
-                  {CREATOR_ROLES.map((r) => (
-                    <option key={r} value={r}>
-                      {r}
-                    </option>
-                  ))}
-                </select>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  {CREATOR_ROLES.map((item) => {
+                    const Icon = item.icon;
+                    const active = role === item.id;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => setRole(item.id)}
+                        className={`relative text-left rounded-xl p-3 border transition cursor-pointer flex items-start gap-2.5 ${
+                          active
+                            ? 'bg-[#F0F7F6] border-[#001F3F] ring-1 ring-[#001F3F]'
+                            : 'bg-[#FAF8F3] border-[#E2D9C6] hover:border-[#001F3F]/40'
+                        }`}
+                      >
+                        <span
+                          className={`h-8 w-8 rounded-lg flex items-center justify-center shrink-0 ${
+                            active
+                              ? 'bg-[#001F3F] text-white'
+                              : 'bg-white text-[#001F3F] border border-[#E6DEC8]'
+                          }`}
+                        >
+                          <Icon className="h-4 w-4" />
+                        </span>
+                        <div className="min-w-0 pr-4">
+                          <p className="text-xs font-extrabold text-[#141D38] leading-snug">
+                            {item.title}
+                          </p>
+                          <p className="text-[11px] text-[#525D73] leading-tight mt-0.5">
+                            {item.desc}
+                          </p>
+                        </div>
+                        {active && (
+                          <span className="absolute top-2.5 right-2.5 h-4 w-4 rounded-full bg-[#0D9488] text-white flex items-center justify-center">
+                            <Check className="h-2.5 w-2.5" />
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
 
               <div>
