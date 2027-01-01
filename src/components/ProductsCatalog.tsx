@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
+  BarChart3,
   BellRing,
   Check,
   Code2,
@@ -339,6 +340,13 @@ export function ProductsCatalog({ featuredOnly = false }: { featuredOnly?: boole
                               <BellRing className="h-3 w-3" /> Launch
                             </button>
                           )}
+                          <Link
+                            href={`/analytics?productId=${encodeURIComponent(p.id)}`}
+                            title="Product Analytics"
+                            className="h-8 w-8 rounded-lg bg-white border border-[#DFDCD1] text-[#64748B] hover:text-[#0F766E] hover:border-[#0F766E]/40 flex items-center justify-center transition"
+                          >
+                            <BarChart3 className="h-3.5 w-3.5" />
+                          </Link>
                           <Link
                             href={`/products/${p.id}/edit`}
                             title="Edit Product, Keys & Waitlist"

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import {
   Home,
+  BarChart3,
   Package,
   CreditCard,
   ShoppingBag,
@@ -65,6 +66,7 @@ const STOREFRONT_SUBNAV = [
 
 function getBreadcrumbs(pathname: string): string[] {
   if (pathname === '/dashboard') return ['Home', 'Overview'];
+  if (pathname === '/analytics') return ['Analytics'];
   if (pathname === '/payments') return ['Payments & Payouts'];
   if (pathname === '/products') return ['Products', 'All Products'];
   if (pathname === '/products/new') return ['Products', 'Add Product'];
@@ -111,6 +113,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   const PRIVATE_PREFIXES = [
     '/dashboard',
+    '/analytics',
     '/products',
     '/payments',
     '/sales',
@@ -294,6 +297,26 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <Home className="h-3.5 w-3.5" />
               </span>
               {!collapsed && <span>Home</span>}
+            </Link>
+
+            {/* Analytics */}
+            <Link
+              href="/analytics"
+              onClick={() => setMobileOpen(false)}
+              className={`flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-[13.5px] font-medium transition ${
+                isExact('/analytics')
+                  ? 'bg-white text-[#16191D] shadow-xs border border-[#E7E4DA]'
+                  : 'text-[#4B4F56] hover:bg-black/[0.04]'
+              }`}
+            >
+              <span
+                className={`h-6 w-6 rounded-lg flex items-center justify-center shrink-0 ${
+                  isExact('/analytics') ? 'bg-[#001F3F] text-white' : 'text-[#64686F]'
+                }`}
+              >
+                <BarChart3 className="h-3.5 w-3.5" />
+              </span>
+              {!collapsed && <span>Analytics</span>}
             </Link>
 
             {/* Products Group */}
