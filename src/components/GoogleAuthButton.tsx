@@ -161,6 +161,8 @@ export function GoogleAuthButton({ label = 'continue_with' }: { label?: 'signin_
 
       if (res.token) {
         setAuthToken(res.token);
+        setNeedsOnboarding(false);
+        setNeeds2fa(false);
         notify('Signed in with Google');
         const nextParam =
           typeof window !== 'undefined'
@@ -222,13 +224,17 @@ export function GoogleAuthButton({ label = 'continue_with' }: { label?: 'signin_
   }, [clientId, label]);
 
   const handle2faSubmit = (e: React.FormEvent) => {
+    // This component renders inside the /login and /signup <form>; stop the submit
+    // event from bubbling up and triggering the parent email/password handler.
     e.preventDefault();
+    e.stopPropagation();
     if (!pendingToken || totpCode.length !== 6) return;
     submitGoogleToken(pendingToken, { totpCode });
   };
 
   const handleOnboardingSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    e.stopPropagation();
     if (!pendingToken) return;
     submitGoogleToken(pendingToken, {
       completeOnboarding: true,
