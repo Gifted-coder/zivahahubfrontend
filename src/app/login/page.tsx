@@ -267,11 +267,11 @@ export default function LoginPage() {
                     {loading ? 'Signing in...' : 'Sign in to Studio'}
                     <ArrowRight className="h-4 w-4" />
                   </button>
-
-                  <GoogleAuthButton label="signin_with" />
                 </>
               )}
             </form>
+
+            {!needs2fa && <GoogleAuthButton label="signin_with" />}
           </div>
         </div>
 

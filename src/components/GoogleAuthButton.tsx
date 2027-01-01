@@ -223,19 +223,13 @@ export function GoogleAuthButton({ label = 'continue_with' }: { label?: 'signin_
     document.head.appendChild(script);
   }, [clientId, label]);
 
-  const handle2faSubmit = (e: React.FormEvent) => {
-    // This component renders inside the /login and /signup <form>; stop the submit
-    // event from bubbling up and triggering the parent email/password handler.
-    e.preventDefault();
-    e.stopPropagation();
+  const handle2faSubmit = () => {
     if (!pendingToken || totpCode.length !== 6) return;
     submitGoogleToken(pendingToken, { totpCode });
   };
 
-  const handleOnboardingSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    if (!pendingToken) return;
+  const handleOnboardingSubmit = () => {
+    if (!pendingToken || storeHandle.trim().length < 2) return;
     submitGoogleToken(pendingToken, {
       completeOnboarding: true,
       role,
@@ -282,7 +276,7 @@ export function GoogleAuthButton({ label = 'continue_with' }: { label?: 'signin_
               Enter the 6-digit authenticator code for{' '}
               <strong className="text-[#141D38]">{pendingEmail}</strong>.
             </p>
-            <form onSubmit={handle2faSubmit} className="space-y-3">
+            <div className="space-y-3">
               <input
                 type="text"
                 inputMode="numeric"
@@ -293,18 +287,25 @@ export function GoogleAuthButton({ label = 'continue_with' }: { label?: 'signin_
                 onChange={(e) =>
                   setTotpCode(e.target.value.replace(/\D/g, '').slice(0, 6))
                 }
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    handle2faSubmit();
+                  }
+                }}
                 placeholder="000000"
                 className="w-full h-12 px-4 rounded-xl bg-[#FAF8F3] border border-[#E2D9C6] font-mono text-xl font-extrabold tracking-[0.35em] text-center text-[#141D38]"
               />
               <button
-                type="submit"
+                type="button"
+                onClick={handle2faSubmit}
                 disabled={busy || totpCode.length !== 6}
                 className="w-full h-11 rounded-xl bg-[#001F3F] hover:bg-[#0B335C] text-white text-xs font-extrabold inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
               >
                 <ShieldCheck className="h-4 w-4 text-[#5EEAD4]" />
                 {busy ? 'Verifying...' : 'Verify & Sign In'}
               </button>
-            </form>
+            </div>
           </div>
         </div>
       )}
@@ -333,7 +334,7 @@ export function GoogleAuthButton({ label = 'continue_with' }: { label?: 'signin_
               </button>
             </div>
 
-            <form onSubmit={handleOnboardingSubmit} className="space-y-4">
+            <div className="space-y-4">
               <div>
                 <label className="block text-xs font-extrabold text-[#141D38] mb-2">
                   Choose Your Role
@@ -448,14 +449,15 @@ export function GoogleAuthButton({ label = 'continue_with' }: { label?: 'signin_
               </div>
 
               <button
-                type="submit"
+                type="button"
+                onClick={handleOnboardingSubmit}
                 disabled={busy || storeHandle.trim().length < 2}
                 className="w-full h-11 rounded-xl bg-[#001F3F] hover:bg-[#0B335C] text-white text-xs font-extrabold inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
               >
                 {busy ? 'Creating Studio...' : 'Launch My Studio'}
                 <ArrowRight className="h-4 w-4" />
               </button>
-            </form>
+            </div>
           </div>
         </div>
       )}

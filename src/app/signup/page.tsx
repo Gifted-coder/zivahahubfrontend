@@ -434,21 +434,23 @@ export default function SignupPage() {
             ))}
           </div>
 
-          <div className="rounded-3xl bg-white border border-[#E6DEC8] shadow-[0_18px_46px_rgba(20,29,56,0.06)] p-6 sm:p-8">
+          <div className="rounded-3xl bg-white border border-[#E6DEC8] shadow-[0_18px_46px_rgba(20,29,56,0.06)] p-6 sm:p-8 space-y-5">
+            {step === 1 && (
+              <div className="space-y-4">
+                <div>
+                  <h1 className="ed-serif text-2xl sm:text-3xl font-extrabold tracking-tight text-[#141D38]">
+                    Create your <span className="italic text-[#0D9488]">ZivanaHub</span> studio.
+                  </h1>
+                  <p className="text-sm text-[#525D73] mt-1">
+                    Claim your storefront link and start selling globally in minutes.
+                  </p>
+                </div>
+                <GoogleAuthButton label="signup_with" />
+              </div>
+            )}
             <form onSubmit={handleFinish} className="space-y-6">
               {step === 1 && (
                 <div className="space-y-5">
-                  <div>
-                    <h1 className="ed-serif text-2xl sm:text-3xl font-extrabold tracking-tight text-[#141D38]">
-                      Create your <span className="italic text-[#0D9488]">ZivanaHub</span> studio.
-                    </h1>
-                    <p className="text-sm text-[#525D73] mt-1">
-                      Claim your storefront link and start selling globally in minutes.
-                    </p>
-                  </div>
-
-                  <GoogleAuthButton label="signup_with" />
-
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                       <label className="block text-xs font-extrabold text-[#141D38] mb-1.5">
