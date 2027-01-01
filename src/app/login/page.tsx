@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { ArrowLeft, ArrowRight, Eye, EyeOff, Lock, ShieldCheck } from 'lucide-react';
 import { apiFetch, setAuthToken } from '@/lib/api';
 import { useApp } from '@/components/AppContext';
+import { GoogleAuthButton } from '@/components/GoogleAuthButton';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -264,6 +265,8 @@ export default function LoginPage() {
                     {loading ? 'Signing in...' : 'Sign in to Studio'}
                     <ArrowRight className="h-4 w-4" />
                   </button>
+
+                  <GoogleAuthButton label="signin_with" />
                 </>
               )}
             </form>
