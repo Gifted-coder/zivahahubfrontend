@@ -44,7 +44,7 @@ import {
 } from '@/lib/api';
 import { useApp } from '@/components/AppContext';
 
-const NGN_PER_UNIT: Record<CurrencyCode, number> = {
+const DEFAULT_NGN_PER_UNIT: Record<CurrencyCode, number> = {
   NGN: 1,
   USD: 1550,
   GBP: 1980,
@@ -173,6 +173,23 @@ export default function NewProductPage() {
   const [uploadingCover, setUploadingCover] = useState(false);
   const [pickedFormat, setPickedFormat] = useState(false);
   const [listingCurrency, setListingCurrency] = useState<CurrencyCode>('NGN');
+  const [ngnPerUnit, setNgnPerUnit] = useState<Record<CurrencyCode, number>>(DEFAULT_NGN_PER_UNIT);
+
+  useEffect(() => {
+    apiFetch<{ rates: { currency: CurrencyCode; ngnPerUnit: number }[] }>('/storefront/exchange-rates')
+      .then((res) => {
+        if (res?.rates?.length) {
+          const next = { ...DEFAULT_NGN_PER_UNIT };
+          for (const r of res.rates) {
+            if (r.currency in next && r.ngnPerUnit > 0) {
+              next[r.currency] = r.ngnPerUnit;
+            }
+          }
+          setNgnPerUnit(next);
+        }
+      })
+      .catch(() => null);
+  }, []);
   const [isFree, setIsFree] = useState(false);
   const [leaveIntent, setLeaveIntent] = useState<'products' | 'change-format' | { href: string } | null>(null);
   const allowLeaveRef = useRef(false);
@@ -315,7 +332,9 @@ export default function NewProductPage() {
   }, [pickedFormat, submitting]);
 
   const rawPrice = isFree ? 0 : Math.max(0, Number(form.priceNgn) || 0);
-  const priceNum = Math.round(rawPrice * (NGN_PER_UNIT[listingCurrency] || 1));
+  const priceNum = Math.round(rawPrice * (ngnPerUnit[listingCurrency] || 1));
+  const rawFee = Number((rawPrice * 0.05).toFixed(2));
+  const rawNet = Number((rawPrice - rawFee).toFixed(2));
   const feeNum = Number((priceNum * 0.05).toFixed(2));
   const netNum = Number((priceNum - feeNum).toFixed(2));
 
@@ -1421,9 +1440,16 @@ export default function NewProductPage() {
                     'Write a short summary of what buyers unlock immediately after payment.'}
                 </p>
                 <div className="pt-3 border-t border-[#F0EDE5] flex items-center justify-between">
-                  <span className="text-lg font-extrabold font-mono text-[#001F3F]">
-                    {formatMoney(priceNum, 'NGN')}
-                  </span>
+                  <div>
+                    <span className="text-lg font-extrabold font-mono text-[#001F3F]">
+                      {isFree ? 'Free' : formatMoney(rawPrice, listingCurrency)}
+                    </span>
+                    {!isFree && listingCurrency !== 'NGN' && (
+                      <p className="text-[10.5px] font-mono text-[#64686F]">
+                        ≈ {formatMoney(priceNum, 'NGN')} (NGN)
+                      </p>
+                    )}
+                  </div>
                   <span className="inline-flex items-center gap-1 px-4 py-2 rounded-full bg-[#001F3F] text-white text-[11px] font-bold">
                     Buy Now <ArrowRight className="h-3 w-3" />
                   </span>
@@ -1435,45 +1461,44 @@ export default function NewProductPage() {
           {/* 2. Live Payout & Fee Breakdown */}
           <div className="zivana-card p-5 space-y-3">
             <p className="text-xs font-bold uppercase tracking-wider text-[#8C9098]">
-              Per-Sale Payout Breakdown
+              Per-Sale Payout Breakdown ({listingCurrency})
             </p>
             <div className="space-y-2 text-xs">
               <div className="flex justify-between">
                 <span className="text-[#64686F]">Buyer pays</span>
                 <span className="font-mono font-semibold text-[#16191D]">
-                  {formatMoney(priceNum, 'NGN')}
+                  {formatMoney(rawPrice, listingCurrency)}
                 </span>
               </div>
               <div className="flex justify-between">
                 <span className="text-[#64686F]">ZivanaHub platform fee (5%)</span>
-                <span className="font-mono text-[#E76F51]">-{formatMoney(feeNum, 'NGN')}</span>
+                <span className="font-mono text-[#E76F51]">
+                  -{formatMoney(rawFee, listingCurrency)}
+                </span>
               </div>
               <div className="pt-2 border-t border-[#F0EDE5] flex justify-between items-baseline">
                 <span className="font-semibold text-[#16191D]">You receive (Net)</span>
                 <span className="text-base font-extrabold font-mono text-[#001F3F]">
-                  {formatMoney(netNum, 'NGN')}
+                  {formatMoney(rawNet, listingCurrency)}
                 </span>
               </div>
             </div>
             <div className="pt-2 grid grid-cols-3 gap-2 text-center">
-              <div className="rounded-xl bg-[#FAF9F6] border border-[#ECE9E0] py-2">
-                <p className="text-[10px] text-[#8C9098]">USD est.</p>
-                <p className="text-xs font-mono font-bold text-[#16191D]">
-                  ${(priceNum / 1550).toFixed(2)}
-                </p>
-              </div>
-              <div className="rounded-xl bg-[#FAF9F6] border border-[#ECE9E0] py-2">
-                <p className="text-[10px] text-[#8C9098]">GHS est.</p>
-                <p className="text-xs font-mono font-bold text-[#16191D]">
-                  ₵{(priceNum / 105).toFixed(0)}
-                </p>
-              </div>
-              <div className="rounded-xl bg-[#FAF9F6] border border-[#ECE9E0] py-2">
-                <p className="text-[10px] text-[#8C9098]">KES est.</p>
-                <p className="text-xs font-mono font-bold text-[#16191D]">
-                  KSh {(priceNum / 12).toFixed(0)}
-                </p>
-              </div>
+              {(
+                (['NGN', 'USD', 'GBP', 'GHS', 'KES', 'EUR'] as CurrencyCode[])
+                  .filter((c) => c !== listingCurrency)
+                  .slice(0, 3)
+              ).map((code) => (
+                <div
+                  key={code}
+                  className="rounded-xl bg-[#FAF9F6] border border-[#ECE9E0] py-2 px-1"
+                >
+                  <p className="text-[10px] text-[#8C9098]">{code} est.</p>
+                  <p className="text-xs font-mono font-bold text-[#16191D] truncate">
+                    {formatMoney(priceNum / (ngnPerUnit[code] || 1), code)}
+                  </p>
+                </div>
+              ))}
             </div>
           </div>
 
