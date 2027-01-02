@@ -403,6 +403,7 @@ export default function NewProductPage() {
           status: 'active',
           metadata: {
             listingCurrency,
+            listingPrice: isFree ? 0 : rawPrice,
             ...(shortDescription.trim() ? { shortDescription: shortDescription.trim() } : {}),
             ...(isFree ? { isFree: true } : {}),
             ...(isProPlan && pwyw && !isFree ? { pwyw: true } : {}),

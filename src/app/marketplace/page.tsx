@@ -18,6 +18,8 @@ interface MarketplaceItem {
   format: string;
   category: string;
   priceNgn: number;
+  listingCurrency?: CurrencyCode;
+  displayCurrency?: CurrencyCode;
   price: number;
   salesCount: number;
   featured: boolean;
@@ -92,7 +94,7 @@ function MarketplaceCover({ item }: { item: MarketplaceItem }) {
 }
 
 export default function MarketplacePage() {
-  const [currency, setCurrency] = useState<CurrencyCode>('NGN');
+  const [currency, setCurrency] = useState<'AUTO' | CurrencyCode>('AUTO');
   const [format, setFormat] = useState('All');
   const [query, setQuery] = useState('');
   const [items, setItems] = useState<MarketplaceItem[]>([]);
@@ -125,13 +127,14 @@ export default function MarketplacePage() {
         active="marketplace"
         rightSlot={
           <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-[#E2D9C6] text-xs font-bold text-[#141D38]">
-            <span>{CURRENCIES[currency].flag}</span>
+            <span>{currency === 'AUTO' ? '🌍' : CURRENCIES[currency].flag}</span>
             <select
               value={currency}
-              onChange={(e) => setCurrency(e.target.value as CurrencyCode)}
+              onChange={(e) => setCurrency(e.target.value as 'AUTO' | CurrencyCode)}
               aria-label="Marketplace currency"
               className="bg-transparent focus:outline-none cursor-pointer"
             >
+              <option value="AUTO">Original</option>
               {(Object.keys(CURRENCIES) as CurrencyCode[]).map((c) => (
                 <option key={c} value={c}>
                   {c}
@@ -242,7 +245,10 @@ export default function MarketplacePage() {
                           {item.title}
                         </h2>
                         <span className="text-[16px] font-extrabold font-mono text-[#001F3F] shrink-0">
-                          {formatMoney(item.price, currency)}
+                          {formatMoney(
+                            item.price,
+                            item.displayCurrency || (currency === 'AUTO' ? 'NGN' : currency),
+                          )}
                         </span>
                       </div>
                       <p className="text-xs text-[#64748B] leading-relaxed line-clamp-2">
