@@ -224,8 +224,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           />
           {!collapsed && (
             <div className="leading-tight truncate">
-              <span className="font-semibold tracking-tight text-[15px] text-[#16191D]">
-                Zivana<span className="text-[#001F3F]">Hub</span>
+              <span className="font-bold tracking-tight text-[17px] text-[#111827]">
+                Zivana<span className="text-[#0B1628]">Hub</span>
               </span>
             </div>
           )}
@@ -247,37 +247,37 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       {/* Creator Profile Block */}
       {!collapsed && (
-        <div className="px-4 py-3.5 border-b border-[#E7E4DA]/70">
+        <div className="px-4 py-3.5 border-b border-[#E7E4DA]/80">
           <div className="flex items-center gap-2.5">
             {creatorLogoUrl ? (
               <img
                 src={creatorLogoUrl}
                 alt={creator.studioName || creator.fullName}
-                className="h-8 w-8 rounded-full object-cover border border-[#E7E4DA] bg-white shrink-0"
+                className="h-9 w-9 rounded-full object-cover border border-[#CBD5E1] bg-white shrink-0"
               />
             ) : (
-              <div className="h-8 w-8 rounded-full bg-gradient-to-br from-[#001F3F] to-[#D97736] text-white text-xs font-semibold flex items-center justify-center shrink-0">
+              <div className="h-9 w-9 rounded-full bg-gradient-to-br from-[#001F3F] to-[#D97736] text-white text-xs font-bold flex items-center justify-center shrink-0">
                 {creatorInitials || 'ZH'}
               </div>
             )}
             <div className="min-w-0">
-              <p className="text-xs font-semibold tracking-wide text-[#16191D] uppercase truncate">
+              <p className="text-[13.5px] font-bold tracking-wide text-[#111827] uppercase truncate">
                 {creator.fullName}
               </p>
-              <p className="text-[11px] text-[#64686F] truncate">{creator.role}</p>
+              <p className="text-[12.5px] font-medium text-[#374151] truncate">{creator.role}</p>
             </div>
           </div>
-          <div className="mt-2.5 flex items-center justify-between gap-2">
+          <div className="mt-3 flex items-center justify-between gap-2">
             <Link
               href={`/${storeHandle}`}
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#001F3F] hover:underline"
+              className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#0B1628] hover:underline"
             >
               Visit Store
-              <ExternalLink className="h-3 w-3" />
+              <ExternalLink className="h-3.5 w-3.5" />
             </Link>
             <Link
               href="/billing"
-              className="px-2 py-0.5 rounded-full bg-[#E8EEF5] text-[#001F3F] text-[10px] font-extrabold uppercase tracking-wider hover:bg-[#DAE5F2]"
+              className="px-2.5 py-0.5 rounded-full bg-[#DCE6F2] text-[#0B1628] text-[11px] font-extrabold uppercase tracking-wider hover:bg-[#CBD9EC]"
             >
               {planName} Plan
             </Link>
@@ -286,10 +286,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       )}
 
       {/* Navigation */}
-      <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-5">
+      <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-6">
         <div>
           {!collapsed && (
-            <p className="px-2.5 mb-2 text-[10px] font-semibold tracking-[0.12em] text-[#8C9098] uppercase">
+            <p className="px-2.5 mb-2.5 text-[11.5px] font-bold tracking-[0.1em] text-[#374151] uppercase">
               Sell &amp; Earn
             </p>
           )}
@@ -298,18 +298,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <Link
               href="/dashboard"
               onClick={() => setMobileOpen(false)}
-              className={`flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-[13.5px] font-medium transition ${
+              className={`flex items-center gap-3 px-2.5 py-2.5 rounded-xl text-[15px] transition ${
                 isExact('/dashboard')
-                  ? 'bg-white text-[#16191D] shadow-xs border border-[#E7E4DA]'
-                  : 'text-[#4B4F56] hover:bg-black/[0.04]'
+                  ? 'bg-white text-[#0B1628] font-bold shadow-xs border border-[#D1D5DB]'
+                  : 'text-[#1F2937] font-semibold hover:bg-black/[0.05] hover:text-[#111827]'
               }`}
             >
               <span
-                className={`h-6 w-6 rounded-lg flex items-center justify-center shrink-0 ${
-                  isExact('/dashboard') ? 'bg-[#001F3F] text-white' : 'text-[#64686F]'
+                className={`h-7 w-7 rounded-lg flex items-center justify-center shrink-0 ${
+                  isExact('/dashboard') ? 'bg-[#0B1628] text-white' : 'text-[#374151]'
                 }`}
               >
-                <Home className="h-3.5 w-3.5" />
+                <Home className="h-4.5 w-4.5" />
               </span>
               {!collapsed && <span>Home</span>}
             </Link>
@@ -318,18 +318,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <Link
               href="/analytics"
               onClick={() => setMobileOpen(false)}
-              className={`flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-[13.5px] font-medium transition ${
+              className={`flex items-center gap-3 px-2.5 py-2.5 rounded-xl text-[15px] transition ${
                 isExact('/analytics')
-                  ? 'bg-white text-[#16191D] shadow-xs border border-[#E7E4DA]'
-                  : 'text-[#4B4F56] hover:bg-black/[0.04]'
+                  ? 'bg-white text-[#0B1628] font-bold shadow-xs border border-[#D1D5DB]'
+                  : 'text-[#1F2937] font-semibold hover:bg-black/[0.05] hover:text-[#111827]'
               }`}
             >
               <span
-                className={`h-6 w-6 rounded-lg flex items-center justify-center shrink-0 ${
-                  isExact('/analytics') ? 'bg-[#001F3F] text-white' : 'text-[#64686F]'
+                className={`h-7 w-7 rounded-lg flex items-center justify-center shrink-0 ${
+                  isExact('/analytics') ? 'bg-[#0B1628] text-white' : 'text-[#374151]'
                 }`}
               >
-                <BarChart3 className="h-3.5 w-3.5" />
+                <BarChart3 className="h-4.5 w-4.5" />
               </span>
               {!collapsed && <span>Analytics</span>}
             </Link>
@@ -338,40 +338,40 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <div>
               <button
                 onClick={() => setProductsOpen((o) => !o)}
-                className={`w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-[13.5px] font-medium transition ${
+                className={`w-full flex items-center justify-between px-2.5 py-2.5 rounded-xl text-[15px] transition ${
                   isSection('/products')
-                    ? 'text-[#16191D] bg-white/70'
-                    : 'text-[#4B4F56] hover:bg-black/[0.04]'
+                    ? 'text-[#0B1628] font-bold bg-white/80'
+                    : 'text-[#1F2937] font-semibold hover:bg-black/[0.05] hover:text-[#111827]'
                 }`}
               >
-                <span className="flex items-center gap-2.5">
+                <span className="flex items-center gap-3">
                   <span
-                    className={`h-6 w-6 rounded-lg flex items-center justify-center shrink-0 ${
-                      isSection('/products') ? 'bg-[#001F3F] text-white' : 'text-[#64686F]'
+                    className={`h-7 w-7 rounded-lg flex items-center justify-center shrink-0 ${
+                      isSection('/products') ? 'bg-[#0B1628] text-white' : 'text-[#374151]'
                     }`}
                   >
-                    <Package className="h-3.5 w-3.5" />
+                    <Package className="h-4.5 w-4.5" />
                   </span>
                   {!collapsed && <span>Products</span>}
                 </span>
                 {!collapsed &&
                   (productsOpen ? (
-                    <ChevronDown className="h-3.5 w-3.5 text-[#8C9098]" />
+                    <ChevronDown className="h-4 w-4 text-[#4B5563]" />
                   ) : (
-                    <ChevronRight className="h-3.5 w-3.5 text-[#8C9098]" />
+                    <ChevronRight className="h-4 w-4 text-[#4B5563]" />
                   ))}
               </button>
               {!collapsed && productsOpen && (
-                <div className="mt-1 ml-5 pl-3 border-l border-[#DFDCD1] space-y-0.5">
+                <div className="mt-1 ml-6 pl-3 border-l-2 border-[#D6D3C7] space-y-0.5">
                   {PRODUCT_SUBNAV.map((item) => (
                     <Link
                       key={item.href}
                       href={item.href}
                       onClick={() => setMobileOpen(false)}
-                      className={`block px-2.5 py-1.5 rounded-lg text-[13px] transition ${
+                      className={`block px-2.5 py-2 rounded-lg text-[14px] transition ${
                         isExact(item.href)
-                          ? 'bg-white text-[#001F3F] font-semibold shadow-2xs'
-                          : 'text-[#64686F] hover:text-[#16191D] hover:bg-black/[0.03]'
+                          ? 'bg-white text-[#0B1628] font-bold shadow-2xs border border-[#E5E7EB]'
+                          : 'text-[#374151] font-medium hover:text-[#111827] hover:bg-black/[0.04]'
                       }`}
                     >
                       {item.label}
@@ -385,18 +385,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <Link
               href="/payments"
               onClick={() => setMobileOpen(false)}
-              className={`flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-[13.5px] font-medium transition ${
+              className={`flex items-center gap-3 px-2.5 py-2.5 rounded-xl text-[15px] transition ${
                 isExact('/payments')
-                  ? 'bg-white text-[#16191D] shadow-xs border border-[#E7E4DA]'
-                  : 'text-[#4B4F56] hover:bg-black/[0.04]'
+                  ? 'bg-white text-[#0B1628] font-bold shadow-xs border border-[#D1D5DB]'
+                  : 'text-[#1F2937] font-semibold hover:bg-black/[0.05] hover:text-[#111827]'
               }`}
             >
               <span
-                className={`h-6 w-6 rounded-lg flex items-center justify-center shrink-0 ${
-                  isExact('/payments') ? 'bg-[#001F3F] text-white' : 'text-[#64686F]'
+                className={`h-7 w-7 rounded-lg flex items-center justify-center shrink-0 ${
+                  isExact('/payments') ? 'bg-[#0B1628] text-white' : 'text-[#374151]'
                 }`}
               >
-                <CreditCard className="h-3.5 w-3.5" />
+                <CreditCard className="h-4.5 w-4.5" />
               </span>
               {!collapsed && <span>Payments &amp; Payouts</span>}
             </Link>
@@ -405,40 +405,40 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <div>
               <button
                 onClick={() => setSalesOpen((o) => !o)}
-                className={`w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-[13.5px] font-medium transition ${
+                className={`w-full flex items-center justify-between px-2.5 py-2.5 rounded-xl text-[15px] transition ${
                   isSection('/sales')
-                    ? 'text-[#16191D] bg-white/70'
-                    : 'text-[#4B4F56] hover:bg-black/[0.04]'
+                    ? 'text-[#0B1628] font-bold bg-white/80'
+                    : 'text-[#1F2937] font-semibold hover:bg-black/[0.05] hover:text-[#111827]'
                 }`}
               >
-                <span className="flex items-center gap-2.5">
+                <span className="flex items-center gap-3">
                   <span
-                    className={`h-6 w-6 rounded-lg flex items-center justify-center shrink-0 ${
-                      isSection('/sales') ? 'bg-[#001F3F] text-white' : 'text-[#64686F]'
+                    className={`h-7 w-7 rounded-lg flex items-center justify-center shrink-0 ${
+                      isSection('/sales') ? 'bg-[#0B1628] text-white' : 'text-[#374151]'
                     }`}
                   >
-                    <ShoppingBag className="h-3.5 w-3.5" />
+                    <ShoppingBag className="h-4.5 w-4.5" />
                   </span>
                   {!collapsed && <span>Sales</span>}
                 </span>
                 {!collapsed &&
                   (salesOpen ? (
-                    <ChevronDown className="h-3.5 w-3.5 text-[#8C9098]" />
+                    <ChevronDown className="h-4 w-4 text-[#4B5563]" />
                   ) : (
-                    <ChevronRight className="h-3.5 w-3.5 text-[#8C9098]" />
+                    <ChevronRight className="h-4 w-4 text-[#4B5563]" />
                   ))}
               </button>
               {!collapsed && salesOpen && (
-                <div className="mt-1 ml-5 pl-3 border-l border-[#DFDCD1] space-y-0.5">
+                <div className="mt-1 ml-6 pl-3 border-l-2 border-[#D6D3C7] space-y-0.5">
                   {SALES_SUBNAV.map((item) => (
                     <Link
                       key={item.href}
                       href={item.href}
                       onClick={() => setMobileOpen(false)}
-                      className={`block px-2.5 py-1.5 rounded-lg text-[13px] transition ${
+                      className={`block px-2.5 py-2 rounded-lg text-[14px] transition ${
                         isExact(item.href)
-                          ? 'bg-white text-[#001F3F] font-semibold shadow-2xs'
-                          : 'text-[#64686F] hover:text-[#16191D] hover:bg-black/[0.03]'
+                          ? 'bg-white text-[#0B1628] font-bold shadow-2xs border border-[#E5E7EB]'
+                          : 'text-[#374151] font-medium hover:text-[#111827] hover:bg-black/[0.04]'
                       }`}
                     >
                       {item.label}
@@ -452,18 +452,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <Link
               href="/customers"
               onClick={() => setMobileOpen(false)}
-              className={`flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-[13.5px] font-medium transition ${
+              className={`flex items-center gap-3 px-2.5 py-2.5 rounded-xl text-[15px] transition ${
                 isExact('/customers')
-                  ? 'bg-white text-[#16191D] shadow-xs border border-[#E7E4DA]'
-                  : 'text-[#4B4F56] hover:bg-black/[0.04]'
+                  ? 'bg-white text-[#0B1628] font-bold shadow-xs border border-[#D1D5DB]'
+                  : 'text-[#1F2937] font-semibold hover:bg-black/[0.05] hover:text-[#111827]'
               }`}
             >
               <span
-                className={`h-6 w-6 rounded-lg flex items-center justify-center shrink-0 ${
-                  isExact('/customers') ? 'bg-[#001F3F] text-white' : 'text-[#64686F]'
+                className={`h-7 w-7 rounded-lg flex items-center justify-center shrink-0 ${
+                  isExact('/customers') ? 'bg-[#0B1628] text-white' : 'text-[#374151]'
                 }`}
               >
-                <Users className="h-3.5 w-3.5" />
+                <Users className="h-4.5 w-4.5" />
               </span>
               {!collapsed && <span>Customers</span>}
             </Link>
@@ -472,18 +472,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <Link
               href="/contacts"
               onClick={() => setMobileOpen(false)}
-              className={`flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-[13.5px] font-medium transition ${
+              className={`flex items-center gap-3 px-2.5 py-2.5 rounded-xl text-[15px] transition ${
                 isExact('/contacts')
-                  ? 'bg-white text-[#16191D] shadow-xs border border-[#E7E4DA]'
-                  : 'text-[#4B4F56] hover:bg-black/[0.04]'
+                  ? 'bg-white text-[#0B1628] font-bold shadow-xs border border-[#D1D5DB]'
+                  : 'text-[#1F2937] font-semibold hover:bg-black/[0.05] hover:text-[#111827]'
               }`}
             >
               <span
-                className={`h-6 w-6 rounded-lg flex items-center justify-center shrink-0 ${
-                  isExact('/contacts') ? 'bg-[#001F3F] text-white' : 'text-[#64686F]'
+                className={`h-7 w-7 rounded-lg flex items-center justify-center shrink-0 ${
+                  isExact('/contacts') ? 'bg-[#0B1628] text-white' : 'text-[#374151]'
                 }`}
               >
-                <BookUser className="h-3.5 w-3.5" />
+                <BookUser className="h-4.5 w-4.5" />
               </span>
               {!collapsed && <span>Contacts</span>}
             </Link>
@@ -492,18 +492,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <Link
               href="/broadcast"
               onClick={() => setMobileOpen(false)}
-              className={`flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-[13.5px] font-medium transition ${
+              className={`flex items-center gap-3 px-2.5 py-2.5 rounded-xl text-[15px] transition ${
                 isExact('/broadcast')
-                  ? 'bg-white text-[#16191D] shadow-xs border border-[#E7E4DA]'
-                  : 'text-[#4B4F56] hover:bg-black/[0.04]'
+                  ? 'bg-white text-[#0B1628] font-bold shadow-xs border border-[#D1D5DB]'
+                  : 'text-[#1F2937] font-semibold hover:bg-black/[0.05] hover:text-[#111827]'
               }`}
             >
               <span
-                className={`h-6 w-6 rounded-lg flex items-center justify-center shrink-0 ${
-                  isExact('/broadcast') ? 'bg-[#001F3F] text-white' : 'text-[#64686F]'
+                className={`h-7 w-7 rounded-lg flex items-center justify-center shrink-0 ${
+                  isExact('/broadcast') ? 'bg-[#0B1628] text-white' : 'text-[#374151]'
                 }`}
               >
-                <Megaphone className="h-3.5 w-3.5" />
+                <Megaphone className="h-4.5 w-4.5" />
               </span>
               {!collapsed && <span>Broadcast</span>}
             </Link>
@@ -512,18 +512,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <Link
               href="/forms"
               onClick={() => setMobileOpen(false)}
-              className={`flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-[13.5px] font-medium transition ${
+              className={`flex items-center gap-3 px-2.5 py-2.5 rounded-xl text-[15px] transition ${
                 isExact('/forms')
-                  ? 'bg-white text-[#16191D] shadow-xs border border-[#E7E4DA]'
-                  : 'text-[#4B4F56] hover:bg-black/[0.04]'
+                  ? 'bg-white text-[#0B1628] font-bold shadow-xs border border-[#D1D5DB]'
+                  : 'text-[#1F2937] font-semibold hover:bg-black/[0.05] hover:text-[#111827]'
               }`}
             >
               <span
-                className={`h-6 w-6 rounded-lg flex items-center justify-center shrink-0 ${
-                  isExact('/forms') ? 'bg-[#001F3F] text-white' : 'text-[#64686F]'
+                className={`h-7 w-7 rounded-lg flex items-center justify-center shrink-0 ${
+                  isExact('/forms') ? 'bg-[#0B1628] text-white' : 'text-[#374151]'
                 }`}
               >
-                <ClipboardList className="h-3.5 w-3.5" />
+                <ClipboardList className="h-4.5 w-4.5" />
               </span>
               {!collapsed && <span>Forms</span>}
             </Link>
@@ -532,18 +532,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <Link
               href="/affiliates"
               onClick={() => setMobileOpen(false)}
-              className={`flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-[13.5px] font-medium transition ${
+              className={`flex items-center gap-3 px-2.5 py-2.5 rounded-xl text-[15px] transition ${
                 isExact('/affiliates')
-                  ? 'bg-white text-[#16191D] shadow-xs border border-[#E7E4DA]'
-                  : 'text-[#4B4F56] hover:bg-black/[0.04]'
+                  ? 'bg-white text-[#0B1628] font-bold shadow-xs border border-[#D1D5DB]'
+                  : 'text-[#1F2937] font-semibold hover:bg-black/[0.05] hover:text-[#111827]'
               }`}
             >
               <span
-                className={`h-6 w-6 rounded-lg flex items-center justify-center shrink-0 ${
-                  isExact('/affiliates') ? 'bg-[#001F3F] text-white' : 'text-[#64686F]'
+                className={`h-7 w-7 rounded-lg flex items-center justify-center shrink-0 ${
+                  isExact('/affiliates') ? 'bg-[#0B1628] text-white' : 'text-[#374151]'
                 }`}
               >
-                <Handshake className="h-3.5 w-3.5" />
+                <Handshake className="h-4.5 w-4.5" />
               </span>
               {!collapsed && <span>Affiliates</span>}
             </Link>
@@ -552,18 +552,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <Link
               href="/community"
               onClick={() => setMobileOpen(false)}
-              className={`flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-[13.5px] font-medium transition ${
+              className={`flex items-center gap-3 px-2.5 py-2.5 rounded-xl text-[15px] transition ${
                 isExact('/community')
-                  ? 'bg-white text-[#16191D] shadow-xs border border-[#E7E4DA]'
-                  : 'text-[#4B4F56] hover:bg-black/[0.04]'
+                  ? 'bg-white text-[#0B1628] font-bold shadow-xs border border-[#D1D5DB]'
+                  : 'text-[#1F2937] font-semibold hover:bg-black/[0.05] hover:text-[#111827]'
               }`}
             >
               <span
-                className={`h-6 w-6 rounded-lg flex items-center justify-center shrink-0 ${
-                  isExact('/community') ? 'bg-[#001F3F] text-white' : 'text-[#64686F]'
+                className={`h-7 w-7 rounded-lg flex items-center justify-center shrink-0 ${
+                  isExact('/community') ? 'bg-[#0B1628] text-white' : 'text-[#374151]'
                 }`}
               >
-                <MessagesSquare className="h-3.5 w-3.5" />
+                <MessagesSquare className="h-4.5 w-4.5" />
               </span>
               {!collapsed && <span>Community</span>}
             </Link>
@@ -572,18 +572,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <Link
               href="/growth"
               onClick={() => setMobileOpen(false)}
-              className={`flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-[13.5px] font-medium transition ${
+              className={`flex items-center gap-3 px-2.5 py-2.5 rounded-xl text-[15px] transition ${
                 isExact('/growth')
-                  ? 'bg-white text-[#16191D] shadow-xs border border-[#E7E4DA]'
-                  : 'text-[#4B4F56] hover:bg-black/[0.04]'
+                  ? 'bg-white text-[#0B1628] font-bold shadow-xs border border-[#D1D5DB]'
+                  : 'text-[#1F2937] font-semibold hover:bg-black/[0.05] hover:text-[#111827]'
               }`}
             >
               <span
-                className={`h-6 w-6 rounded-lg flex items-center justify-center shrink-0 ${
-                  isExact('/growth') ? 'bg-[#001F3F] text-white' : 'text-[#64686F]'
+                className={`h-7 w-7 rounded-lg flex items-center justify-center shrink-0 ${
+                  isExact('/growth') ? 'bg-[#0B1628] text-white' : 'text-[#374151]'
                 }`}
               >
-                <Tag className="h-3.5 w-3.5" />
+                <Tag className="h-4.5 w-4.5" />
               </span>
               {!collapsed && <span>Coupons &amp; Affiliates</span>}
             </Link>
@@ -592,18 +592,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <Link
               href="/fan-support"
               onClick={() => setMobileOpen(false)}
-              className={`flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-[13.5px] font-medium transition ${
+              className={`flex items-center gap-3 px-2.5 py-2.5 rounded-xl text-[15px] transition ${
                 isExact('/fan-support')
-                  ? 'bg-white text-[#16191D] shadow-xs border border-[#E7E4DA]'
-                  : 'text-[#4B4F56] hover:bg-black/[0.04]'
+                  ? 'bg-white text-[#0B1628] font-bold shadow-xs border border-[#D1D5DB]'
+                  : 'text-[#1F2937] font-semibold hover:bg-black/[0.05] hover:text-[#111827]'
               }`}
             >
               <span
-                className={`h-6 w-6 rounded-lg flex items-center justify-center shrink-0 ${
-                  isExact('/fan-support') ? 'bg-[#001F3F] text-white' : 'text-[#64686F]'
+                className={`h-7 w-7 rounded-lg flex items-center justify-center shrink-0 ${
+                  isExact('/fan-support') ? 'bg-[#0B1628] text-white' : 'text-[#374151]'
                 }`}
               >
-                <Heart className="h-3.5 w-3.5" />
+                <Heart className="h-4.5 w-4.5" />
               </span>
               {!collapsed && <span>Fan Support</span>}
             </Link>
@@ -612,18 +612,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <Link
               href="/referrals"
               onClick={() => setMobileOpen(false)}
-              className={`flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-[13.5px] font-medium transition ${
+              className={`flex items-center gap-3 px-2.5 py-2.5 rounded-xl text-[15px] transition ${
                 isExact('/referrals')
-                  ? 'bg-white text-[#16191D] shadow-xs border border-[#E7E4DA]'
-                  : 'text-[#4B4F56] hover:bg-black/[0.04]'
+                  ? 'bg-white text-[#0B1628] font-bold shadow-xs border border-[#D1D5DB]'
+                  : 'text-[#1F2937] font-semibold hover:bg-black/[0.05] hover:text-[#111827]'
               }`}
             >
               <span
-                className={`h-6 w-6 rounded-lg flex items-center justify-center shrink-0 ${
-                  isExact('/referrals') ? 'bg-[#001F3F] text-white' : 'text-[#64686F]'
+                className={`h-7 w-7 rounded-lg flex items-center justify-center shrink-0 ${
+                  isExact('/referrals') ? 'bg-[#0B1628] text-white' : 'text-[#374151]'
                 }`}
               >
-                <Gift className="h-3.5 w-3.5" />
+                <Gift className="h-4.5 w-4.5" />
               </span>
               {!collapsed && <span>Refer &amp; Earn</span>}
             </Link>
@@ -632,18 +632,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <Link
               href="/milestones"
               onClick={() => setMobileOpen(false)}
-              className={`flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-[13.5px] font-medium transition ${
+              className={`flex items-center gap-3 px-2.5 py-2.5 rounded-xl text-[15px] transition ${
                 isExact('/milestones')
-                  ? 'bg-white text-[#16191D] shadow-xs border border-[#E7E4DA]'
-                  : 'text-[#4B4F56] hover:bg-black/[0.04]'
+                  ? 'bg-white text-[#0B1628] font-bold shadow-xs border border-[#D1D5DB]'
+                  : 'text-[#1F2937] font-semibold hover:bg-black/[0.05] hover:text-[#111827]'
               }`}
             >
               <span
-                className={`h-6 w-6 rounded-lg flex items-center justify-center shrink-0 ${
-                  isExact('/milestones') ? 'bg-[#001F3F] text-white' : 'text-[#64686F]'
+                className={`h-7 w-7 rounded-lg flex items-center justify-center shrink-0 ${
+                  isExact('/milestones') ? 'bg-[#0B1628] text-white' : 'text-[#374151]'
                 }`}
               >
-                <Trophy className="h-3.5 w-3.5" />
+                <Trophy className="h-4.5 w-4.5" />
               </span>
               {!collapsed && <span>Milestones &amp; Plaques</span>}
             </Link>
@@ -652,40 +652,40 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <div>
               <button
                 onClick={() => setStorefrontOpen((o) => !o)}
-                className={`w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-[13.5px] font-medium transition ${
+                className={`w-full flex items-center justify-between px-2.5 py-2.5 rounded-xl text-[15px] transition ${
                   isSection('/storefront')
-                    ? 'text-[#16191D] bg-white/70'
-                    : 'text-[#4B4F56] hover:bg-black/[0.04]'
+                    ? 'text-[#0B1628] font-bold bg-white/80'
+                    : 'text-[#1F2937] font-semibold hover:bg-black/[0.05] hover:text-[#111827]'
                 }`}
               >
-                <span className="flex items-center gap-2.5">
+                <span className="flex items-center gap-3">
                   <span
-                    className={`h-6 w-6 rounded-lg flex items-center justify-center shrink-0 ${
-                      isSection('/storefront') ? 'bg-[#001F3F] text-white' : 'text-[#64686F]'
+                    className={`h-7 w-7 rounded-lg flex items-center justify-center shrink-0 ${
+                      isSection('/storefront') ? 'bg-[#0B1628] text-white' : 'text-[#374151]'
                     }`}
                   >
-                    <Store className="h-3.5 w-3.5" />
+                    <Store className="h-4.5 w-4.5" />
                   </span>
                   {!collapsed && <span>Storefront</span>}
                 </span>
                 {!collapsed &&
                   (storefrontOpen ? (
-                    <ChevronDown className="h-3.5 w-3.5 text-[#8C9098]" />
+                    <ChevronDown className="h-4 w-4 text-[#4B5563]" />
                   ) : (
-                    <ChevronRight className="h-3.5 w-3.5 text-[#8C9098]" />
+                    <ChevronRight className="h-4 w-4 text-[#4B5563]" />
                   ))}
               </button>
               {!collapsed && storefrontOpen && (
-                <div className="mt-1 ml-5 pl-3 border-l border-[#DFDCD1] space-y-0.5">
+                <div className="mt-1 ml-6 pl-3 border-l-2 border-[#D6D3C7] space-y-0.5">
                   {STOREFRONT_SUBNAV.map((item) => (
                     <Link
                       key={item.href}
                       href={item.href}
                       onClick={() => setMobileOpen(false)}
-                      className={`block px-2.5 py-1.5 rounded-lg text-[13px] transition ${
+                      className={`block px-2.5 py-2 rounded-lg text-[14px] transition ${
                         isExact(item.href)
-                          ? 'bg-white text-[#001F3F] font-semibold shadow-2xs'
-                          : 'text-[#64686F] hover:text-[#16191D] hover:bg-black/[0.03]'
+                          ? 'bg-white text-[#0B1628] font-bold shadow-2xs border border-[#E5E7EB]'
+                          : 'text-[#374151] font-medium hover:text-[#111827] hover:bg-black/[0.04]'
                       }`}
                     >
                       {item.label}
@@ -700,7 +700,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         {/* WORKSPACE */}
         <div>
           {!collapsed && (
-            <p className="px-2.5 mb-2 text-[10px] font-semibold tracking-[0.12em] text-[#8C9098] uppercase">
+            <p className="px-2.5 mb-2.5 text-[11.5px] font-bold tracking-[0.1em] text-[#374151] uppercase">
               Workspace
             </p>
           )}
@@ -708,18 +708,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <Link
               href="/connected-tools"
               onClick={() => setMobileOpen(false)}
-              className={`flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-[13.5px] font-medium transition ${
+              className={`flex items-center gap-3 px-2.5 py-2.5 rounded-xl text-[15px] transition ${
                 isExact('/connected-tools')
-                  ? 'bg-white text-[#16191D] shadow-xs border border-[#E7E4DA]'
-                  : 'text-[#4B4F56] hover:bg-black/[0.04]'
+                  ? 'bg-white text-[#0B1628] font-bold shadow-xs border border-[#D1D5DB]'
+                  : 'text-[#1F2937] font-semibold hover:bg-black/[0.05] hover:text-[#111827]'
               }`}
             >
               <span
-                className={`h-6 w-6 rounded-lg flex items-center justify-center shrink-0 ${
-                  isExact('/connected-tools') ? 'bg-[#001F3F] text-white' : 'text-[#64686F]'
+                className={`h-7 w-7 rounded-lg flex items-center justify-center shrink-0 ${
+                  isExact('/connected-tools') ? 'bg-[#0B1628] text-white' : 'text-[#374151]'
                 }`}
               >
-                <Plug className="h-3.5 w-3.5" />
+                <Plug className="h-4.5 w-4.5" />
               </span>
               {!collapsed && <span>Connected Tools</span>}
             </Link>
@@ -727,18 +727,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <Link
               href="/billing"
               onClick={() => setMobileOpen(false)}
-              className={`flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-[13.5px] font-medium transition ${
+              className={`flex items-center gap-3 px-2.5 py-2.5 rounded-xl text-[15px] transition ${
                 isExact('/billing')
-                  ? 'bg-white text-[#16191D] shadow-xs border border-[#E7E4DA]'
-                  : 'text-[#4B4F56] hover:bg-black/[0.04]'
+                  ? 'bg-white text-[#0B1628] font-bold shadow-xs border border-[#D1D5DB]'
+                  : 'text-[#1F2937] font-semibold hover:bg-black/[0.05] hover:text-[#111827]'
               }`}
             >
               <span
-                className={`h-6 w-6 rounded-lg flex items-center justify-center shrink-0 ${
-                  isExact('/billing') ? 'bg-[#001F3F] text-white' : 'text-[#64686F]'
+                className={`h-7 w-7 rounded-lg flex items-center justify-center shrink-0 ${
+                  isExact('/billing') ? 'bg-[#0B1628] text-white' : 'text-[#374151]'
                 }`}
               >
-                <Crown className="h-3.5 w-3.5" />
+                <Crown className="h-4.5 w-4.5" />
               </span>
               {!collapsed && <span>Plan &amp; Billing</span>}
             </Link>
@@ -746,18 +746,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <Link
               href="/settings"
               onClick={() => setMobileOpen(false)}
-              className={`flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-[13.5px] font-medium transition ${
+              className={`flex items-center gap-3 px-2.5 py-2.5 rounded-xl text-[15px] transition ${
                 isExact('/settings')
-                  ? 'bg-white text-[#16191D] shadow-xs border border-[#E7E4DA]'
-                  : 'text-[#4B4F56] hover:bg-black/[0.04]'
+                  ? 'bg-white text-[#0B1628] font-bold shadow-xs border border-[#D1D5DB]'
+                  : 'text-[#1F2937] font-semibold hover:bg-black/[0.05] hover:text-[#111827]'
               }`}
             >
               <span
-                className={`h-6 w-6 rounded-lg flex items-center justify-center shrink-0 ${
-                  isExact('/settings') ? 'bg-[#001F3F] text-white' : 'text-[#64686F]'
+                className={`h-7 w-7 rounded-lg flex items-center justify-center shrink-0 ${
+                  isExact('/settings') ? 'bg-[#0B1628] text-white' : 'text-[#374151]'
                 }`}
               >
-                <Settings className="h-3.5 w-3.5" />
+                <Settings className="h-4.5 w-4.5" />
               </span>
               {!collapsed && <span>Settings</span>}
             </Link>
@@ -765,24 +765,24 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <Link
               href="/roadmap"
               onClick={() => setMobileOpen(false)}
-              className={`flex items-center justify-between px-2.5 py-2 rounded-xl text-[13.5px] font-medium transition ${
+              className={`flex items-center justify-between px-2.5 py-2.5 rounded-xl text-[15px] transition ${
                 isExact('/roadmap')
-                  ? 'bg-white text-[#16191D] shadow-xs border border-[#E7E4DA]'
-                  : 'text-[#4B4F56] hover:bg-black/[0.04]'
+                  ? 'bg-white text-[#0B1628] font-bold shadow-xs border border-[#D1D5DB]'
+                  : 'text-[#1F2937] font-semibold hover:bg-black/[0.05] hover:text-[#111827]'
               }`}
             >
-              <span className="flex items-center gap-2.5">
+              <span className="flex items-center gap-3">
                 <span
-                  className={`h-6 w-6 rounded-lg flex items-center justify-center shrink-0 ${
-                    isExact('/roadmap') ? 'bg-[#001F3F] text-white' : 'text-[#64686F]'
+                  className={`h-7 w-7 rounded-lg flex items-center justify-center shrink-0 ${
+                    isExact('/roadmap') ? 'bg-[#0B1628] text-white' : 'text-[#374151]'
                   }`}
                 >
-                  <Compass className="h-3.5 w-3.5" />
+                  <Compass className="h-4.5 w-4.5" />
                 </span>
                 {!collapsed && <span>Roadmap</span>}
               </span>
               {!collapsed && (
-                <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-[#FDF1E8] text-[#D97736]">
+                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#FDEBD8] text-[#9A3412]">
                   Soon
                 </span>
               )}
@@ -792,41 +792,41 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </nav>
 
       {/* Bottom Launchpad & Logout */}
-      <div className="p-3 border-t border-[#E7E4DA]/70 space-y-2">
+      <div className="p-3 border-t border-[#E7E4DA]/80 space-y-2">
         <a
           href="https://play.google.com/store/apps/details?id=com.kingmindtech.zivanahub"
           target="_blank"
           rel="noopener noreferrer"
-          className="flex items-center justify-between px-3 py-2 rounded-xl bg-[#001F3F] hover:bg-[#0B335C] text-white transition shadow-2xs"
+          className="flex items-center justify-between px-3 py-2.5 rounded-xl bg-[#0B1628] hover:bg-[#001F3F] text-white transition shadow-2xs"
         >
-          <span className="flex items-center gap-2 text-[12px] font-bold">
-            <svg className="h-3.5 w-3.5 text-[#5EEAD4] shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <span className="flex items-center gap-2 text-[13.5px] font-bold">
+            <svg className="h-4 w-4 text-[#5EEAD4] shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
               <path d="M3.609 1.814L13.792 12 3.61 22.186a1.99 1.99 0 0 1-.61-1.436V3.25c0-.56.23-1.067.609-1.436zM15.208 13.416l2.633 2.633-11.21 6.382 8.577-9.015zm3.743-2.13c.73.415.73 1.463 0 1.878l-1.91 1.087-2.838-2.838 2.838-2.838 1.91 1.087v1.624zm-12.32-9.717l11.21 6.382-2.633 2.633-8.577-9.015z" />
             </svg>
             {!collapsed && <span>Get Android App</span>}
           </span>
-          {!collapsed && <ExternalLink className="h-3 w-3 text-[#5EEAD4]" />}
+          {!collapsed && <ExternalLink className="h-3.5 w-3.5 text-[#5EEAD4]" />}
         </a>
 
         <Link
           href="/launchpad"
           onClick={() => setMobileOpen(false)}
-          className={`flex items-center justify-between px-3 py-2.5 rounded-xl bg-white border border-[#E7E4DA] shadow-2xs hover:border-[#001F3F]/40 transition ${
-            isExact('/launchpad') ? 'ring-2 ring-[#001F3F]/20 border-[#001F3F]' : ''
+          className={`flex items-center justify-between px-3 py-2.5 rounded-xl bg-white border border-[#D1D5DB] shadow-2xs hover:border-[#0B1628]/50 transition ${
+            isExact('/launchpad') ? 'ring-2 ring-[#0B1628]/20 border-[#0B1628]' : ''
           }`}
         >
-          <span className="flex items-center gap-2 text-[13px] font-semibold text-[#16191D]">
-            <Sparkles className="h-4 w-4 text-[#001F3F]" />
+          <span className="flex items-center gap-2.5 text-[14px] font-bold text-[#111827]">
+            <Sparkles className="h-4.5 w-4.5 text-[#0B1628]" />
             {!collapsed && <span>Setup Launchpad</span>}
           </span>
-          {!collapsed && <ChevronRight className="h-3.5 w-3.5 text-[#8C9098]" />}
+          {!collapsed && <ChevronRight className="h-4 w-4 text-[#4B5563]" />}
         </Link>
 
         <button
           onClick={handleLogout}
-          className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13px] font-medium text-[#64686F] hover:text-[#16191D] hover:bg-black/[0.04] transition cursor-pointer"
+          className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[14px] font-semibold text-[#374151] hover:text-[#111827] hover:bg-black/[0.05] transition cursor-pointer"
         >
-          <LogOut className="h-4 w-4 shrink-0" />
+          <LogOut className="h-4.5 w-4.5 shrink-0" />
           {!collapsed && <span>Log out</span>}
         </button>
       </div>
@@ -848,7 +848,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* Desktop Sidebar */}
       <aside
         className={`hidden lg:block shrink-0 sticky top-0 h-screen transition-all duration-200 ${
-          collapsed ? 'w-[76px]' : 'w-[248px]'
+          collapsed ? 'w-[76px]' : 'w-[272px]'
         }`}
       >
         {sidebarContent}
@@ -857,7 +857,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* Mobile Drawer */}
       {mobileOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
-          <div className="w-[260px] h-full shadow-2xl">{sidebarContent}</div>
+          <div className="w-[276px] h-full shadow-2xl">{sidebarContent}</div>
           <div
             className="flex-1 bg-black/30 backdrop-blur-xs"
             onClick={() => setMobileOpen(false)}

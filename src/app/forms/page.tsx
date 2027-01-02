@@ -375,11 +375,13 @@ export default function FormsPage() {
         <button
           type="button"
           onClick={() => setView('home')}
-          className="text-xs font-semibold text-[#64686F] hover:text-[#16191D] cursor-pointer"
+          className="text-[13px] font-semibold text-[#374151] hover:text-[#111827] cursor-pointer"
         >
           ← Back to Forms
         </button>
-        <h1 className="text-2xl font-extrabold text-[#16191D]">What&apos;s this form for?</h1>
+        <h1 className="text-[26px] font-bold tracking-tight text-[#111827]">
+          What&apos;s this form for?
+        </h1>
         <div className="space-y-3">
           {PURPOSE_PRESETS.map((p) => {
             const Icon = p.icon;
@@ -388,15 +390,15 @@ export default function FormsPage() {
                 key={p.id}
                 type="button"
                 onClick={() => startFromPreset(p.id)}
-                className="w-full rounded-2xl bg-white border border-[#E7E4DA] hover:border-[#001F3F] px-5 py-4 flex items-center justify-between gap-4 text-left cursor-pointer transition"
+                className="w-full rounded-2xl bg-white border border-[#D1D5DB] hover:border-[#0B1628] px-5 py-4 flex items-center justify-between gap-4 text-left cursor-pointer transition"
               >
                 <div className="flex items-center gap-3.5">
-                  <div className="h-9 w-9 rounded-xl bg-[#F4F3EE] text-[#4B4F56] flex items-center justify-center shrink-0">
+                  <div className="h-9 w-9 rounded-xl bg-[#F3F4F6] text-[#111827] flex items-center justify-center shrink-0">
                     <Icon className="h-4.5 w-4.5" />
                   </div>
-                  <span className="text-sm font-semibold text-[#16191D]">{p.label}</span>
+                  <span className="text-[14px] font-semibold text-[#111827]">{p.label}</span>
                 </div>
-                <ChevronRight className="h-4 w-4 text-[#8C9098]" />
+                <ChevronRight className="h-4 w-4 text-[#4B5563]" />
               </button>
             );
           })}
@@ -553,9 +555,9 @@ export default function FormsPage() {
                     </div>
 
                     {field.type === 'phone' ? (
-                      <div className="h-10 rounded-xl border border-[#E7E4DA] bg-white px-3 flex items-center gap-2 text-xs text-[#8C9098]">
-                        <span className="font-semibold text-[#16191D]">🇳🇬 +234</span>
-                        <span className="h-4 w-px bg-[#E7E4DA]" />
+                      <div className="h-10 rounded-xl border border-[#CBD5E1] bg-white px-3 flex items-center gap-2 text-xs text-[#4B5563]">
+                        <span className="font-semibold text-[#111827]">NG +234</span>
+                        <span className="h-4 w-px bg-[#D1D5DB]" />
                         <span>{field.placeholder || 'Phone number'}</span>
                       </div>
                     ) : field.type === 'long_text' ? (
@@ -745,21 +747,16 @@ export default function FormsPage() {
 
   /* ==================== VIEW 1: FORMS HOME / EMPTY STATE ==================== */
   return (
-    <div className="space-y-6 w-full max-w-5xl">
+    <div className="space-y-6 w-full max-w-6xl">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="ed-serif text-[28px] sm:text-[32px] font-extrabold tracking-tight text-[#0B1628] leading-[1.12]">
-            Forms
-          </h1>
-          <p className="text-[13.5px] text-[#475569] mt-1">
-            Collect sign-ups, waitlists, applications, and feedback — every respondent is automatically added to your Contacts.
-          </p>
-        </div>
+        <h1 className="text-[28px] sm:text-[32px] font-bold tracking-tight text-[#111827] leading-[1.12]">
+          Forms
+        </h1>
         {forms.length > 0 && (
           <button
             type="button"
             onClick={() => setView('purpose')}
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#001F3F] hover:bg-[#00152B] text-white text-xs font-semibold cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#0B1628] hover:bg-[#001F3F] text-white text-[13px] font-semibold cursor-pointer transition"
           >
             <Plus className="h-4 w-4" />
             Create form
@@ -768,28 +765,30 @@ export default function FormsPage() {
       </div>
 
       {loading ? (
-        <div className="py-16 text-center text-xs text-[#64686F]">Loading forms...</div>
+        <div className="py-16 text-center text-[14px] text-[#4B5563]">Loading forms...</div>
       ) : forms.length === 0 ? (
-        /* Hero Empty State matching screenshot 1 */
-        <div className="rounded-3xl bg-white border border-[#E7E4DA] p-8 sm:p-12 grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
-          <div className="space-y-5">
-            <div className="space-y-2">
-              <h2 className="text-2xl font-extrabold text-[#16191D]">Ask people anything</h2>
-              <p className="text-sm text-[#64686F] leading-relaxed">
+        /* Hero Empty State matching Forms Reference */
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center pt-4 pb-8">
+          <div className="lg:col-span-5 space-y-6">
+            <div className="space-y-3">
+              <h2 className="text-[26px] sm:text-[28px] font-bold tracking-tight text-[#111827] leading-[1.18]">
+                Ask people anything
+              </h2>
+              <p className="text-[15px] text-[#374151] leading-relaxed">
                 Use a form for sign-ups, applications or feedback. Everyone who fills it in is
                 automatically added to your contacts.
               </p>
             </div>
-            <ul className="space-y-2.5 text-xs font-medium text-[#374151]">
+            <ul className="space-y-3 text-[14px] font-medium text-[#1F2937]">
               {[
-                'Auto-creates a dedicated list in Contacts',
+                'Supports conditional logic',
                 'Closes automatically on a set date and time',
-                'Response limits for exclusive classes & waitlists',
-                'Automatic confirmation emails sent to sign-ups',
-                'Embeds on your website or shares by direct link',
+                'Response limits',
+                'Automatic confirmation messages',
+                'Embeds on your website, or shares by link and QR code',
               ].map((item) => (
-                <li key={item} className="flex items-center gap-2.5">
-                  <Check className="h-4 w-4 text-[#0D9488] shrink-0" />
+                <li key={item} className="flex items-start gap-3">
+                  <Check className="h-4 w-4 text-[#0F766E] shrink-0 mt-0.5" strokeWidth={2.5} />
                   <span>{item}</span>
                 </li>
               ))}
@@ -797,56 +796,103 @@ export default function FormsPage() {
             <button
               type="button"
               onClick={() => setView('purpose')}
-              className="px-5 py-2.5 rounded-xl bg-[#001F3F] hover:bg-[#00152B] text-white text-xs font-semibold cursor-pointer"
+              className="px-5 py-2.5 rounded-xl bg-[#0B1628] hover:bg-[#001F3F] text-white text-[14px] font-semibold cursor-pointer transition"
             >
               Create form
             </button>
           </div>
 
-          {/* Visual Preview Card */}
-          <div className="rounded-2xl bg-gradient-to-br from-[#EDF2F8] via-[#FAF8F3] to-[#E7F5EE] border border-[#E7E4DA] p-6 space-y-4">
-            <div className="rounded-2xl bg-white shadow-md border border-[#E7E4DA] p-5 space-y-3">
-              <p className="text-sm font-bold text-[#16191D]">Book a free masterclass</p>
-              <p className="text-xs text-[#64686F]">Have you launched a digital product before?</p>
-              <div className="space-y-2">
-                <div className="rounded-xl border border-[#E7E4DA] px-3.5 py-2.5 text-xs text-[#4B4F56] flex items-center gap-2">
-                  <span className="h-3.5 w-3.5 rounded-full border border-[#CBD5E1]" />
-                  Yes, I already sell online
+          {/* Right Lifestyle Photo + Floating Conditional Form Preview */}
+          <div className="lg:col-span-7">
+            <div className="relative rounded-[28px] overflow-hidden shadow-[0_18px_46px_rgba(11,22,40,0.12)] aspect-[4/3] min-h-[380px] sm:min-h-[430px] w-full bg-[#EFECE6]">
+              <img
+                src="/images/forms-hero-preview.webp"
+                alt="Smiling creator sitting on a studio mat"
+                className="absolute inset-0 w-full h-full object-cover object-center"
+              />
+              {/* Subtle left vignette so overlaid cards pop cleanly */}
+              <div className="absolute inset-0 bg-gradient-to-r from-black/10 via-transparent to-transparent pointer-events-none" />
+
+              {/* Curved Connector SVG from Question 1 to Follow-up Question 2 */}
+              <svg
+                className="hidden sm:block absolute left-0 top-0 w-full h-full pointer-events-none z-10"
+                viewBox="0 0 600 450"
+                preserveAspectRatio="none"
+                aria-hidden="true"
+              >
+                <path
+                  d="M 50 188 L 32 188 Q 22 188 22 198 L 22 308 Q 22 318 32 318 L 72 318"
+                  fill="none"
+                  stroke="#0B1628"
+                  strokeWidth="1.75"
+                  strokeOpacity="0.65"
+                />
+                <circle cx="72" cy="318" r="3" fill="#0F766E" />
+              </svg>
+
+              {/* Floating Card 1: Primary Question */}
+              <div className="absolute top-[7%] left-[4%] sm:left-[6%] z-20 w-[72%] sm:w-[55%] max-w-[300px] rounded-2xl bg-white shadow-[0_16px_40px_rgba(11,22,40,0.18)] border border-black/5 p-4 sm:p-5 space-y-2.5">
+                <div>
+                  <p className="text-[16px] sm:text-[18px] font-bold text-[#111827] leading-snug">
+                    Book a trial class
+                  </p>
+                  <p className="text-[12px] sm:text-[13px] font-medium text-[#374151] mt-1">
+                    Have you done pilates before?
+                  </p>
                 </div>
-                <div className="rounded-xl border border-[#0D9488] bg-[#E7F5EE]/60 px-3.5 py-2.5 text-xs font-semibold text-[#0B1628] flex items-center gap-2">
-                  <span className="h-3.5 w-3.5 rounded-full border-4 border-[#0D9488] bg-white" />
-                  No, this is my first time
+                <div className="space-y-2 pt-0.5">
+                  <div className="rounded-xl border border-[#D1D5DB] bg-white px-3 py-2.5 text-[12.5px] font-medium text-[#1F2937] flex items-center gap-2.5">
+                    <span className="h-4 w-4 rounded-full border-[1.5px] border-[#9CA3AF] shrink-0" />
+                    <span>Yes, for a while</span>
+                  </div>
+                  <div className="rounded-xl border-[1.5px] border-[#0F766E] bg-[#ECFDF5]/70 px-3 py-2.5 text-[12.5px] font-semibold text-[#111827] flex items-center gap-2.5">
+                    <span className="h-4 w-4 rounded-full border-[5px] border-[#0F766E] bg-white shrink-0" />
+                    <span>No, this is my first time</span>
+                  </div>
                 </div>
               </div>
-            </div>
-            <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-[#001F3F] text-white text-[11px] font-semibold">
-              <Clock className="h-3.5 w-3.5 text-[#14B8A6]" />
-              Closes automatically when full
+
+              {/* Floating Card 2: Conditional Follow-up */}
+              <div className="absolute bottom-[17%] left-[10%] sm:left-[12%] z-20 w-[72%] sm:w-[54%] max-w-[295px] rounded-2xl bg-white shadow-[0_16px_40px_rgba(11,22,40,0.18)] border border-black/5 p-4 space-y-2">
+                <p className="text-[12.5px] font-semibold text-[#111827]">
+                  Anything I should know first?
+                </p>
+                <div className="rounded-lg border-[1.5px] border-[#0F766E] bg-white px-3 py-2 text-[12.5px] font-medium text-[#111827] flex items-center">
+                  <span>My left knee gets sore</span>
+                  <span className="inline-block w-[1.5px] h-4 bg-[#111827] ml-0.5" />
+                </div>
+              </div>
+
+              {/* Bottom Dark Pill */}
+              <div className="absolute bottom-[5%] left-[4%] sm:left-[6%] z-20 inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-[#111827]/85 backdrop-blur-sm text-white text-[12px] font-semibold shadow-lg">
+                <Clock className="h-3.5 w-3.5 text-white" />
+                <span>Closes Fri, 8 Jan, 6:00 pm</span>
+              </div>
             </div>
           </div>
         </div>
       ) : (
-        <div className="rounded-2xl bg-white border border-[#E7E4DA] divide-y divide-[#F0EDE5]">
+        <div className="rounded-2xl bg-white border border-[#D1D5DB] divide-y divide-[#E5E7EB]">
           {forms.map((f) => (
             <div
               key={f.id}
-              className="p-5 flex flex-wrap items-center justify-between gap-4 hover:bg-[#FAF9F6] transition"
+              className="p-5 flex flex-wrap items-center justify-between gap-4 hover:bg-[#F9FAFB] transition"
             >
               <div className="min-w-0 space-y-1">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <h3 className="text-sm font-bold text-[#16191D]">{f.title}</h3>
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#E7F5EE] text-[#147A52]">
+                  <h3 className="text-[15px] font-bold text-[#111827]">{f.title}</h3>
+                  <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#ECFDF5] text-[#065F46] border border-[#A7F3D0]">
                     {f.responsesCount} response{f.responsesCount === 1 ? '' : 's'}
                   </span>
                 </div>
-                <p className="text-xs font-mono text-[#64686F] truncate">{f.publicUrl}</p>
+                <p className="text-[12.5px] font-mono text-[#374151] truncate">{f.publicUrl}</p>
               </div>
 
               <div className="flex items-center gap-2 flex-wrap">
                 <button
                   type="button"
                   onClick={() => openResponses(f)}
-                  className="px-3 py-1.5 rounded-lg bg-[#EDF2F8] text-[#001F3F] text-xs font-semibold hover:bg-[#E1EBF5] cursor-pointer"
+                  className="px-3 py-1.5 rounded-lg bg-[#EFF6FF] border border-[#BFDBFE] text-[#0B1628] text-xs font-semibold hover:bg-[#DBEAFE] cursor-pointer"
                 >
                   Responses
                 </button>
@@ -856,7 +902,7 @@ export default function FormsPage() {
                     navigator.clipboard?.writeText(f.publicUrl);
                     notify('Form link copied!');
                   }}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-[#E7E4DA] text-xs font-semibold text-[#16191D] hover:bg-white cursor-pointer"
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-[#CBD5E1] text-xs font-semibold text-[#111827] hover:bg-[#F3F4F6] cursor-pointer"
                 >
                   <Copy className="h-3.5 w-3.5" />
                   Copy link
@@ -869,7 +915,7 @@ export default function FormsPage() {
                     );
                     notify('Embed iframe code copied!');
                   }}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-[#E7E4DA] text-xs font-semibold text-[#16191D] hover:bg-white cursor-pointer"
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-[#CBD5E1] text-xs font-semibold text-[#111827] hover:bg-[#F3F4F6] cursor-pointer"
                 >
                   <Code2 className="h-3.5 w-3.5" />
                   Embed
@@ -878,7 +924,7 @@ export default function FormsPage() {
                   href={f.publicUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="p-1.5 rounded-lg border border-[#E7E4DA] text-[#4B4F56] hover:bg-white"
+                  className="p-1.5 rounded-lg border border-[#CBD5E1] text-[#374151] hover:bg-[#F3F4F6]"
                   title="Open live form"
                 >
                   <ExternalLink className="h-3.5 w-3.5" />
@@ -886,14 +932,14 @@ export default function FormsPage() {
                 <button
                   type="button"
                   onClick={() => openEditorForForm(f)}
-                  className="px-3 py-1.5 rounded-lg border border-[#E7E4DA] text-xs font-semibold text-[#16191D] hover:bg-white cursor-pointer"
+                  className="px-3 py-1.5 rounded-lg border border-[#CBD5E1] text-xs font-semibold text-[#111827] hover:bg-[#F3F4F6] cursor-pointer"
                 >
                   Edit
                 </button>
                 <button
                   type="button"
                   onClick={() => handleDeleteForm(f.id)}
-                  className="p-1.5 rounded-lg text-[#B91C1C] hover:bg-[#FCE8E6] cursor-pointer"
+                  className="p-1.5 rounded-lg text-[#B91C1C] hover:bg-[#FEE2E2] cursor-pointer"
                 >
                   <Trash2 className="h-4 w-4" />
                 </button>
