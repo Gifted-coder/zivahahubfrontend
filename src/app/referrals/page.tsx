@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
-import { Check, Copy, Download, Gift, Share2, Trophy, X } from 'lucide-react';
+import { Check, Copy, Download, Gift, Share2, X } from 'lucide-react';
 import { apiFetch, formatMoney } from '@/lib/api';
 import { useApp } from '@/components/AppContext';
 
@@ -13,7 +13,6 @@ interface ReferralData {
   bonusPerCreatorNgn: number;
   referredCount: number;
   totalEarnedNgn: number;
-  leaderboard?: Array<{ handle: string; name: string; referredCount: number }>;
   referred: {
     id: string;
     fullName: string;
@@ -35,8 +34,7 @@ interface PromoPoster {
   accentText: string;
   headline: string;
   subline: string;
-  badgeText: string;
-  caption: (url: string, studio: string) => string;
+  caption: (url: string) => string;
 }
 
 const PROMO_POSTERS: PromoPoster[] = [
@@ -49,7 +47,6 @@ const PROMO_POSTERS: PromoPoster[] = [
     accentText: '#FFFFFF',
     headline: 'My online store\nis opening soon.',
     subline: 'Opening soon',
-    badgeText: 'Storefront launch',
     caption: (url) =>
       `I've got the store. Now to decide what goes in it.\n\nWhat would you buy from me? Tell me in the comments.\n\nAnd if you've been putting yours off, open it with me: ${url}\n\nI earn a reward when you join on ZivanaHub.`,
   },
@@ -62,7 +59,6 @@ const PROMO_POSTERS: PromoPoster[] = [
     accentText: '#FFFFFF',
     headline: 'DAY 1\nof selling my own work.',
     subline: "Who's starting with me?",
-    badgeText: 'Day 1',
     caption: (url) =>
       `Day 1 of turning my knowledge into digital products on ZivanaHub.\n\nWho else is launching their store this month?\n\nStart yours free here: ${url}`,
   },
@@ -75,7 +71,6 @@ const PROMO_POSTERS: PromoPoster[] = [
     accentText: '#FFFFFF',
     headline: "Keep selling even\nwhen you're offline.",
     subline: 'Instant checkout & delivery 24/7',
-    badgeText: '24/7 Storefront',
     caption: (url) =>
       `Your digital products should keep earning even while you sleep.\n\nI run my store, courses, and payouts on ZivanaHub.\n\nLaunch yours in 2 minutes: ${url}`,
   },
@@ -88,7 +83,6 @@ const PROMO_POSTERS: PromoPoster[] = [
     accentText: '#111827',
     headline: 'GET PAID FOR BEING\nGOOD AT WHAT YOU DO.',
     subline: 'Ebooks · Courses · Templates · Coaching',
-    badgeText: 'Monetize your skill',
     caption: (url) =>
       `Stop giving away everything for free when people will happily pay for a clear system.\n\nPackage your skills on ZivanaHub and get paid straight to your bank: ${url}`,
   },
@@ -101,7 +95,6 @@ export default function ReferralsPage() {
   const [activePoster, setActivePoster] = useState<PromoPoster | null>(null);
   const [posterFormat, setPosterFormat] = useState<'post' | 'story'>('post');
   const [captionDraft, setCaptionDraft] = useState('');
-  const [howItWorksOpen, setHowItWorksOpen] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -151,7 +144,7 @@ export default function ReferralsPage() {
   const openPosterModal = (poster: PromoPoster) => {
     setActivePoster(poster);
     setPosterFormat('post');
-    setCaptionDraft(poster.caption(shareReferralUrl || 'https://zivanahub.com/signup', studioName));
+    setCaptionDraft(poster.caption(shareReferralUrl || 'https://zivanahub.com/signup'));
   };
 
   const downloadPosterImage = (poster: PromoPoster) => {
@@ -163,18 +156,15 @@ export default function ReferralsPage() {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    // Background
     ctx.fillStyle = poster.bg;
     ctx.fillRect(0, 0, w, h);
 
-    // Top brand tag
     ctx.fillStyle = poster.textColor;
     ctx.globalAlpha = 0.85;
     ctx.font = 'bold 34px system-ui, sans-serif';
     ctx.fillText('↗ ZivanaHub', 84, 120);
     ctx.globalAlpha = 1;
 
-    // Headline lines
     const lines = poster.headline.split('\n');
     ctx.fillStyle = poster.textColor;
     ctx.font = '900 84px system-ui, sans-serif';
@@ -184,7 +174,6 @@ export default function ReferralsPage() {
       y += 102;
     }
 
-    // Center badge card
     const cardY = y + 60;
     ctx.fillStyle = poster.accentBg;
     ctx.beginPath();
@@ -199,7 +188,6 @@ export default function ReferralsPage() {
     ctx.fillText(poster.subline, 134, cardY + 158);
     ctx.globalAlpha = 1;
 
-    // Bottom creator footer strip
     const footY = h - 180;
     ctx.fillStyle = poster.textColor;
     ctx.font = 'bold 36px system-ui, sans-serif';
@@ -218,131 +206,107 @@ export default function ReferralsPage() {
   };
 
   return (
-    <div className="w-full max-w-5xl space-y-8">
-      {/* Page Title */}
-      <div>
+    <div className="w-full space-y-8">
+      {/* Header Row (Original Design) */}
+      <div className="pb-5 border-b border-[#E7E4DA]">
         <h1 className="ed-serif text-[28px] sm:text-[32px] font-extrabold tracking-tight text-[#0B1628] leading-[1.12]">
-          Refer and earn
+          Refer &amp; <span className="ed-dash-accent">Earn.</span>
         </h1>
+        <p className="text-[13.5px] text-[#475569] mt-1">
+          Invite other creators to launch on ZivanaHub and earn{' '}
+          <strong className="text-[#0B1628]">
+            {formatMoney(data?.bonusPerCreatorNgn || 1500, 'NGN')}
+          </strong>{' '}
+          for every creator who joins with your link.
+        </p>
       </div>
 
-      {/* Hero Referral Banner (matching Screenshot 1) */}
-      <div className="rounded-3xl bg-gradient-to-br from-[#001F3F] via-[#062E4E] to-[#0D5C56] text-white p-7 sm:p-9 relative overflow-hidden">
-        <div className="max-w-xl space-y-4 relative z-10">
-          <div className="space-y-1.5">
-            <h2 className="text-2xl sm:text-3xl font-extrabold leading-tight">
-              Refer a creator and earn{' '}
-              {formatMoney(data?.bonusPerCreatorNgn || 1500, 'NGN')} per signup
-            </h2>
-            <p className="text-xs sm:text-sm text-white/80">
-              Share your link with fellow creators launching on ZivanaHub.{' '}
-              <button
-                type="button"
-                onClick={() => setHowItWorksOpen((v) => !v)}
-                className="underline font-semibold text-white cursor-pointer"
-              >
-                How it works
-              </button>
+      {/* Flat 3-Column Summary Strip (Original Design) */}
+      <div className="rounded-2xl bg-white border border-[#E7E4DA] grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#EFECE4]">
+        <div className="p-5">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
+            Referred Creators
+          </p>
+          <p className="text-2xl font-bold font-mono text-[#0B1628] mt-1">
+            {data?.referredCount ?? 0}
+          </p>
+          <p className="text-xs text-[#475569] mt-0.5">Active studios invited</p>
+        </div>
+
+        <div className="p-5">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
+            Bonus Per Creator
+          </p>
+          <p className="text-2xl font-bold font-mono text-[#0B1628] mt-1">
+            {formatMoney(data?.bonusPerCreatorNgn || 1500, 'NGN')}
+          </p>
+          <p className="text-xs text-[#475569] mt-0.5">Credited per qualified signup</p>
+        </div>
+
+        <div className="p-5">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
+            Total Referral Rewards
+          </p>
+          <p className="text-2xl font-bold font-mono text-[#0D9488] mt-1">
+            {formatMoney(data?.totalEarnedNgn || 0, 'NGN')}
+          </p>
+          <p className="text-xs text-[#475569] mt-0.5">Settled to your payout balance</p>
+        </div>
+      </div>
+
+      {/* Clean Personal Referral Link Card (Original Design) */}
+      <div className="rounded-2xl bg-white border border-[#E7E4DA] p-6 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="text-sm font-bold text-[#0B1628]">Your Personal Referral Link</h2>
+            <p className="text-xs text-[#475569] mt-0.5">
+              Share on WhatsApp, X, YouTube, or your newsletter to track signups automatically.
             </p>
           </div>
-
-          {howItWorksOpen && (
-            <div className="rounded-xl bg-white/10 border border-white/15 p-3.5 text-xs text-white/90 space-y-1">
-              <p>1. Copy your personal link or download one of the Ready-to-Post graphics below.</p>
-              <p>2. When a creator signs up with your link, they are tracked automatically.</p>
-              <p>
-                3. You earn {formatMoney(data?.bonusPerCreatorNgn || 1500, 'NGN')} credited toward
-                your ZivanaHub referral rewards!
-              </p>
-            </div>
+          {data?.code && (
+            <span className="px-2.5 py-1 rounded-md bg-[#F2F0EA] border border-[#E5E2D9] font-mono text-xs font-bold text-[#0B1628]">
+              Code: {data.code}
+            </span>
           )}
+        </div>
 
-          {/* White Pill Link Bar */}
-          <div className="flex items-center gap-2 rounded-2xl bg-white p-1.5 pl-4 max-w-lg shadow-md">
-            <input
-              type="text"
-              readOnly
-              value={shareReferralUrl || 'Loading...'}
-              className="flex-1 bg-transparent font-mono text-xs text-[#16191D] focus:outline-none truncate"
-            />
+        <div className="flex flex-col md:flex-row gap-2.5">
+          <input
+            type="text"
+            readOnly
+            value={shareReferralUrl || 'Loading...'}
+            className="flex-1 h-10 px-3.5 rounded-lg bg-[#FAF9F6] border border-[#DFDCD1] font-mono text-xs text-[#0B1628] font-medium focus:outline-none"
+          />
+          <div className="flex flex-wrap gap-2 shrink-0">
             <button
               type="button"
               onClick={copyLink}
-              className="h-9 px-4 rounded-xl bg-[#001F3F] hover:bg-[#00152B] text-white text-xs font-semibold inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
+              className="h-10 px-4 rounded-lg bg-[#0B1628] hover:bg-[#162642] text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer transition"
             >
               {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-              {copied ? 'Copied' : 'Copy link'}
+              {copied ? 'Copied' : 'Copy Referral Link'}
             </button>
-          </div>
-
-          {shareReferralUrl && (
-            <div className="flex items-center gap-4 text-xs text-white/80 pt-1">
-              <span>
-                Referred: <strong className="text-white">{data?.referredCount ?? 0}</strong>
-              </span>
-              <span>·</span>
-              <span>
-                Earned:{' '}
-                <strong className="text-[#5EEAD4]">
-                  {formatMoney(data?.totalEarnedNgn || 0, 'NGN')}
-                </strong>
-              </span>
+            {shareReferralUrl && (
               <a
                 href={`https://wa.me/?text=${encodeURIComponent(
                   `Launch your digital product storefront on ZivanaHub for free using my invite link: ${shareReferralUrl}`,
                 )}`}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1 underline font-semibold text-white ml-auto sm:ml-2"
+                className="h-10 px-3.5 rounded-lg bg-white hover:bg-[#FAF9F6] border border-[#D8D4C8] text-[#0B1628] text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition"
               >
-                <Share2 className="h-3.5 w-3.5" /> Share on WhatsApp
+                <Share2 className="h-3.5 w-3.5" /> WhatsApp
               </a>
-            </div>
-          )}
+            )}
+          </div>
         </div>
       </div>
 
-      {/* Leaderboard Strip */}
-      <div className="space-y-3">
-        <div className="flex items-center justify-between">
-          <h2 className="text-sm font-bold text-[#16191D]">Leaderboard</h2>
-          <span className="text-xs text-[#64686F]">Creators referred</span>
-        </div>
-
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-          {(data?.leaderboard && data.leaderboard.length > 0
-            ? data.leaderboard
-            : [
-                {
-                  handle: data?.code || 'you',
-                  name: studioName,
-                  referredCount: data?.referredCount || 0,
-                },
-              ]
-          ).map((entry, idx) => (
-            <div
-              key={`${entry.handle}-${idx}`}
-              className="rounded-2xl bg-white border border-[#E7E4DA] px-4 py-3 flex items-center gap-3"
-            >
-              <div className="h-9 w-9 rounded-full bg-[#EDF2F8] text-[#001F3F] text-xs font-extrabold flex items-center justify-center shrink-0">
-                {idx === 0 ? <Trophy className="h-4 w-4 text-[#D97736]" /> : entry.name.slice(0, 2).toUpperCase()}
-              </div>
-              <div className="min-w-0">
-                <p className="text-xs font-bold text-[#16191D] truncate">{entry.name}</p>
-                <p className="text-[11px] text-[#64686F]">
-                  {entry.referredCount} creator{entry.referredCount === 1 ? '' : 's'}
-                </p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* Ready to Post Social Graphics (Screenshots 1 & 2) */}
+      {/* Ready to Post Social Graphics */}
       <div className="space-y-3">
         <div>
-          <h2 className="text-sm font-bold text-[#16191D]">Ready to post</h2>
-          <p className="text-xs text-[#64686F]">Your link is already in each one.</p>
+          <h2 className="text-sm font-bold text-[#0B1628]">Ready to post</h2>
+          <p className="text-xs text-[#64748B]">Your link is already in each one.</p>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -394,7 +358,7 @@ export default function ReferralsPage() {
         </div>
       </div>
 
-      {/* Referred Creators Table */}
+      {/* High-Contrast Referred Creators Table (Original Design) */}
       <div className="rounded-2xl bg-white border border-[#E7E4DA] overflow-hidden">
         <div className="px-6 py-4 border-b border-[#EFECE4] flex items-center justify-between">
           <h2 className="text-sm font-bold text-[#0B1628]">Creators You Referred</h2>
@@ -441,7 +405,7 @@ export default function ReferralsPage() {
         )}
       </div>
 
-      {/* ==================== MODAL: POST / STORY CAPTION + DOWNLOAD (Screenshot 3) ==================== */}
+      {/* Post / Story Caption + Download Modal */}
       {activePoster && (
         <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
           <div className="w-full max-w-2xl rounded-2xl bg-white border border-[#E7E4DA] shadow-xl p-6 space-y-5">
@@ -457,7 +421,6 @@ export default function ReferralsPage() {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
-              {/* Left Graphic Preview */}
               <div className="md:col-span-5">
                 <div
                   className={`rounded-2xl p-5 flex flex-col justify-between shadow-sm ${
@@ -499,7 +462,6 @@ export default function ReferralsPage() {
                 </div>
               </div>
 
-              {/* Right Post/Story Toggle + Caption + Actions */}
               <div className="md:col-span-7 space-y-4">
                 <div className="inline-flex p-1 rounded-xl bg-[#F4F3EE] text-xs font-semibold">
                   {(['post', 'story'] as const).map((fmt) => (
