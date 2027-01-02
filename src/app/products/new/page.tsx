@@ -221,6 +221,59 @@ export default function NewProductPage() {
     });
   };
 
+  const wrapDescSelection = (before: string, after: string, fallback: string) => {
+    const el = fullDescRef.current;
+    if (!el) {
+      setForm((prev) => ({ ...prev, description: `${prev.description}${before}${fallback}${after}` }));
+      return;
+    }
+    const start = el.selectionStart ?? form.description.length;
+    const end = el.selectionEnd ?? form.description.length;
+    const selected = form.description.slice(start, end);
+    const inner = selected || fallback;
+    let replacement: string;
+    let selStart: number;
+    let selEnd: number;
+    if (selected && selected.startsWith(before) && selected.endsWith(after) && selected.length > before.length + after.length) {
+      // Toggle off if already wrapped
+      replacement = selected.slice(before.length, selected.length - after.length);
+      selStart = start;
+      selEnd = start + replacement.length;
+    } else {
+      replacement = `${before}${inner}${after}`;
+      selStart = start + before.length;
+      selEnd = selStart + inner.length;
+    }
+    const next = form.description.slice(0, start) + replacement + form.description.slice(end);
+    setForm((prev) => ({ ...prev, description: next }));
+    requestAnimationFrame(() => {
+      el.focus();
+      el.setSelectionRange(selStart, selEnd);
+    });
+  };
+
+  const prefixDescLines = (ordered: boolean) => {
+    const el = fullDescRef.current;
+    if (!el) return;
+    const start = el.selectionStart ?? form.description.length;
+    const end = el.selectionEnd ?? form.description.length;
+    const selected = form.description.slice(start, end);
+    if (!selected.trim()) {
+      insertDescSnippet(ordered ? '\n1. First item\n2. Second item' : '\n- Bullet point\n- Bullet point');
+      return;
+    }
+    const formatted = selected
+      .split('\n')
+      .map((line, i) => (ordered ? `${i + 1}. ${line.replace(/^\d+\.\s*/, '')}` : `- ${line.replace(/^[-•*]\s*/, '')}`))
+      .join('\n');
+    const next = form.description.slice(0, start) + formatted + form.description.slice(end);
+    setForm((prev) => ({ ...prev, description: next }));
+    requestAnimationFrame(() => {
+      el.focus();
+      el.setSelectionRange(start, start + formatted.length);
+    });
+  };
+
   const applyDescriptionOutline = () => {
     const outline =
       form.format === 'Physical Goods'
@@ -1274,7 +1327,8 @@ export default function NewProductPage() {
                 <span className="h-4 w-px bg-[#E2DFD5] mx-1" />
                 <button
                   type="button"
-                  onClick={() => insertDescSnippet('**bold text**')}
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={() => wrapDescSelection('**', '**', 'bold text')}
                   className="p-1.5 rounded-lg hover:bg-[#ECE9E0] cursor-pointer"
                   title="Bold"
                 >
@@ -1282,7 +1336,8 @@ export default function NewProductPage() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => insertDescSnippet('*italic text*')}
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={() => wrapDescSelection('*', '*', 'italic text')}
                   className="p-1.5 rounded-lg hover:bg-[#ECE9E0] cursor-pointer"
                   title="Italic"
                 >
@@ -1291,7 +1346,8 @@ export default function NewProductPage() {
                 <span className="h-4 w-px bg-[#E2DFD5] mx-1" />
                 <button
                   type="button"
-                  onClick={() => insertDescSnippet('\n- Bullet point\n- Bullet point')}
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={() => prefixDescLines(false)}
                   className="p-1.5 rounded-lg hover:bg-[#ECE9E0] cursor-pointer"
                   title="Bullet list"
                 >
@@ -1299,7 +1355,8 @@ export default function NewProductPage() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => insertDescSnippet('\n1. First item\n2. Second item')}
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={() => prefixDescLines(true)}
                   className="p-1.5 rounded-lg hover:bg-[#ECE9E0] cursor-pointer"
                   title="Numbered list"
                 >
@@ -1452,7 +1509,7 @@ export default function NewProductPage() {
                     )}
                   </div>
                   <span className="inline-flex items-center gap-1 px-4 py-2 rounded-full bg-[#001F3F] text-white text-[11px] font-bold">
-                    Buy Now <ArrowRight className="h-3 w-3" />
+                    {isFree ? 'Get Free' : 'Buy Now'} <ArrowRight className="h-3 w-3" />
                   </span>
                 </div>
               </div>
