@@ -14,6 +14,7 @@ import {
   Megaphone,
   ClipboardList,
   Handshake,
+  MessagesSquare,
   Plug,
   Crown,
   Settings,
@@ -90,6 +91,7 @@ function getBreadcrumbs(pathname: string): string[] {
   if (pathname === '/sales-pages') return ['Storefront', 'Sales Pages'];
   if (pathname === '/growth') return ['Coupons & Affiliates'];
   if (pathname === '/affiliates') return ['Affiliates'];
+  if (pathname === '/community') return ['Community'];
   if (pathname === '/fan-support') return ['Fan Support'];
   if (pathname === '/referrals') return ['Refer & Earn'];
   if (pathname === '/milestones') return ['Milestones & Plaques'];
@@ -133,6 +135,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     '/sales-pages',
     '/growth',
     '/affiliates',
+    '/community',
     '/fan-support',
     '/referrals',
     '/milestones',
@@ -545,6 +548,26 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               {!collapsed && <span>Affiliates</span>}
             </Link>
 
+            {/* Community */}
+            <Link
+              href="/community"
+              onClick={() => setMobileOpen(false)}
+              className={`flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-[13.5px] font-medium transition ${
+                isExact('/community')
+                  ? 'bg-white text-[#16191D] shadow-xs border border-[#E7E4DA]'
+                  : 'text-[#4B4F56] hover:bg-black/[0.04]'
+              }`}
+            >
+              <span
+                className={`h-6 w-6 rounded-lg flex items-center justify-center shrink-0 ${
+                  isExact('/community') ? 'bg-[#001F3F] text-white' : 'text-[#64686F]'
+                }`}
+              >
+                <MessagesSquare className="h-3.5 w-3.5" />
+              </span>
+              {!collapsed && <span>Community</span>}
+            </Link>
+
             {/* Coupons & Affiliates */}
             <Link
               href="/growth"
@@ -810,8 +833,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     </div>
   );
 
+  const isWhiteCanvas =
+    pathname === '/forms' ||
+    pathname.startsWith('/forms/') ||
+    pathname === '/broadcast' ||
+    pathname.startsWith('/broadcast/');
+
   return (
-    <div className="min-h-screen flex bg-[#F7F6F2] text-[#16191D]">
+    <div
+      className={`min-h-screen flex text-[#111827] ${
+        isWhiteCanvas ? 'bg-white' : 'bg-[#F7F6F2] text-[#16191D]'
+      }`}
+    >
       {/* Desktop Sidebar */}
       <aside
         className={`hidden lg:block shrink-0 sticky top-0 h-screen transition-all duration-200 ${
@@ -835,7 +868,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Top Bar */}
-        <header className="sticky top-0 z-30 h-16 bg-[#F7F6F2]/90 backdrop-blur-md border-b border-[#E7E4DA]/70 px-4 lg:px-8 flex items-center justify-between gap-4">
+        <header
+          className={`sticky top-0 z-30 h-16 backdrop-blur-md border-b px-4 lg:px-8 flex items-center justify-between gap-4 ${
+            isWhiteCanvas
+              ? 'bg-white/95 border-[#E5E7EB]'
+              : 'bg-[#F7F6F2]/90 border-[#E7E4DA]/70'
+          }`}
+        >
           {/* Left: Mobile trigger + Breadcrumbs */}
           <div className="flex items-center gap-3 min-w-0">
             <button
