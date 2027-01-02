@@ -102,6 +102,8 @@ export default function StorefrontCustomizerPage() {
   const [saving, setSaving] = useState(false);
   const [uploadingLogo, setUploadingLogo] = useState(false);
   const [uploadingHero, setUploadingHero] = useState(false);
+  const [dragOverLogo, setDragOverLogo] = useState(false);
+  const [dragOverHero, setDragOverHero] = useState(false);
   const [previewDevice, setPreviewDevice] = useState<'desktop' | 'mobile'>('desktop');
   const [fullscreenPreview, setFullscreenPreview] = useState(false);
   const [config, setConfig] = useState<StorefrontConfig>({
@@ -547,7 +549,24 @@ export default function StorefrontCustomizerPage() {
               {/* Store Logo Upload */}
               <div className="space-y-2">
                 <label className="block text-xs font-semibold text-[#16191D]">Store Logo</label>
-                <div className="flex items-center gap-3 p-3 rounded-2xl bg-[#FAF9F6] border border-[#E7E4DA]">
+                <div
+                  onDragOver={(e) => {
+                    e.preventDefault();
+                    setDragOverLogo(true);
+                  }}
+                  onDragLeave={() => setDragOverLogo(false)}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    setDragOverLogo(false);
+                    const f = e.dataTransfer.files?.[0];
+                    if (f && f.type.startsWith('image/')) uploadBrandImage(f, 'logo');
+                  }}
+                  className={`flex items-center gap-3 p-3 rounded-2xl border-2 transition ${
+                    dragOverLogo
+                      ? 'border-[#0D9488] bg-[#E6F8F5]'
+                      : 'bg-[#FAF9F6] border-[#E7E4DA] border-dashed'
+                  }`}
+                >
                   {config.storeLogoUrl ? (
                     <img
                       src={resolveAssetUrl(config.storeLogoUrl) || ''}
@@ -565,7 +584,11 @@ export default function StorefrontCustomizerPage() {
                   <div className="flex-1 min-w-0 flex items-center gap-2">
                     <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-[#DFDCD1] hover:border-[#001F3F]/40 text-[11px] font-semibold text-[#16191D] cursor-pointer">
                       <UploadCloud className="h-3.5 w-3.5" />
-                      {uploadingLogo ? 'Uploading...' : 'Upload logo'}
+                      {uploadingLogo
+                        ? 'Uploading...'
+                        : dragOverLogo
+                          ? 'Drop logo here'
+                          : 'Upload or drop logo'}
                       <input
                         type="file"
                         accept="image/png,image/jpeg,image/webp"
@@ -595,7 +618,22 @@ export default function StorefrontCustomizerPage() {
                   Hero Banner Image
                 </label>
                 {config.storeHeroImageUrl ? (
-                  <div className="relative h-[74px] rounded-2xl overflow-hidden border border-[#E7E4DA] group">
+                  <div
+                    onDragOver={(e) => {
+                      e.preventDefault();
+                      setDragOverHero(true);
+                    }}
+                    onDragLeave={() => setDragOverHero(false)}
+                    onDrop={(e) => {
+                      e.preventDefault();
+                      setDragOverHero(false);
+                      const f = e.dataTransfer.files?.[0];
+                      if (f && f.type.startsWith('image/')) uploadBrandImage(f, 'hero');
+                    }}
+                    className={`relative h-[74px] rounded-2xl overflow-hidden border-2 group transition ${
+                      dragOverHero ? 'border-[#0D9488]' : 'border-[#E7E4DA]'
+                    }`}
+                  >
                     <img
                       src={resolveAssetUrl(config.storeHeroImageUrl) || ''}
                       alt="Hero banner"
@@ -610,9 +648,30 @@ export default function StorefrontCustomizerPage() {
                     </button>
                   </div>
                 ) : (
-                  <label className="flex items-center justify-center gap-2 h-[74px] rounded-2xl border-2 border-dashed border-[#D8D4C8] bg-[#FAF9F6] hover:border-[#001F3F]/50 text-xs font-semibold text-[#4B4F56] cursor-pointer transition">
+                  <label
+                    onDragOver={(e) => {
+                      e.preventDefault();
+                      setDragOverHero(true);
+                    }}
+                    onDragLeave={() => setDragOverHero(false)}
+                    onDrop={(e) => {
+                      e.preventDefault();
+                      setDragOverHero(false);
+                      const f = e.dataTransfer.files?.[0];
+                      if (f && f.type.startsWith('image/')) uploadBrandImage(f, 'hero');
+                    }}
+                    className={`flex items-center justify-center gap-2 h-[74px] rounded-2xl border-2 border-dashed text-xs font-semibold cursor-pointer transition ${
+                      dragOverHero
+                        ? 'border-[#0D9488] bg-[#E6F8F5] text-[#0F766E]'
+                        : 'border-[#D8D4C8] bg-[#FAF9F6] hover:border-[#001F3F]/50 text-[#4B4F56]'
+                    }`}
+                  >
                     <ImageIcon className="h-4 w-4 text-[#001F3F]" />
-                    {uploadingHero ? 'Uploading banner...' : 'Upload Hero Image (16:9)'}
+                    {uploadingHero
+                      ? 'Uploading banner...'
+                      : dragOverHero
+                        ? 'Drop Hero Image here'
+                        : 'Click or drop Hero Image (16:9)'}
                     <input
                       type="file"
                       accept="image/png,image/jpeg,image/webp"
