@@ -136,9 +136,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     setSalesOpen(pathname === '/sales' || pathname.startsWith('/sales/'));
     setStorefrontOpen(
       pathname === '/storefront' ||
-        pathname.startsWith('/storefront/') ||
-        pathname === '/sales-pages' ||
-        pathname.startsWith('/sales-pages/'),
+      pathname.startsWith('/storefront/') ||
+      pathname === '/sales-pages' ||
+      pathname.startsWith('/sales-pages/'),
     );
   }, [pathname]);
   const [collapsed, setCollapsed] = useState(false);
@@ -297,14 +297,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         .then((res) => {
           if (res?.fullName) setCreator(res);
         })
-        .catch(() => {});
+        .catch(() => { });
     };
     fetchProfile();
     apiFetch<{ name: string }>('/plans/me')
       .then((res) => {
         if (res?.name) setPlanName(res.name);
       })
-      .catch(() => {});
+      .catch(() => { });
     window.addEventListener('zivanahub:profile-updated', fetchProfile);
     return () => window.removeEventListener('zivanahub:profile-updated', fetchProfile);
   }, [mounted, pathname, isPublicRoute, router]);
@@ -428,11 +428,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 key={href}
                 href={href}
                 onClick={() => setMobileOpen(false)}
-                className={`relative flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl text-[14.5px] transition ${
-                  active
-                    ? 'bg-[#E5EBF2] text-[#0B1628] font-bold'
-                    : 'text-[#374151] font-medium hover:bg-black/[0.04] hover:text-[#111827]'
-                }`}
+                className={`relative flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl text-[14.5px] transition ${active
+                  ? 'bg-[#E5EBF2] text-[#0B1628] font-bold'
+                  : 'text-[#374151] font-medium hover:bg-black/[0.04] hover:text-[#111827]'
+                  }`}
               >
                 {active && (
                   <span
@@ -442,9 +441,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 )}
                 <span className="flex items-center gap-2.5 min-w-0">
                   <span
-                    className={`h-7 w-7 rounded-lg flex items-center justify-center shrink-0 transition ${
-                      active ? 'bg-[#0B1628] text-white' : 'text-[#4B5563]'
-                    }`}
+                    className={`h-7 w-7 rounded-lg flex items-center justify-center shrink-0 transition ${active ? 'bg-[#0B1628] text-white' : 'text-[#4B5563]'
+                      }`}
                   >
                     <Icon className="h-[18px] w-[18px]" />
                   </span>
@@ -474,11 +472,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <button
                   type="button"
                   onClick={toggle}
-                  className={`relative w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-[14.5px] transition cursor-pointer ${
-                    active
-                      ? 'bg-[#E8E6DF] text-[#0B1628] font-bold'
-                      : 'text-[#374151] font-medium hover:bg-black/[0.04] hover:text-[#111827]'
-                  }`}
+                  className={`relative w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-[14.5px] transition cursor-pointer ${active
+                    ? 'bg-[#E8E6DF] text-[#0B1628] font-bold'
+                    : 'text-[#374151] font-medium hover:bg-black/[0.04] hover:text-[#111827]'
+                    }`}
                 >
                   {active && (
                     <span
@@ -488,9 +485,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   )}
                   <span className="flex items-center gap-2.5 min-w-0">
                     <span
-                      className={`h-7 w-7 rounded-lg flex items-center justify-center shrink-0 transition ${
-                        active ? 'bg-[#0B1628] text-white' : 'text-[#4B5563]'
-                      }`}
+                      className={`h-7 w-7 rounded-lg flex items-center justify-center shrink-0 transition ${active ? 'bg-[#0B1628] text-white' : 'text-[#4B5563]'
+                        }`}
                     >
                       <Icon className="h-[18px] w-[18px]" />
                     </span>
@@ -514,9 +510,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                           {/* Vertical trunk line */}
                           <span
                             aria-hidden="true"
-                            className={`absolute left-0 top-0 w-[1.5px] bg-[#D4D0C5] ${
-                              isLast ? 'h-1/2' : 'bottom-0'
-                            }`}
+                            className={`absolute left-0 top-0 w-[1.5px] bg-[#D4D0C5] ${isLast ? 'h-1/2' : 'bottom-0'
+                              }`}
                           />
                           {/* Curved elbow connector */}
                           <span
@@ -526,11 +521,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                           <Link
                             href={item.href}
                             onClick={() => setMobileOpen(false)}
-                            className={`flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg text-[13.5px] transition ${
-                              subActive
-                                ? 'bg-[#E5EBF2] text-[#0B1628] font-semibold'
-                                : 'text-[#4B5563] font-normal hover:text-[#111827] hover:bg-black/[0.03]'
-                            }`}
+                            className={`flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg text-[13.5px] transition ${subActive
+                              ? 'bg-[#E5EBF2] text-[#0B1628] font-semibold'
+                              : 'text-[#4B5563] font-normal hover:text-[#111827] hover:bg-black/[0.03]'
+                              }`}
                           >
                             <span className="truncate">{item.label}</span>
                             {subActive && (
@@ -631,11 +625,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     ref={helpBtnRef}
                     type="button"
                     onClick={toggleHelpPopover}
-                    className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-[14px] font-medium transition cursor-pointer ${
-                      helpOpen
-                        ? 'bg-white text-[#0B1628] font-semibold shadow-xs border border-[#E5E2D8]'
-                        : 'text-[#374151] hover:bg-black/[0.04] hover:text-[#111827]'
-                    }`}
+                    className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-[14px] font-medium transition cursor-pointer ${helpOpen
+                      ? 'bg-white text-[#0B1628] font-semibold shadow-xs border border-[#E5E2D8]'
+                      : 'text-[#374151] hover:bg-black/[0.04] hover:text-[#111827]'
+                      }`}
                   >
                     <HelpCircle className="h-4 w-4 shrink-0 text-[#4B5563]" />
                     {!collapsed && <span>Help</span>}
@@ -670,9 +663,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <Link
           href="/launchpad"
           onClick={() => setMobileOpen(false)}
-          className={`flex items-center justify-between px-3 py-2.5 rounded-xl bg-white border border-[#E5E2D8] hover:border-[#0B1628]/35 transition ${
-            isExact('/launchpad') ? 'bg-[#E5EBF2] border-[#0B1628]/30' : ''
-          }`}
+          className={`flex items-center justify-between px-3 py-2.5 rounded-xl bg-white border border-[#E5E2D8] hover:border-[#0B1628]/35 transition ${isExact('/launchpad') ? 'bg-[#E5EBF2] border-[#0B1628]/30' : ''
+            }`}
         >
           <span className="flex items-center gap-2.5 text-[13.5px] font-semibold text-[#111827]">
             <Sparkles className="h-4 w-4 text-[#0B1628]" />
@@ -712,15 +704,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div
-      className={`min-h-screen flex text-[#111827] ${
-        isWhiteCanvas ? 'bg-white' : 'bg-[#F7F6F2] text-[#16191D]'
-      }`}
+      className={`min-h-screen flex text-[#111827] ${isWhiteCanvas ? 'bg-white' : 'bg-[#F7F6F2] text-[#16191D]'
+        }`}
     >
       {/* Desktop Sidebar */}
       <aside
-        className={`hidden lg:block shrink-0 sticky top-0 h-screen transition-all duration-200 ${
-          collapsed ? 'w-[76px]' : 'w-[272px]'
-        }`}
+        className={`hidden lg:block shrink-0 sticky top-0 h-screen transition-all duration-200 ${collapsed ? 'w-[76px]' : 'w-[272px]'
+          }`}
       >
         {sidebarContent}
       </aside>
@@ -740,11 +730,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <div className="flex-1 flex flex-col min-w-0">
         {/* Top Bar */}
         <header
-          className={`sticky top-0 z-30 h-16 backdrop-blur-md border-b px-4 lg:px-8 flex items-center justify-between gap-4 ${
-            isWhiteCanvas
-              ? 'bg-white/95 border-[#E5E7EB]'
-              : 'bg-[#F7F6F2]/90 border-[#E7E4DA]/70'
-          }`}
+          className={`sticky top-0 z-30 h-16 backdrop-blur-md border-b px-4 lg:px-8 flex items-center justify-between gap-4 ${isWhiteCanvas
+            ? 'bg-white/95 border-[#E5E7EB]'
+            : 'bg-[#F7F6F2]/90 border-[#E7E4DA]/70'
+            }`}
         >
           {/* Left: Mobile trigger + Breadcrumbs */}
           <div className="flex items-center gap-3 min-w-0">
@@ -923,11 +912,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <button
                 type="button"
                 onClick={() => setTicketTab('new')}
-                className={`pb-2.5 text-xs font-bold border-b-2 cursor-pointer ${
-                  ticketTab === 'new'
-                    ? 'border-[#001F3F] text-[#001F3F]'
-                    : 'border-transparent text-[#64686F]'
-                }`}
+                className={`pb-2.5 text-xs font-bold border-b-2 cursor-pointer ${ticketTab === 'new'
+                  ? 'border-[#001F3F] text-[#001F3F]'
+                  : 'border-transparent text-[#64686F]'
+                  }`}
               >
                 New support ticket
               </button>
@@ -937,11 +925,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   setTicketTab('history');
                   loadMyTickets();
                 }}
-                className={`pb-2.5 text-xs font-bold border-b-2 cursor-pointer flex items-center gap-1.5 ${
-                  ticketTab === 'history'
-                    ? 'border-[#001F3F] text-[#001F3F]'
-                    : 'border-transparent text-[#64686F]'
-                }`}
+                className={`pb-2.5 text-xs font-bold border-b-2 cursor-pointer flex items-center gap-1.5 ${ticketTab === 'history'
+                  ? 'border-[#001F3F] text-[#001F3F]'
+                  : 'border-transparent text-[#64686F]'
+                  }`}
               >
                 My tickets
                 {myTickets.length > 0 && (
@@ -1045,13 +1032,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                             </p>
                           </div>
                           <span
-                            className={`px-2 py-0.5 rounded-full text-[10px] font-bold capitalize shrink-0 ${
-                              t.status === 'resolved'
-                                ? 'bg-[#E7F5EE] text-[#147A52]'
-                                : t.status === 'replied'
+                            className={`px-2 py-0.5 rounded-full text-[10px] font-bold capitalize shrink-0 ${t.status === 'resolved'
+                              ? 'bg-[#E7F5EE] text-[#147A52]'
+                              : t.status === 'replied'
                                 ? 'bg-[#EDF2F8] text-[#001F3F]'
                                 : 'bg-[#FEF4E6] text-[#B86A11]'
-                            }`}
+                              }`}
                           >
                             {t.status}
                           </span>
@@ -1062,11 +1048,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                             {t.messages.map((m) => (
                               <div
                                 key={m.id}
-                                className={`rounded-xl px-3.5 py-2.5 text-xs leading-relaxed ${
-                                  m.sender === 'admin'
-                                    ? 'bg-[#EDF2F8] border border-[#D4DFEC] text-[#0B1628]'
-                                    : 'bg-[#FAF9F6] border border-[#ECE9E0] text-[#334155]'
-                                }`}
+                                className={`rounded-xl px-3.5 py-2.5 text-xs leading-relaxed ${m.sender === 'admin'
+                                  ? 'bg-[#EDF2F8] border border-[#D4DFEC] text-[#0B1628]'
+                                  : 'bg-[#FAF9F6] border border-[#ECE9E0] text-[#334155]'
+                                  }`}
                               >
                                 <p className="text-[10px] font-bold uppercase text-[#64686F] mb-1">
                                   {m.sender === 'admin' ? 'ZivanaHub Admin' : 'You'}
