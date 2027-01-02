@@ -826,7 +826,7 @@ export default function PublicStorefrontPage() {
                     {detailProduct.title}
                   </h1>
                   <p className="mt-2.5 text-sm sm:text-[15px] text-[#525D73]">
-                    {detailProduct.category} &middot; Instant {detailProduct.deliveryType}
+                    {detailProduct.category} &middot; {detailProduct.deliveryType}
                   </p>
                 </div>
 
@@ -842,47 +842,64 @@ export default function PublicStorefrontPage() {
                   )}
                 </div>
 
-                {/* Quantity Stepper + Add to Cart Pill */}
+                {/* Quantity Stepper (Paid only) + Action Pill */}
                 <div className="space-y-2.5">
                   <div className="flex items-center gap-3">
-                    <div className="inline-flex items-center rounded-full bg-white border border-[#E2D9C6] h-12 px-2">
-                      <button
-                        type="button"
-                        aria-label="Decrease quantity"
-                        onClick={() => setDetailQty((q) => Math.max(1, q - 1))}
-                        className="h-8 w-8 rounded-full hover:bg-[#FAF8F3] flex items-center justify-center text-[#141D38] cursor-pointer bg-transparent border-0"
-                      >
-                        <Minus className="h-3.5 w-3.5" />
-                      </button>
-                      <span className="w-8 text-center text-sm font-extrabold font-mono text-[#141D38]">
-                        {detailQty}
-                      </span>
-                      <button
-                        type="button"
-                        aria-label="Increase quantity"
-                        onClick={() => setDetailQty((q) => Math.min(20, q + 1))}
-                        className="h-8 w-8 rounded-full hover:bg-[#FAF8F3] flex items-center justify-center text-[#141D38] cursor-pointer bg-transparent border-0"
-                      >
-                        <Plus className="h-3.5 w-3.5" />
-                      </button>
-                    </div>
+                    {detailProduct.price > 0 && (
+                      <div className="inline-flex items-center rounded-full bg-white border border-[#E2D9C6] h-12 px-2">
+                        <button
+                          type="button"
+                          aria-label="Decrease quantity"
+                          onClick={() => setDetailQty((q) => Math.max(1, q - 1))}
+                          className="h-8 w-8 rounded-full hover:bg-[#FAF8F3] flex items-center justify-center text-[#141D38] cursor-pointer bg-transparent border-0"
+                        >
+                          <Minus className="h-3.5 w-3.5" />
+                        </button>
+                        <span className="w-8 text-center text-sm font-extrabold font-mono text-[#141D38]">
+                          {detailQty}
+                        </span>
+                        <button
+                          type="button"
+                          aria-label="Increase quantity"
+                          onClick={() => setDetailQty((q) => Math.min(20, q + 1))}
+                          className="h-8 w-8 rounded-full hover:bg-[#FAF8F3] flex items-center justify-center text-[#141D38] cursor-pointer bg-transparent border-0"
+                        >
+                          <Plus className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    )}
 
                     <button
                       type="button"
-                      onClick={() => addToCart(detailProduct, detailQty)}
+                      onClick={() => {
+                        if (detailProduct.price <= 0) {
+                          setCart([{ product: detailProduct, qty: 1 }]);
+                          setConfirmedOrder(null);
+                          setDrawerStep('checkout');
+                          setDrawerOpen(true);
+                        } else {
+                          addToCart(detailProduct, detailQty);
+                        }
+                      }}
                       className="flex-1 h-12 px-6 rounded-full text-white text-sm font-extrabold inline-flex items-center justify-center gap-2 shadow-md hover:opacity-95 transition cursor-pointer border-0"
                       style={{ backgroundColor: accentColor }}
                     >
-                      <ShoppingBag className="h-4 w-4" />
+                      {detailProduct.price <= 0 ? (
+                        <Download className="h-4 w-4" />
+                      ) : (
+                        <ShoppingBag className="h-4 w-4" />
+                      )}
                       {detailProduct.price <= 0
-                        ? 'Get it free'
+                        ? 'Get it free — Download / Read Online'
                         : `Add to cart · ${formatMoney(detailProduct.price * detailQty, currency)}`}
                     </button>
                   </div>
 
                   <p className="inline-flex items-center gap-1.5 text-[11.5px] text-[#6E768A]">
                     <Lock className="h-3 w-3" />
-                    Secure checkout by ZivanaHub &middot; Instant delivery after checkout
+                    {detailProduct.price <= 0
+                      ? 'Free instant access · Download PDF or read online immediately'
+                      : 'Secure checkout by ZivanaHub · Instant delivery after checkout'}
                   </p>
                 </div>
 
@@ -1746,51 +1763,57 @@ export default function PublicStorefrontPage() {
                         <option value="United States">United States</option>
                       </select>
                     </div>
-                    <div>
-                      <label className="block text-xs font-bold text-[#141D38] mb-1">
-                        Payment method
-                      </label>
-                      <select
-                        value={paymentMethod}
-                        onChange={(e) => setPaymentMethod(e.target.value as any)}
-                        className="w-full h-11 px-3 rounded-xl bg-[#FAF8F3] border border-[#DFDCD1] text-xs font-semibold focus:outline-none focus:border-[#001F3F]"
-                      >
-                        <option value="Card">Debit / Credit Card</option>
-                        <option value="Bank Transfer">Bank Transfer</option>
-                        <option value="USSD">USSD</option>
-                        <option value="PayPal">PayPal</option>
-                      </select>
-                    </div>
+                    {checkoutTotal > 0 && (
+                      <div>
+                        <label className="block text-xs font-bold text-[#141D38] mb-1">
+                          Payment method
+                        </label>
+                        <select
+                          value={paymentMethod}
+                          onChange={(e) => setPaymentMethod(e.target.value as any)}
+                          className="w-full h-11 px-3 rounded-xl bg-[#FAF8F3] border border-[#DFDCD1] text-xs font-semibold focus:outline-none focus:border-[#001F3F]"
+                        >
+                          <option value="Card">Debit / Credit Card</option>
+                          <option value="Bank Transfer">Bank Transfer</option>
+                          <option value="USSD">USSD</option>
+                          <option value="PayPal">PayPal</option>
+                        </select>
+                      </div>
+                    )}
                   </div>
                 </div>
 
                 <div className="pt-4 border-t border-[#EFEAE0] space-y-2.5">
-                  <div className="flex items-center justify-between text-xs text-[#64748B]">
-                    <span>Subtotal</span>
-                    <span className="font-mono font-semibold text-[#141D38]">
-                      {formatMoney(preFeeTotal, currency)}
-                    </span>
-                  </div>
-                  {buyerFeeAmt > 0 && (
-                    <div className="flex items-center justify-between text-xs text-[#64748B]">
-                      <span>Platform fee (5%)</span>
-                      <span className="font-mono font-semibold text-[#141D38]">
-                        +{formatMoney(buyerFeeAmt, currency)}
-                      </span>
-                    </div>
-                  )}
-                  {processingFeeAmt > 0 && (
-                    <div className="flex items-center justify-between text-xs text-[#64748B]">
-                      <span>Processing fee</span>
-                      <span className="font-mono font-semibold text-[#141D38]">
-                        +{formatMoney(processingFeeAmt, currency)}
-                      </span>
-                    </div>
+                  {checkoutTotal > 0 && (
+                    <>
+                      <div className="flex items-center justify-between text-xs text-[#64748B]">
+                        <span>Subtotal</span>
+                        <span className="font-mono font-semibold text-[#141D38]">
+                          {formatMoney(preFeeTotal, currency)}
+                        </span>
+                      </div>
+                      {buyerFeeAmt > 0 && (
+                        <div className="flex items-center justify-between text-xs text-[#64748B]">
+                          <span>Platform fee (5%)</span>
+                          <span className="font-mono font-semibold text-[#141D38]">
+                            +{formatMoney(buyerFeeAmt, currency)}
+                          </span>
+                        </div>
+                      )}
+                      {processingFeeAmt > 0 && (
+                        <div className="flex items-center justify-between text-xs text-[#64748B]">
+                          <span>Processing fee</span>
+                          <span className="font-mono font-semibold text-[#141D38]">
+                            +{formatMoney(processingFeeAmt, currency)}
+                          </span>
+                        </div>
+                      )}
+                    </>
                   )}
                   <div className="flex items-center justify-between text-sm pt-1.5 border-t border-[#EFEAE0]">
                     <span className="text-[#525D73] font-semibold">Total due</span>
                     <b className="text-xl font-extrabold font-mono text-[#141D38]">
-                      {formatMoney(checkoutTotal, currency)}
+                      {checkoutTotal <= 0 ? 'Free' : formatMoney(checkoutTotal, currency)}
                     </b>
                   </div>
                   <button
@@ -1799,15 +1822,23 @@ export default function PublicStorefrontPage() {
                     className="w-full h-12 rounded-full text-white text-sm font-extrabold inline-flex items-center justify-center gap-2 shadow-md hover:opacity-95 transition cursor-pointer disabled:opacity-60 border-0"
                     style={{ backgroundColor: accentColor }}
                   >
-                    <Lock className="h-4 w-4 text-[#F5C542]" />
+                    {checkoutTotal <= 0 ? (
+                      <Download className="h-4 w-4 text-[#F5C542]" />
+                    ) : (
+                      <Lock className="h-4 w-4 text-[#F5C542]" />
+                    )}
                     {processing
-                      ? 'Confirming order...'
-                      : `Pay ${formatMoney(checkoutTotal, currency)}`}
+                      ? 'Unlocking access...'
+                      : checkoutTotal <= 0
+                        ? 'Unlock Free Download & Reader'
+                        : `Pay ${formatMoney(checkoutTotal, currency)}`}
                   </button>
                   <p className="text-[11px] text-center text-[#8C9098]">
-                    {data.paystackLive
-                      ? `Secured by ${data.activePaymentGateway === 'bachs' ? 'Bachs' : 'Paystack'} live checkout · Instant fulfilment`
-                      : 'Demo checkout — instant verified fulfilment'}
+                    {checkoutTotal <= 0
+                      ? 'No card required · Instant download & online reader'
+                      : data.paystackLive
+                        ? `Secured by ${data.activePaymentGateway === 'bachs' ? 'Bachs' : 'Paystack'} live checkout · Instant fulfilment`
+                        : 'Demo checkout — instant verified fulfilment'}
                   </p>
                 </div>
               </form>
@@ -1835,28 +1866,35 @@ export default function PublicStorefrontPage() {
                   {confirmedOrder.items.map((item, idx) => (
                     <div
                       key={`${item.title}-${idx}`}
-                      className="px-4 py-3.5 flex items-center justify-between gap-3"
+                      className="px-4 py-3.5 space-y-2.5"
                     >
-                      <div className="min-w-0">
+                      <div className="flex items-center justify-between gap-3">
                         <p className="text-sm font-bold text-[#141D38] truncate">{item.title}</p>
-                        <div className="flex items-center gap-3 mt-0.5">
-                          <span className="text-xs text-[#64748B]">Qty {item.qty}</span>
-                          {item.accessUrl && (
-                            <a
-                              href={item.accessUrl}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="inline-flex items-center gap-1 text-xs font-bold hover:underline"
-                              style={{ color: accentColor }}
-                            >
-                              <Download className="h-3 w-3" /> Access
-                            </a>
-                          )}
-                        </div>
+                        <b className="text-sm font-extrabold font-mono text-[#141D38] shrink-0">
+                          {item.lineTotal <= 0 ? 'Free' : formatMoney(item.lineTotal, currency)}
+                        </b>
                       </div>
-                      <b className="text-sm font-extrabold font-mono text-[#141D38] shrink-0">
-                        {formatMoney(item.lineTotal, currency)}
-                      </b>
+                      {item.accessUrl && (
+                        <div className="flex flex-wrap items-center gap-2">
+                          <a
+                            href={item.accessUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-white text-xs font-bold shadow-xs hover:opacity-95 transition"
+                            style={{ backgroundColor: accentColor }}
+                          >
+                            <Download className="h-3.5 w-3.5" /> Download PDF
+                          </a>
+                          <a
+                            href={`${item.accessUrl}${item.accessUrl.includes('?') ? '&' : '?'}inline=1`}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white border border-[#DFDCD1] hover:border-[#001F3F] text-xs font-bold text-[#141D38] transition"
+                          >
+                            Read Online →
+                          </a>
+                        </div>
+                      )}
                     </div>
                   ))}
                 </div>

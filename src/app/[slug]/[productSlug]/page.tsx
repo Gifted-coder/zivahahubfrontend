@@ -517,12 +517,24 @@ export default function ProductDetailPage() {
                     </p>
                   )}
                   {accessUrl && (
-                    <a
-                      href={accessUrl}
-                      className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#0B1628] text-white text-xs font-bold"
-                    >
-                      Access your product <ArrowRight className="h-3.5 w-3.5" />
-                    </a>
+                    <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
+                      <a
+                        href={accessUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#0B1628] text-white text-xs font-bold"
+                      >
+                        Download PDF <ArrowRight className="h-3.5 w-3.5" />
+                      </a>
+                      <a
+                        href={`${accessUrl}${accessUrl.includes('?') ? '&' : '?'}inline=1`}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-white border border-[#DFDCD1] hover:border-[#0B1628] text-[#0B1628] text-xs font-bold"
+                      >
+                        Read Online →
+                      </a>
+                    </div>
                   )}
                 </div>
               ) : (
