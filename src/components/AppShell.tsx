@@ -16,6 +16,7 @@ import {
   Handshake,
   MessagesSquare,
   GraduationCap,
+  BookOpen,
   Plug,
   Crown,
   Settings,
@@ -96,6 +97,7 @@ function getBreadcrumbs(pathname: string): string[] {
   if (pathname === '/courses') return ['Courses'];
   if (pathname === '/fan-support') return ['Fan Support'];
   if (pathname === '/referrals') return ['Refer & Earn'];
+  if (pathname === '/learning') return ['Learn'];
   if (pathname === '/milestones') return ['Milestones & Plaques'];
   if (pathname === '/connected-tools') return ['Workspace', 'Connected Tools'];
   if (pathname === '/billing') return ['Workspace', 'Plan & Billing'];
@@ -141,6 +143,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     '/courses',
     '/fan-support',
     '/referrals',
+    '/learning',
     '/milestones',
     '/connected-tools',
     '/billing',
@@ -649,6 +652,26 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <Gift className="h-4.5 w-4.5" />
               </span>
               {!collapsed && <span>Refer &amp; Earn</span>}
+            </Link>
+
+            {/* Learn */}
+            <Link
+              href="/learning"
+              onClick={() => setMobileOpen(false)}
+              className={`flex items-center gap-3 px-2.5 py-2.5 rounded-xl text-[15px] transition ${
+                isExact('/learning')
+                  ? 'bg-white text-[#0B1628] font-bold shadow-xs border border-[#D1D5DB]'
+                  : 'text-[#1F2937] font-semibold hover:bg-black/[0.05] hover:text-[#111827]'
+              }`}
+            >
+              <span
+                className={`h-7 w-7 rounded-lg flex items-center justify-center shrink-0 ${
+                  isExact('/learning') ? 'bg-[#0B1628] text-white' : 'text-[#374151]'
+                }`}
+              >
+                <BookOpen className="h-4.5 w-4.5" />
+              </span>
+              {!collapsed && <span>Learn</span>}
             </Link>
 
             {/* Milestones & Plaques */}
