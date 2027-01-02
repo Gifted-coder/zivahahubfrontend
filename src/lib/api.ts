@@ -40,6 +40,38 @@ export function formatCompactMoney(amount: number, currency: CurrencyCode = 'NGN
   return `${symbol}${formatted}`;
 }
 
+export function estimateGatewayFee(
+  baseAmount: number,
+  currency: CurrencyCode = 'NGN',
+  gateway: 'paystack' | 'bachs' = 'paystack',
+): { gatewayFee: number; totalDue: number } {
+  if (!Number.isFinite(baseAmount) || baseAmount <= 0) {
+    return { gatewayFee: 0, totalDue: 0 };
+  }
+  const curr = String(currency || 'NGN').toUpperCase();
+  let total = baseAmount;
+  if (gateway === 'bachs' || curr !== 'NGN') {
+    if (curr === 'NGN') {
+      const uncapped = Math.ceil((baseAmount / (1 - 0.015)) * 100) / 100;
+      total = uncapped - baseAmount > 2000 ? Number((baseAmount + 2000).toFixed(2)) : uncapped;
+    } else if (curr === 'GHS' || curr === 'KES') {
+      total = Math.ceil((baseAmount / (1 - 0.02)) * 100) / 100;
+    } else {
+      total = Math.ceil(((baseAmount + 0.4) / (1 - 0.05)) * 100) / 100;
+    }
+  } else {
+    // Paystack NGN local pricing: 1.5% under ₦2,500; 1.5% + ₦100 from ₦2,500+ (cap ₦2,000)
+    total = Math.ceil((baseAmount / (1 - 0.015)) * 100) / 100;
+    if (total >= 2500) {
+      const withFlat = Math.ceil(((baseAmount + 100) / (1 - 0.015)) * 100) / 100;
+      total = withFlat - baseAmount > 2000 ? Number((baseAmount + 2000).toFixed(2)) : withFlat;
+    }
+  }
+  const totalDue = Number(total.toFixed(2));
+  const gatewayFee = Number((totalDue - baseAmount).toFixed(2));
+  return { gatewayFee, totalDue };
+}
+
 export function getAuthToken(): string | null {
   if (typeof window === 'undefined') return null;
   return window.localStorage.getItem('zivana_token');

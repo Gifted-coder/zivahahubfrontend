@@ -22,7 +22,7 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
-import { API_BASE, apiFetch, CURRENCIES, CurrencyCode, formatMoney, resolveAssetUrl } from '@/lib/api';
+import { API_BASE, apiFetch, CURRENCIES, CurrencyCode, estimateGatewayFee, formatMoney, resolveAssetUrl } from '@/lib/api';
 import {
   BentoStorefrontView,
   MinimalBioStorefrontView,
@@ -48,6 +48,8 @@ interface StorefrontProduct {
 interface StorefrontData {
   currency: CurrencyCode;
   paystackLive: boolean;
+  activePaymentGateway?: 'paystack' | 'bachs';
+  passGatewayFeeToBuyer?: boolean;
   pixels?: {
     metaPixelId?: string | null;
     gaId?: string | null;
@@ -408,7 +410,13 @@ export default function PublicStorefrontPage() {
   const buyerFeeAmt = data?.creator?.passFeeToCustomer
     ? Number((preFeeTotal * 0.05).toFixed(2))
     : 0;
-  const checkoutTotal = Number((preFeeTotal + buyerFeeAmt).toFixed(2));
+  const preGatewayTotal = Number((preFeeTotal + buyerFeeAmt).toFixed(2));
+  const effectiveGw: 'paystack' | 'bachs' =
+    data?.activePaymentGateway === 'bachs' || currency !== 'NGN' ? 'bachs' : 'paystack';
+  const { gatewayFee: processingFeeAmt, totalDue: checkoutTotal } =
+    data?.passGatewayFeeToBuyer !== false && preGatewayTotal > 0
+      ? estimateGatewayFee(preGatewayTotal, currency, effectiveGw)
+      : { gatewayFee: 0, totalDue: preGatewayTotal };
 
   const upcomingSlots = React.useMemo(() => {
     const slots: string[] = [];
@@ -1754,16 +1762,30 @@ export default function PublicStorefrontPage() {
                   </div>
                 </div>
 
-                <div className="pt-4 border-t border-[#EFEAE0] space-y-3">
+                <div className="pt-4 border-t border-[#EFEAE0] space-y-2.5">
+                  <div className="flex items-center justify-between text-xs text-[#64748B]">
+                    <span>Subtotal</span>
+                    <span className="font-mono font-semibold text-[#141D38]">
+                      {formatMoney(preFeeTotal, currency)}
+                    </span>
+                  </div>
                   {buyerFeeAmt > 0 && (
                     <div className="flex items-center justify-between text-xs text-[#64748B]">
-                      <span>Transaction fee (5%)</span>
+                      <span>Platform fee (5%)</span>
                       <span className="font-mono font-semibold text-[#141D38]">
                         +{formatMoney(buyerFeeAmt, currency)}
                       </span>
                     </div>
                   )}
-                  <div className="flex items-center justify-between text-sm">
+                  {processingFeeAmt > 0 && (
+                    <div className="flex items-center justify-between text-xs text-[#64748B]">
+                      <span>Processing fee</span>
+                      <span className="font-mono font-semibold text-[#141D38]">
+                        +{formatMoney(processingFeeAmt, currency)}
+                      </span>
+                    </div>
+                  )}
+                  <div className="flex items-center justify-between text-sm pt-1.5 border-t border-[#EFEAE0]">
                     <span className="text-[#525D73] font-semibold">Total due</span>
                     <b className="text-xl font-extrabold font-mono text-[#141D38]">
                       {formatMoney(checkoutTotal, currency)}
@@ -1782,7 +1804,7 @@ export default function PublicStorefrontPage() {
                   </button>
                   <p className="text-[11px] text-center text-[#8C9098]">
                     {data.paystackLive
-                      ? 'Secured by Paystack live checkout · Instant fulfilment'
+                      ? `Secured by ${data.activePaymentGateway === 'bachs' ? 'Bachs' : 'Paystack'} live checkout · Instant fulfilment`
                       : 'Demo checkout — instant verified fulfilment'}
                   </p>
                 </div>

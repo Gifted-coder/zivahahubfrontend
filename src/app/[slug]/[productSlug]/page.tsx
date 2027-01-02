@@ -13,9 +13,12 @@ import {
   Share2,
   Star,
 } from 'lucide-react';
-import { apiFetch, formatMoney, resolveAssetUrl } from '@/lib/api';
+import { apiFetch, CURRENCIES, CurrencyCode, estimateGatewayFee, formatMoney, resolveAssetUrl } from '@/lib/api';
 
 interface ProductPageData {
+  currency: CurrencyCode;
+  activePaymentGateway?: 'paystack' | 'bachs';
+  passGatewayFeeToBuyer?: boolean;
   creator: {
     fullName: string;
     studioName: string;
@@ -30,6 +33,9 @@ interface ProductPageData {
     format: string;
     category: string;
     priceNgn: number;
+    listingCurrency?: CurrencyCode;
+    listingPrice?: number;
+    price: number;
     salesCount: number;
     deliveryType: string;
     description: string;
@@ -75,6 +81,7 @@ export default function ProductDetailPage() {
   const productSlug = params?.productSlug || '';
 
   const [data, setData] = useState<ProductPageData | null>(null);
+  const [selectedCurrency, setSelectedCurrency] = useState<CurrencyCode | null>(null);
   const [notFound, setNotFound] = useState(false);
   const [copied, setCopied] = useState(false);
 
@@ -109,15 +116,16 @@ export default function ProductDetailPage() {
 
   const load = useCallback(async () => {
     try {
+      const qs = selectedCurrency ? `?currency=${encodeURIComponent(selectedCurrency)}` : '';
       const res = await apiFetch<ProductPageData>(
-        `/storefront/${encodeURIComponent(handle)}/product/${encodeURIComponent(productSlug)}?currency=NGN`,
+        `/storefront/${encodeURIComponent(handle)}/product/${encodeURIComponent(productSlug)}${qs}`,
       );
       setData(res);
       setCustomAmount(String(res.product.priceNgn));
     } catch {
       setNotFound(true);
     }
-  }, [handle, productSlug]);
+  }, [handle, productSlug, selectedCurrency]);
 
   useEffect(() => {
     if (handle && productSlug) load();
@@ -157,7 +165,7 @@ export default function ProductDetailPage() {
           productId: data.product.id,
           customerName: buyerName,
           customerEmail: buyerEmail,
-          currency: 'NGN',
+          currency: activeCurrency,
           ...(data.product.format?.toLowerCase().includes('physical')
             ? { shippingAddress: shippingAddress.trim(), buyerPhone: buyerPhone.trim() }
             : {}),
@@ -277,9 +285,21 @@ export default function ProductDetailPage() {
   }
 
   const { product, creator, reviews } = data;
+  const activeCurrency: CurrencyCode = selectedCurrency || data.currency || product.listingCurrency || 'NGN';
   const cover = resolveAssetUrl(product.coverUrl);
   const minAmount = product.priceNgn;
-  const priceLabel = product.priceNgn <= 0 ? 'Free' : formatMoney(product.priceNgn, 'NGN');
+  const unitPrice = product.price ?? product.priceNgn;
+  const priceLabel = product.priceNgn <= 0 ? 'Free' : formatMoney(unitPrice, activeCurrency);
+  const effectiveGw: 'paystack' | 'bachs' =
+    data.activePaymentGateway === 'bachs' || activeCurrency !== 'NGN' ? 'bachs' : 'paystack';
+  const dueBaseAmount =
+    product.allowInstallments && selectedInstallments >= 2
+      ? Number((unitPrice / selectedInstallments).toFixed(2))
+      : unitPrice;
+  const { gatewayFee: processingFeeAmt, totalDue } =
+    data.passGatewayFeeToBuyer !== false && dueBaseAmount > 0
+      ? estimateGatewayFee(dueBaseAmount, activeCurrency, effectiveGw)
+      : { gatewayFee: 0, totalDue: dueBaseAmount };
 
   return (
     <div className="min-h-screen bg-[#FAF8F3] text-[#0B1628]">
@@ -291,18 +311,35 @@ export default function ProductDetailPage() {
           >
             <ArrowLeft className="h-3.5 w-3.5" /> {creator.studioName}
           </Link>
-          <button
-            type="button"
-            onClick={copyLink}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white border border-[#DFDCD1] hover:border-[#0B1628] text-xs font-semibold cursor-pointer transition"
-          >
+          <div className="flex items-center gap-2">
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white border border-[#DFDCD1] text-xs font-bold text-[#0B1628]">
+              <span>{CURRENCIES[activeCurrency]?.flag}</span>
+              <select
+                value={activeCurrency}
+                onChange={(e) => setSelectedCurrency(e.target.value as CurrencyCode)}
+                aria-label="Product currency"
+                className="bg-transparent focus:outline-none cursor-pointer"
+              >
+                {(Object.keys(CURRENCIES) as CurrencyCode[]).map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <button
+              type="button"
+              onClick={copyLink}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white border border-[#DFDCD1] hover:border-[#0B1628] text-xs font-semibold cursor-pointer transition"
+            >
             {copied ? (
               <Check className="h-3.5 w-3.5 text-[#0D9488]" />
             ) : (
               <Share2 className="h-3.5 w-3.5" />
             )}
             {copied ? 'Link copied' : 'Share'}
-          </button>
+            </button>
+          </div>
         </div>
       </header>
 
@@ -618,6 +655,35 @@ export default function ProductDetailPage() {
                     )}
                   </div>
 
+                  {dueBaseAmount > 0 && (
+                    <div className="rounded-xl bg-[#FAF9F6] border border-[#E7E4DA] p-3.5 space-y-1.5 text-xs">
+                      <div className="flex items-center justify-between text-[#64748B]">
+                        <span>
+                          {selectedInstallments >= 2
+                            ? `Instalment 1 of ${selectedInstallments}`
+                            : 'Item price'}
+                        </span>
+                        <span className="font-mono font-semibold text-[#0B1628]">
+                          {formatMoney(dueBaseAmount, activeCurrency)}
+                        </span>
+                      </div>
+                      {processingFeeAmt > 0 && (
+                        <div className="flex items-center justify-between text-[#64748B]">
+                          <span>Processing fee</span>
+                          <span className="font-mono font-semibold text-[#0B1628]">
+                            +{formatMoney(processingFeeAmt, activeCurrency)}
+                          </span>
+                        </div>
+                      )}
+                      <div className="flex items-center justify-between pt-1.5 border-t border-[#E7E4DA] text-sm">
+                        <span className="font-bold text-[#0B1628]">Total due</span>
+                        <span className="font-mono font-extrabold text-[#0B1628]">
+                          {formatMoney(totalDue, activeCurrency)}
+                        </span>
+                      </div>
+                    </div>
+                  )}
+
                   <button
                     type="submit"
                     disabled={buying}
@@ -626,17 +692,18 @@ export default function ProductDetailPage() {
                     {buying
                       ? 'Processing...'
                       : product.preOrder
-                        ? 'Pre-order now'
+                        ? `Pre-order · ${formatMoney(totalDue, activeCurrency)}`
                         : product.priceNgn <= 0
                           ? 'Get it free'
                           : selectedInstallments >= 2
-                            ? `Pay Instalment 1 (₦${Math.ceil(product.priceNgn / selectedInstallments).toLocaleString()})`
-                            : 'Buy now'}
+                            ? `Pay Instalment 1 (${formatMoney(totalDue, activeCurrency)})`
+                            : `Buy now · ${formatMoney(totalDue, activeCurrency)}`}
                     {!buying && <ArrowRight className="h-4 w-4" />}
                   </button>
 
                   <p className="text-[11.5px] text-center text-[#64748B] inline-flex items-center justify-center gap-1 w-full">
-                    <Lock className="h-3 w-3 text-[#0D9488]" /> Secured by Paystack &middot; Instant
+                    <Lock className="h-3 w-3 text-[#0D9488]" /> Secured by{' '}
+                    {data.activePaymentGateway === 'bachs' ? 'Bachs' : 'Paystack'} &middot; Instant
                     delivery
                   </p>
                 </form>
