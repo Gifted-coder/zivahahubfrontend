@@ -482,21 +482,16 @@ export default function CommunityPage() {
 
   /* ==================== COMMUNITIES HOME / EMPTY STATE ==================== */
   return (
-    <div className="space-y-6 w-full max-w-5xl">
+    <div className="space-y-6 w-full max-w-6xl">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="ed-serif text-[28px] sm:text-[32px] font-extrabold tracking-tight text-[#0B1628] leading-[1.12]">
-            Community
-          </h1>
-          <p className="text-[13.5px] text-[#475569] mt-1">
-            Host free or paid member spaces with discussions, pinned updates, and leaderboards.
-          </p>
-        </div>
+        <h1 className="text-[28px] sm:text-[32px] font-bold tracking-tight text-[#111827] leading-[1.12]">
+          Community
+        </h1>
         {communities.length > 0 && (
           <button
             type="button"
             onClick={() => setCreateOpen(true)}
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#001F3F] hover:bg-[#00152B] text-white text-xs font-semibold cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#0B1628] hover:bg-[#001F3F] text-white text-[13px] font-semibold cursor-pointer transition"
           >
             <Plus className="h-4 w-4" />
             Create community
@@ -505,28 +500,28 @@ export default function CommunityPage() {
       </div>
 
       {loading ? (
-        <div className="py-16 text-center text-xs text-[#64686F]">Loading communities...</div>
+        <div className="py-16 text-center text-[14px] text-[#4B5563]">Loading communities...</div>
       ) : communities.length === 0 ? (
-        /* Hero Empty State matching screenshot 1 */
-        <div className="rounded-3xl bg-white border border-[#E7E4DA] p-8 sm:p-12 grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
-          <div className="space-y-5">
-            <div className="space-y-2">
-              <h2 className="text-2xl font-extrabold text-[#16191D]">
+        /* Hero Empty State matching Community Reference */
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center pt-4 pb-8">
+          <div className="lg:col-span-5 space-y-6">
+            <div className="space-y-3">
+              <h2 className="text-[26px] sm:text-[28px] font-bold tracking-tight text-[#111827] leading-[1.18]">
                 Give your people a place to meet
               </h2>
-              <p className="text-sm text-[#64686F] leading-relaxed">
+              <p className="text-[15px] text-[#374151] leading-relaxed">
                 Talk, teach and go live together. It can be free or paid.
               </p>
             </div>
-            <ul className="space-y-2.5 text-xs font-medium text-[#374151]">
+            <ul className="space-y-3 text-[14px] font-medium text-[#1F2937]">
               {[
                 'Posts, group chat and live events',
                 'Free, paid and subscription memberships',
                 'Courses for members',
                 'Moderators and a leaderboard',
               ].map((item) => (
-                <li key={item} className="flex items-center gap-2.5">
-                  <Check className="h-4 w-4 text-[#0D9488] shrink-0" />
+                <li key={item} className="flex items-center gap-3">
+                  <Check className="h-4 w-4 text-[#0F766E] shrink-0" strokeWidth={2.5} />
                   <span>{item}</span>
                 </li>
               ))}
@@ -534,43 +529,85 @@ export default function CommunityPage() {
             <button
               type="button"
               onClick={() => setCreateOpen(true)}
-              className="px-5 py-2.5 rounded-xl bg-[#001F3F] hover:bg-[#00152B] text-white text-xs font-semibold cursor-pointer"
+              className="px-5 py-2.5 rounded-xl bg-[#0B1628] hover:bg-[#001F3F] text-white text-[14px] font-semibold cursor-pointer transition"
             >
               Create community
             </button>
           </div>
 
-          {/* Visual Community Post Preview Card */}
-          <div className="rounded-2xl bg-[#F4F1EA] border border-[#E7E4DA] p-6 relative space-y-4">
-            <div className="flex justify-end">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#111827] text-white text-[11px] font-semibold">
-                <span className="h-2 w-2 rounded-full bg-[#EF4444]" />
-                Live now
-              </span>
-            </div>
-            <div className="rounded-2xl bg-white shadow-sm border border-[#E7E4DA] p-4 space-y-3">
-              <div className="flex items-center gap-2.5">
-                <div className="h-8 w-8 rounded-full bg-[#001F3F] text-white text-xs font-bold flex items-center justify-center">
-                  TA
-                </div>
-                <div>
-                  <p className="text-xs font-bold text-[#16191D]">Tobi Adeyemi</p>
-                  <p className="text-[10px] text-[#64686F]">Posted in Wins</p>
-                </div>
-              </div>
-              <p className="text-xs text-[#374151]">
-                Just made my first ₦150,000 this week using the launch checklist from this group!
-              </p>
-              <div className="flex items-center gap-3 text-[11px] text-[#64686F]">
-                <span className="inline-flex items-center gap-1 text-[#DC2626] font-semibold">
-                  <Heart className="h-3.5 w-3.5 fill-current" /> 12
+          {/* Right Community Showcase Card */}
+          <div className="lg:col-span-7">
+            <div className="relative rounded-[28px] bg-[#EFECE6] p-6 sm:p-10 min-h-[420px] sm:min-h-[455px] overflow-hidden">
+              {/* Floating Top-Right Live Now Pill with Avatar Stack */}
+              <div className="inline-flex sm:absolute sm:top-8 sm:right-6 z-30 items-center gap-2.5 pl-3.5 pr-1.5 py-1.5 rounded-full bg-[#111827] text-white text-[12px] font-semibold shadow-[0_12px_28px_rgba(17,24,39,0.22)] mb-4 sm:mb-0">
+                <span className="h-2 w-2 rounded-full bg-[#EF4444] shrink-0" />
+                <span>Live now</span>
+                <span className="flex items-center -space-x-2 ml-0.5">
+                  <img
+                    src="/images/community-avatar-tobi.webp"
+                    alt=""
+                    className="h-6 w-6 rounded-full object-cover ring-2 ring-[#111827]"
+                  />
+                  <img
+                    src="/images/community-avatar-maya.webp"
+                    alt=""
+                    className="h-6 w-6 rounded-full object-cover ring-2 ring-[#111827]"
+                  />
+                  <img
+                    src="/images/community-avatar-chidi.webp"
+                    alt=""
+                    className="h-6 w-6 rounded-full object-cover ring-2 ring-[#111827]"
+                  />
                 </span>
-                <span>4 comments</span>
               </div>
-            </div>
-            <div className="rounded-xl bg-white shadow-md border border-[#E7E4DA] px-4 py-3 ml-8 text-xs">
-              <p className="font-bold text-[#16191D]">Grace Mensah</p>
-              <p className="text-[#4B4F56]">Huge congrats! Keep going!</p>
+
+              {/* Main Community Post Card */}
+              <div className="w-full max-w-[345px] rounded-2xl bg-white shadow-[0_16px_38px_rgba(17,24,39,0.10)] border border-black/5 p-4 sm:p-5 space-y-3 relative z-10">
+                <div className="flex items-center gap-3">
+                  <img
+                    src="/images/community-avatar-tobi.webp"
+                    alt="Tobi Adeyemi"
+                    className="h-9 w-9 rounded-full object-cover shrink-0 border border-black/5"
+                  />
+                  <div>
+                    <p className="text-[13.5px] font-bold text-[#111827] leading-tight">
+                      Tobi Adeyemi
+                    </p>
+                    <p className="text-[12px] text-[#4B5563]">Posted in First paintings</p>
+                  </div>
+                </div>
+                <p className="text-[13.5px] text-[#1F2937] leading-relaxed">
+                  My first one! The yellow corner took me an hour.
+                </p>
+                <div className="rounded-xl overflow-hidden bg-[#F5F2EC]">
+                  <img
+                    src="/images/community-painting-preview.webp"
+                    alt="Minimalist abstract painting with cobalt chevron, yellow circle, and terracotta arc"
+                    className="w-full aspect-[4/3] object-cover"
+                  />
+                </div>
+                <div className="flex items-center gap-4 pt-0.5 text-[12px] font-medium text-[#4B5563]">
+                  <span className="inline-flex items-center gap-1.5 text-[#DC2626] font-semibold">
+                    <Heart className="h-3.5 w-3.5 fill-current" /> 12
+                  </span>
+                  <span>4 comments</span>
+                </div>
+              </div>
+
+              {/* Overlapping Bottom-Right Comment Card */}
+              <div className="relative sm:absolute sm:bottom-7 sm:right-6 mt-4 sm:mt-0 z-20 w-full max-w-[270px] rounded-2xl bg-white shadow-[0_18px_42px_rgba(17,24,39,0.14)] border border-black/5 px-4 py-3.5 flex items-start gap-3">
+                <img
+                  src="/images/community-avatar-maya.webp"
+                  alt="Grace Mensah"
+                  className="h-9 w-9 rounded-full object-cover shrink-0 border border-black/5"
+                />
+                <div className="min-w-0">
+                  <p className="text-[13px] font-bold text-[#111827]">Grace Mensah</p>
+                  <p className="text-[12.5px] text-[#374151] leading-snug mt-0.5">
+                    That blue line though. Keep going!
+                  </p>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -582,26 +619,30 @@ export default function CommunityPage() {
               <div
                 key={c.id}
                 onClick={() => openSpace(c.id)}
-                className="rounded-2xl bg-white border border-[#E7E4DA] hover:border-[#001F3F] overflow-hidden cursor-pointer transition flex flex-col justify-between"
+                className="rounded-2xl bg-white border border-[#D1D5DB] hover:border-[#0B1628] overflow-hidden cursor-pointer transition flex flex-col justify-between"
               >
                 <div>
-                  <div className="aspect-[16/9] bg-[#E7F5EE] flex items-center justify-center overflow-hidden">
+                  <div className="aspect-[16/9] bg-[#ECFDF5] flex items-center justify-center overflow-hidden">
                     {cover ? (
                       <img src={cover} alt={c.name} className="h-full w-full object-cover" />
                     ) : (
-                      <Users className="h-8 w-8 text-[#0D9488]" />
+                      <Users className="h-8 w-8 text-[#0F766E]" />
                     )}
                   </div>
                   <div className="p-4 space-y-1">
-                    <h3 className="text-sm font-bold text-[#16191D]">{c.name}</h3>
-                    <p className="text-xs text-[#64686F] line-clamp-2">
+                    <h3 className="text-[15px] font-bold text-[#111827]">{c.name}</h3>
+                    <p className="text-[13px] text-[#374151] line-clamp-2">
                       {c.description || 'Creator community space'}
                     </p>
                   </div>
                 </div>
-                <div className="px-4 pb-4 flex items-center justify-between text-[11px] font-semibold text-[#4B4F56]">
-                  <span>{c.membersCount} members · {c.postsCount} posts</span>
-                  <span className="capitalize text-[#001F3F]">{c.accessType.replace('_', ' ')}</span>
+                <div className="px-4 pb-4 flex items-center justify-between text-[12px] font-semibold text-[#374151]">
+                  <span>
+                    {c.membersCount} members · {c.postsCount} posts
+                  </span>
+                  <span className="capitalize text-[#0B1628]">
+                    {c.accessType.replace('_', ' ')}
+                  </span>
                 </div>
               </div>
             );
