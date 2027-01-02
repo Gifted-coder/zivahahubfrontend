@@ -11,6 +11,7 @@ import {
   ShoppingBag,
   Users,
   BookUser,
+  Megaphone,
   Plug,
   Crown,
   Settings,
@@ -81,6 +82,7 @@ function getBreadcrumbs(pathname: string): string[] {
   if (pathname === '/sales/disputes') return ['Sales', 'Disputes'];
   if (pathname === '/customers') return ['Customers'];
   if (pathname === '/contacts') return ['Contacts'];
+  if (pathname === '/broadcast') return ['Broadcast'];
   if (pathname === '/storefront') return ['Storefront'];
   if (pathname === '/sales-pages') return ['Storefront', 'Sales Pages'];
   if (pathname === '/growth') return ['Coupons & Affiliates'];
@@ -121,6 +123,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     '/sales',
     '/customers',
     '/contacts',
+    '/broadcast',
     '/storefront',
     '/sales-pages',
     '/growth',
@@ -474,6 +477,26 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <BookUser className="h-3.5 w-3.5" />
               </span>
               {!collapsed && <span>Contacts</span>}
+            </Link>
+
+            {/* Broadcast */}
+            <Link
+              href="/broadcast"
+              onClick={() => setMobileOpen(false)}
+              className={`flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-[13.5px] font-medium transition ${
+                isExact('/broadcast')
+                  ? 'bg-white text-[#16191D] shadow-xs border border-[#E7E4DA]'
+                  : 'text-[#4B4F56] hover:bg-black/[0.04]'
+              }`}
+            >
+              <span
+                className={`h-6 w-6 rounded-lg flex items-center justify-center shrink-0 ${
+                  isExact('/broadcast') ? 'bg-[#001F3F] text-white' : 'text-[#64686F]'
+                }`}
+              >
+                <Megaphone className="h-3.5 w-3.5" />
+              </span>
+              {!collapsed && <span>Broadcast</span>}
             </Link>
 
             {/* Coupons & Affiliates */}
