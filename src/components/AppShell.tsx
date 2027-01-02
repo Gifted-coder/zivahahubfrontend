@@ -15,6 +15,7 @@ import {
   ClipboardList,
   Handshake,
   MessagesSquare,
+  GraduationCap,
   Plug,
   Crown,
   Settings,
@@ -92,6 +93,7 @@ function getBreadcrumbs(pathname: string): string[] {
   if (pathname === '/growth') return ['Coupons & Affiliates'];
   if (pathname === '/affiliates') return ['Affiliates'];
   if (pathname === '/community') return ['Community'];
+  if (pathname === '/courses') return ['Courses'];
   if (pathname === '/fan-support') return ['Fan Support'];
   if (pathname === '/referrals') return ['Refer & Earn'];
   if (pathname === '/milestones') return ['Milestones & Plaques'];
@@ -136,6 +138,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     '/growth',
     '/affiliates',
     '/community',
+    '/courses',
     '/fan-support',
     '/referrals',
     '/milestones',
@@ -568,6 +571,26 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               {!collapsed && <span>Community</span>}
             </Link>
 
+            {/* Courses */}
+            <Link
+              href="/courses"
+              onClick={() => setMobileOpen(false)}
+              className={`flex items-center gap-3 px-2.5 py-2.5 rounded-xl text-[15px] transition ${
+                isExact('/courses')
+                  ? 'bg-white text-[#0B1628] font-bold shadow-xs border border-[#D1D5DB]'
+                  : 'text-[#1F2937] font-semibold hover:bg-black/[0.05] hover:text-[#111827]'
+              }`}
+            >
+              <span
+                className={`h-7 w-7 rounded-lg flex items-center justify-center shrink-0 ${
+                  isExact('/courses') ? 'bg-[#0B1628] text-white' : 'text-[#374151]'
+                }`}
+              >
+                <GraduationCap className="h-4.5 w-4.5" />
+              </span>
+              {!collapsed && <span>Courses</span>}
+            </Link>
+
             {/* Coupons & Affiliates */}
             <Link
               href="/growth"
@@ -837,7 +860,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     pathname === '/forms' ||
     pathname.startsWith('/forms/') ||
     pathname === '/broadcast' ||
-    pathname.startsWith('/broadcast/');
+    pathname.startsWith('/broadcast/') ||
+    pathname === '/community' ||
+    pathname.startsWith('/community/');
 
   return (
     <div
