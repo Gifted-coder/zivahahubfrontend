@@ -164,11 +164,13 @@ function ProductCoverVisual({
         : 'h-48';
 
   if (product.coverUrl) {
+    const resolvedCover =
+      resolveAssetUrl(product.coverUrl) || `${apiOrigin}${product.coverUrl}`;
     return (
       <div
         className={`${heightCls} w-full rounded-[20px] bg-cover bg-center relative overflow-hidden`}
         style={{
-          backgroundImage: `url(${apiOrigin}${product.coverUrl})`,
+          backgroundImage: `url("${resolvedCover}")`,
         }}
       />
     );
