@@ -17,6 +17,10 @@ import {
   MessagesSquare,
   GraduationCap,
   BookOpen,
+  HelpCircle,
+  Mail,
+  MessageCircle,
+  Send,
   Plug,
   Crown,
   Settings,
@@ -91,7 +95,7 @@ function getBreadcrumbs(pathname: string): string[] {
   if (pathname === '/forms') return ['Forms'];
   if (pathname === '/storefront') return ['Storefront'];
   if (pathname === '/sales-pages') return ['Storefront', 'Sales Pages'];
-  if (pathname === '/growth') return ['Coupons & Affiliates'];
+  if (pathname === '/growth') return ['Marketing', 'Coupons & Discounts'];
   if (pathname === '/affiliates') return ['Affiliates'];
   if (pathname === '/community') return ['Community'];
   if (pathname === '/courses') return ['Courses'];
@@ -112,11 +116,77 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const { currency, setCurrency, searchQuery, setSearchQuery, notify } = useApp();
 
-  const [productsOpen, setProductsOpen] = useState(true);
-  const [salesOpen, setSalesOpen] = useState(true);
-  const [storefrontOpen, setStorefrontOpen] = useState(true);
+  const [productsOpen, setProductsOpen] = useState(
+    () => pathname === '/products' || pathname.startsWith('/products/'),
+  );
+  const [salesOpen, setSalesOpen] = useState(
+    () => pathname === '/sales' || pathname.startsWith('/sales/'),
+  );
+  const [storefrontOpen, setStorefrontOpen] = useState(
+    () =>
+      pathname === '/storefront' ||
+      pathname.startsWith('/storefront/') ||
+      pathname === '/sales-pages' ||
+      pathname.startsWith('/sales-pages/'),
+  );
+
+  useEffect(() => {
+    setProductsOpen(pathname === '/products' || pathname.startsWith('/products/'));
+    setSalesOpen(pathname === '/sales' || pathname.startsWith('/sales/'));
+    setStorefrontOpen(
+      pathname === '/storefront' ||
+        pathname.startsWith('/storefront/') ||
+        pathname === '/sales-pages' ||
+        pathname.startsWith('/sales-pages/'),
+    );
+  }, [pathname]);
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false);
+  const [chatOpen, setChatOpen] = useState(false);
+  const [chatInput, setChatInput] = useState('');
+  const [sendingChat, setSendingChat] = useState(false);
+  const [chatMessages, setChatMessages] = useState<
+    Array<{ from: 'support' | 'user'; text: string }>
+  >([
+    {
+      from: 'support',
+      text: 'Hi! How can ZivanaHub Support help you today? Ask anything about payouts, products, courses, or integrations.',
+    },
+  ]);
+
+  const sendSupportMessage = async (textOverride?: string) => {
+    const text = (textOverride ?? chatInput).trim();
+    if (!text || sendingChat) return;
+    setChatMessages((prev) => [...prev, { from: 'user', text }]);
+    if (!textOverride) setChatInput('');
+    setSendingChat(true);
+    try {
+      const res = await apiFetch<{ reply: string }>('/workspace/support-chat', {
+        method: 'POST',
+        body: JSON.stringify({ message: text }),
+      });
+      setChatMessages((prev) => [
+        ...prev,
+        {
+          from: 'support',
+          text:
+            res.reply ||
+            'Got it! Our team at support@zivanahub.com has received your message and will reply shortly.',
+        },
+      ]);
+    } catch {
+      setChatMessages((prev) => [
+        ...prev,
+        {
+          from: 'support',
+          text: 'You can also reach us directly anytime at support@zivanahub.com.',
+        },
+      ]);
+    } finally {
+      setSendingChat(false);
+    }
+  };
   const [creator, setCreator] = useState<ActiveCreator>({
     fullName: '',
     role: 'Creator',
@@ -292,561 +362,292 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       )}
 
       {/* Navigation */}
-      <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-6">
-        <div>
-          {!collapsed && (
-            <p className="px-2.5 mb-2.5 text-[11.5px] font-bold tracking-[0.1em] text-[#374151] uppercase">
-              Sell &amp; Earn
-            </p>
-          )}
-          <div className="space-y-1">
-            {/* Home */}
-            <Link
-              href="/dashboard"
-              onClick={() => setMobileOpen(false)}
-              className={`flex items-center gap-3 px-2.5 py-2.5 rounded-xl text-[15px] transition ${
-                isExact('/dashboard')
-                  ? 'bg-white text-[#0B1628] font-bold shadow-xs border border-[#D1D5DB]'
-                  : 'text-[#1F2937] font-semibold hover:bg-black/[0.05] hover:text-[#111827]'
-              }`}
-            >
-              <span
-                className={`h-7 w-7 rounded-lg flex items-center justify-center shrink-0 ${
-                  isExact('/dashboard') ? 'bg-[#0B1628] text-white' : 'text-[#374151]'
+      <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-5">
+        {(() => {
+          const renderLeaf = (
+            href: string,
+            label: string,
+            Icon: React.ComponentType<{ className?: string }>,
+            badge?: string,
+          ) => {
+            const active = isExact(href);
+            return (
+              <Link
+                key={href}
+                href={href}
+                onClick={() => setMobileOpen(false)}
+                className={`relative flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl text-[14.5px] transition ${
+                  active
+                    ? 'bg-[#E5EBF2] text-[#0B1628] font-bold'
+                    : 'text-[#374151] font-medium hover:bg-black/[0.04] hover:text-[#111827]'
                 }`}
               >
-                <Home className="h-4.5 w-4.5" />
-              </span>
-              {!collapsed && <span>Home</span>}
-            </Link>
-
-            {/* Analytics */}
-            <Link
-              href="/analytics"
-              onClick={() => setMobileOpen(false)}
-              className={`flex items-center gap-3 px-2.5 py-2.5 rounded-xl text-[15px] transition ${
-                isExact('/analytics')
-                  ? 'bg-white text-[#0B1628] font-bold shadow-xs border border-[#D1D5DB]'
-                  : 'text-[#1F2937] font-semibold hover:bg-black/[0.05] hover:text-[#111827]'
-              }`}
-            >
-              <span
-                className={`h-7 w-7 rounded-lg flex items-center justify-center shrink-0 ${
-                  isExact('/analytics') ? 'bg-[#0B1628] text-white' : 'text-[#374151]'
-                }`}
-              >
-                <BarChart3 className="h-4.5 w-4.5" />
-              </span>
-              {!collapsed && <span>Analytics</span>}
-            </Link>
-
-            {/* Products Group */}
-            <div>
-              <button
-                onClick={() => setProductsOpen((o) => !o)}
-                className={`w-full flex items-center justify-between px-2.5 py-2.5 rounded-xl text-[15px] transition ${
-                  isSection('/products')
-                    ? 'text-[#0B1628] font-bold bg-white/80'
-                    : 'text-[#1F2937] font-semibold hover:bg-black/[0.05] hover:text-[#111827]'
-                }`}
-              >
-                <span className="flex items-center gap-3">
+                {active && (
                   <span
-                    className={`h-7 w-7 rounded-lg flex items-center justify-center shrink-0 ${
-                      isSection('/products') ? 'bg-[#0B1628] text-white' : 'text-[#374151]'
+                    aria-hidden="true"
+                    className="absolute left-0 top-2 bottom-2 w-[3px] rounded-r-full bg-[#0B1628]"
+                  />
+                )}
+                <span className="flex items-center gap-2.5 min-w-0">
+                  <span
+                    className={`h-7 w-7 rounded-lg flex items-center justify-center shrink-0 transition ${
+                      active ? 'bg-[#0B1628] text-white' : 'text-[#4B5563]'
                     }`}
                   >
-                    <Package className="h-4.5 w-4.5" />
+                    <Icon className="h-[18px] w-[18px]" />
                   </span>
-                  {!collapsed && <span>Products</span>}
+                  {!collapsed && <span className="truncate">{label}</span>}
                 </span>
-                {!collapsed &&
-                  (productsOpen ? (
-                    <ChevronDown className="h-4 w-4 text-[#4B5563]" />
-                  ) : (
-                    <ChevronRight className="h-4 w-4 text-[#4B5563]" />
-                  ))}
-              </button>
-              {!collapsed && productsOpen && (
-                <div className="mt-1 ml-6 pl-3 border-l-2 border-[#D6D3C7] space-y-0.5">
-                  {PRODUCT_SUBNAV.map((item) => (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      onClick={() => setMobileOpen(false)}
-                      className={`block px-2.5 py-2 rounded-lg text-[14px] transition ${
-                        isExact(item.href)
-                          ? 'bg-white text-[#0B1628] font-bold shadow-2xs border border-[#E5E7EB]'
-                          : 'text-[#374151] font-medium hover:text-[#111827] hover:bg-black/[0.04]'
-                      }`}
-                    >
-                      {item.label}
-                    </Link>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            {/* Payments & Payouts */}
-            <Link
-              href="/payments"
-              onClick={() => setMobileOpen(false)}
-              className={`flex items-center gap-3 px-2.5 py-2.5 rounded-xl text-[15px] transition ${
-                isExact('/payments')
-                  ? 'bg-white text-[#0B1628] font-bold shadow-xs border border-[#D1D5DB]'
-                  : 'text-[#1F2937] font-semibold hover:bg-black/[0.05] hover:text-[#111827]'
-              }`}
-            >
-              <span
-                className={`h-7 w-7 rounded-lg flex items-center justify-center shrink-0 ${
-                  isExact('/payments') ? 'bg-[#0B1628] text-white' : 'text-[#374151]'
-                }`}
-              >
-                <CreditCard className="h-4.5 w-4.5" />
-              </span>
-              {!collapsed && <span>Payments &amp; Payouts</span>}
-            </Link>
-
-            {/* Sales Group */}
-            <div>
-              <button
-                onClick={() => setSalesOpen((o) => !o)}
-                className={`w-full flex items-center justify-between px-2.5 py-2.5 rounded-xl text-[15px] transition ${
-                  isSection('/sales')
-                    ? 'text-[#0B1628] font-bold bg-white/80'
-                    : 'text-[#1F2937] font-semibold hover:bg-black/[0.05] hover:text-[#111827]'
-                }`}
-              >
-                <span className="flex items-center gap-3">
-                  <span
-                    className={`h-7 w-7 rounded-lg flex items-center justify-center shrink-0 ${
-                      isSection('/sales') ? 'bg-[#0B1628] text-white' : 'text-[#374151]'
-                    }`}
-                  >
-                    <ShoppingBag className="h-4.5 w-4.5" />
+                {!collapsed && badge && (
+                  <span className="text-[10.5px] font-semibold px-2 py-0.5 rounded-full bg-[#FDEBD8] text-[#9A3412] shrink-0">
+                    {badge}
                   </span>
-                  {!collapsed && <span>Sales</span>}
-                </span>
-                {!collapsed &&
-                  (salesOpen ? (
-                    <ChevronDown className="h-4 w-4 text-[#4B5563]" />
-                  ) : (
-                    <ChevronRight className="h-4 w-4 text-[#4B5563]" />
-                  ))}
-              </button>
-              {!collapsed && salesOpen && (
-                <div className="mt-1 ml-6 pl-3 border-l-2 border-[#D6D3C7] space-y-0.5">
-                  {SALES_SUBNAV.map((item) => (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      onClick={() => setMobileOpen(false)}
-                      className={`block px-2.5 py-2 rounded-lg text-[14px] transition ${
-                        isExact(item.href)
-                          ? 'bg-white text-[#0B1628] font-bold shadow-2xs border border-[#E5E7EB]'
-                          : 'text-[#374151] font-medium hover:text-[#111827] hover:bg-black/[0.04]'
-                      }`}
-                    >
-                      {item.label}
-                    </Link>
-                  ))}
-                </div>
-              )}
-            </div>
+                )}
+              </Link>
+            );
+          };
 
-            {/* Customers */}
-            <Link
-              href="/customers"
-              onClick={() => setMobileOpen(false)}
-              className={`flex items-center gap-3 px-2.5 py-2.5 rounded-xl text-[15px] transition ${
-                isExact('/customers')
-                  ? 'bg-white text-[#0B1628] font-bold shadow-xs border border-[#D1D5DB]'
-                  : 'text-[#1F2937] font-semibold hover:bg-black/[0.05] hover:text-[#111827]'
-              }`}
-            >
-              <span
-                className={`h-7 w-7 rounded-lg flex items-center justify-center shrink-0 ${
-                  isExact('/customers') ? 'bg-[#0B1628] text-white' : 'text-[#374151]'
-                }`}
-              >
-                <Users className="h-4.5 w-4.5" />
-              </span>
-              {!collapsed && <span>Customers</span>}
-            </Link>
-
-            {/* Contacts */}
-            <Link
-              href="/contacts"
-              onClick={() => setMobileOpen(false)}
-              className={`flex items-center gap-3 px-2.5 py-2.5 rounded-xl text-[15px] transition ${
-                isExact('/contacts')
-                  ? 'bg-white text-[#0B1628] font-bold shadow-xs border border-[#D1D5DB]'
-                  : 'text-[#1F2937] font-semibold hover:bg-black/[0.05] hover:text-[#111827]'
-              }`}
-            >
-              <span
-                className={`h-7 w-7 rounded-lg flex items-center justify-center shrink-0 ${
-                  isExact('/contacts') ? 'bg-[#0B1628] text-white' : 'text-[#374151]'
-                }`}
-              >
-                <BookUser className="h-4.5 w-4.5" />
-              </span>
-              {!collapsed && <span>Contacts</span>}
-            </Link>
-
-            {/* Broadcast */}
-            <Link
-              href="/broadcast"
-              onClick={() => setMobileOpen(false)}
-              className={`flex items-center gap-3 px-2.5 py-2.5 rounded-xl text-[15px] transition ${
-                isExact('/broadcast')
-                  ? 'bg-white text-[#0B1628] font-bold shadow-xs border border-[#D1D5DB]'
-                  : 'text-[#1F2937] font-semibold hover:bg-black/[0.05] hover:text-[#111827]'
-              }`}
-            >
-              <span
-                className={`h-7 w-7 rounded-lg flex items-center justify-center shrink-0 ${
-                  isExact('/broadcast') ? 'bg-[#0B1628] text-white' : 'text-[#374151]'
-                }`}
-              >
-                <Megaphone className="h-4.5 w-4.5" />
-              </span>
-              {!collapsed && <span>Broadcast</span>}
-            </Link>
-
-            {/* Forms */}
-            <Link
-              href="/forms"
-              onClick={() => setMobileOpen(false)}
-              className={`flex items-center gap-3 px-2.5 py-2.5 rounded-xl text-[15px] transition ${
-                isExact('/forms')
-                  ? 'bg-white text-[#0B1628] font-bold shadow-xs border border-[#D1D5DB]'
-                  : 'text-[#1F2937] font-semibold hover:bg-black/[0.05] hover:text-[#111827]'
-              }`}
-            >
-              <span
-                className={`h-7 w-7 rounded-lg flex items-center justify-center shrink-0 ${
-                  isExact('/forms') ? 'bg-[#0B1628] text-white' : 'text-[#374151]'
-                }`}
-              >
-                <ClipboardList className="h-4.5 w-4.5" />
-              </span>
-              {!collapsed && <span>Forms</span>}
-            </Link>
-
-            {/* Affiliates Hub */}
-            <Link
-              href="/affiliates"
-              onClick={() => setMobileOpen(false)}
-              className={`flex items-center gap-3 px-2.5 py-2.5 rounded-xl text-[15px] transition ${
-                isExact('/affiliates')
-                  ? 'bg-white text-[#0B1628] font-bold shadow-xs border border-[#D1D5DB]'
-                  : 'text-[#1F2937] font-semibold hover:bg-black/[0.05] hover:text-[#111827]'
-              }`}
-            >
-              <span
-                className={`h-7 w-7 rounded-lg flex items-center justify-center shrink-0 ${
-                  isExact('/affiliates') ? 'bg-[#0B1628] text-white' : 'text-[#374151]'
-                }`}
-              >
-                <Handshake className="h-4.5 w-4.5" />
-              </span>
-              {!collapsed && <span>Affiliates</span>}
-            </Link>
-
-            {/* Community */}
-            <Link
-              href="/community"
-              onClick={() => setMobileOpen(false)}
-              className={`flex items-center gap-3 px-2.5 py-2.5 rounded-xl text-[15px] transition ${
-                isExact('/community')
-                  ? 'bg-white text-[#0B1628] font-bold shadow-xs border border-[#D1D5DB]'
-                  : 'text-[#1F2937] font-semibold hover:bg-black/[0.05] hover:text-[#111827]'
-              }`}
-            >
-              <span
-                className={`h-7 w-7 rounded-lg flex items-center justify-center shrink-0 ${
-                  isExact('/community') ? 'bg-[#0B1628] text-white' : 'text-[#374151]'
-                }`}
-              >
-                <MessagesSquare className="h-4.5 w-4.5" />
-              </span>
-              {!collapsed && <span>Community</span>}
-            </Link>
-
-            {/* Courses */}
-            <Link
-              href="/courses"
-              onClick={() => setMobileOpen(false)}
-              className={`flex items-center gap-3 px-2.5 py-2.5 rounded-xl text-[15px] transition ${
-                isExact('/courses')
-                  ? 'bg-white text-[#0B1628] font-bold shadow-xs border border-[#D1D5DB]'
-                  : 'text-[#1F2937] font-semibold hover:bg-black/[0.05] hover:text-[#111827]'
-              }`}
-            >
-              <span
-                className={`h-7 w-7 rounded-lg flex items-center justify-center shrink-0 ${
-                  isExact('/courses') ? 'bg-[#0B1628] text-white' : 'text-[#374151]'
-                }`}
-              >
-                <GraduationCap className="h-4.5 w-4.5" />
-              </span>
-              {!collapsed && <span>Courses</span>}
-            </Link>
-
-            {/* Coupons & Affiliates */}
-            <Link
-              href="/growth"
-              onClick={() => setMobileOpen(false)}
-              className={`flex items-center gap-3 px-2.5 py-2.5 rounded-xl text-[15px] transition ${
-                isExact('/growth')
-                  ? 'bg-white text-[#0B1628] font-bold shadow-xs border border-[#D1D5DB]'
-                  : 'text-[#1F2937] font-semibold hover:bg-black/[0.05] hover:text-[#111827]'
-              }`}
-            >
-              <span
-                className={`h-7 w-7 rounded-lg flex items-center justify-center shrink-0 ${
-                  isExact('/growth') ? 'bg-[#0B1628] text-white' : 'text-[#374151]'
-                }`}
-              >
-                <Tag className="h-4.5 w-4.5" />
-              </span>
-              {!collapsed && <span>Coupons &amp; Affiliates</span>}
-            </Link>
-
-            {/* Fan Support */}
-            <Link
-              href="/fan-support"
-              onClick={() => setMobileOpen(false)}
-              className={`flex items-center gap-3 px-2.5 py-2.5 rounded-xl text-[15px] transition ${
-                isExact('/fan-support')
-                  ? 'bg-white text-[#0B1628] font-bold shadow-xs border border-[#D1D5DB]'
-                  : 'text-[#1F2937] font-semibold hover:bg-black/[0.05] hover:text-[#111827]'
-              }`}
-            >
-              <span
-                className={`h-7 w-7 rounded-lg flex items-center justify-center shrink-0 ${
-                  isExact('/fan-support') ? 'bg-[#0B1628] text-white' : 'text-[#374151]'
-                }`}
-              >
-                <Heart className="h-4.5 w-4.5" />
-              </span>
-              {!collapsed && <span>Fan Support</span>}
-            </Link>
-
-            {/* Refer & Earn */}
-            <Link
-              href="/referrals"
-              onClick={() => setMobileOpen(false)}
-              className={`flex items-center gap-3 px-2.5 py-2.5 rounded-xl text-[15px] transition ${
-                isExact('/referrals')
-                  ? 'bg-white text-[#0B1628] font-bold shadow-xs border border-[#D1D5DB]'
-                  : 'text-[#1F2937] font-semibold hover:bg-black/[0.05] hover:text-[#111827]'
-              }`}
-            >
-              <span
-                className={`h-7 w-7 rounded-lg flex items-center justify-center shrink-0 ${
-                  isExact('/referrals') ? 'bg-[#0B1628] text-white' : 'text-[#374151]'
-                }`}
-              >
-                <Gift className="h-4.5 w-4.5" />
-              </span>
-              {!collapsed && <span>Refer &amp; Earn</span>}
-            </Link>
-
-            {/* Learn */}
-            <Link
-              href="/learning"
-              onClick={() => setMobileOpen(false)}
-              className={`flex items-center gap-3 px-2.5 py-2.5 rounded-xl text-[15px] transition ${
-                isExact('/learning')
-                  ? 'bg-white text-[#0B1628] font-bold shadow-xs border border-[#D1D5DB]'
-                  : 'text-[#1F2937] font-semibold hover:bg-black/[0.05] hover:text-[#111827]'
-              }`}
-            >
-              <span
-                className={`h-7 w-7 rounded-lg flex items-center justify-center shrink-0 ${
-                  isExact('/learning') ? 'bg-[#0B1628] text-white' : 'text-[#374151]'
-                }`}
-              >
-                <BookOpen className="h-4.5 w-4.5" />
-              </span>
-              {!collapsed && <span>Learn</span>}
-            </Link>
-
-            {/* Milestones & Plaques */}
-            <Link
-              href="/milestones"
-              onClick={() => setMobileOpen(false)}
-              className={`flex items-center gap-3 px-2.5 py-2.5 rounded-xl text-[15px] transition ${
-                isExact('/milestones')
-                  ? 'bg-white text-[#0B1628] font-bold shadow-xs border border-[#D1D5DB]'
-                  : 'text-[#1F2937] font-semibold hover:bg-black/[0.05] hover:text-[#111827]'
-              }`}
-            >
-              <span
-                className={`h-7 w-7 rounded-lg flex items-center justify-center shrink-0 ${
-                  isExact('/milestones') ? 'bg-[#0B1628] text-white' : 'text-[#374151]'
-                }`}
-              >
-                <Trophy className="h-4.5 w-4.5" />
-              </span>
-              {!collapsed && <span>Milestones &amp; Plaques</span>}
-            </Link>
-
-            {/* Storefront Group */}
-            <div>
-              <button
-                onClick={() => setStorefrontOpen((o) => !o)}
-                className={`w-full flex items-center justify-between px-2.5 py-2.5 rounded-xl text-[15px] transition ${
-                  isSection('/storefront')
-                    ? 'text-[#0B1628] font-bold bg-white/80'
-                    : 'text-[#1F2937] font-semibold hover:bg-black/[0.05] hover:text-[#111827]'
-                }`}
-              >
-                <span className="flex items-center gap-3">
-                  <span
-                    className={`h-7 w-7 rounded-lg flex items-center justify-center shrink-0 ${
-                      isSection('/storefront') ? 'bg-[#0B1628] text-white' : 'text-[#374151]'
-                    }`}
-                  >
-                    <Store className="h-4.5 w-4.5" />
-                  </span>
-                  {!collapsed && <span>Storefront</span>}
-                </span>
-                {!collapsed &&
-                  (storefrontOpen ? (
-                    <ChevronDown className="h-4 w-4 text-[#4B5563]" />
-                  ) : (
-                    <ChevronRight className="h-4 w-4 text-[#4B5563]" />
-                  ))}
-              </button>
-              {!collapsed && storefrontOpen && (
-                <div className="mt-1 ml-6 pl-3 border-l-2 border-[#D6D3C7] space-y-0.5">
-                  {STOREFRONT_SUBNAV.map((item) => (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      onClick={() => setMobileOpen(false)}
-                      className={`block px-2.5 py-2 rounded-lg text-[14px] transition ${
-                        isExact(item.href)
-                          ? 'bg-white text-[#0B1628] font-bold shadow-2xs border border-[#E5E7EB]'
-                          : 'text-[#374151] font-medium hover:text-[#111827] hover:bg-black/[0.04]'
-                      }`}
-                    >
-                      {item.label}
-                    </Link>
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-
-        {/* WORKSPACE */}
-        <div>
-          {!collapsed && (
-            <p className="px-2.5 mb-2.5 text-[11.5px] font-bold tracking-[0.1em] text-[#374151] uppercase">
-              Workspace
-            </p>
-          )}
-          <div className="space-y-1">
-            <Link
-              href="/connected-tools"
-              onClick={() => setMobileOpen(false)}
-              className={`flex items-center gap-3 px-2.5 py-2.5 rounded-xl text-[15px] transition ${
-                isExact('/connected-tools')
-                  ? 'bg-white text-[#0B1628] font-bold shadow-xs border border-[#D1D5DB]'
-                  : 'text-[#1F2937] font-semibold hover:bg-black/[0.05] hover:text-[#111827]'
-              }`}
-            >
-              <span
-                className={`h-7 w-7 rounded-lg flex items-center justify-center shrink-0 ${
-                  isExact('/connected-tools') ? 'bg-[#0B1628] text-white' : 'text-[#374151]'
-                }`}
-              >
-                <Plug className="h-4.5 w-4.5" />
-              </span>
-              {!collapsed && <span>Connected Tools</span>}
-            </Link>
-
-            <Link
-              href="/billing"
-              onClick={() => setMobileOpen(false)}
-              className={`flex items-center gap-3 px-2.5 py-2.5 rounded-xl text-[15px] transition ${
-                isExact('/billing')
-                  ? 'bg-white text-[#0B1628] font-bold shadow-xs border border-[#D1D5DB]'
-                  : 'text-[#1F2937] font-semibold hover:bg-black/[0.05] hover:text-[#111827]'
-              }`}
-            >
-              <span
-                className={`h-7 w-7 rounded-lg flex items-center justify-center shrink-0 ${
-                  isExact('/billing') ? 'bg-[#0B1628] text-white' : 'text-[#374151]'
-                }`}
-              >
-                <Crown className="h-4.5 w-4.5" />
-              </span>
-              {!collapsed && <span>Plan &amp; Billing</span>}
-            </Link>
-
-            <Link
-              href="/settings"
-              onClick={() => setMobileOpen(false)}
-              className={`flex items-center gap-3 px-2.5 py-2.5 rounded-xl text-[15px] transition ${
-                isExact('/settings')
-                  ? 'bg-white text-[#0B1628] font-bold shadow-xs border border-[#D1D5DB]'
-                  : 'text-[#1F2937] font-semibold hover:bg-black/[0.05] hover:text-[#111827]'
-              }`}
-            >
-              <span
-                className={`h-7 w-7 rounded-lg flex items-center justify-center shrink-0 ${
-                  isExact('/settings') ? 'bg-[#0B1628] text-white' : 'text-[#374151]'
-                }`}
-              >
-                <Settings className="h-4.5 w-4.5" />
-              </span>
-              {!collapsed && <span>Settings</span>}
-            </Link>
-
-            <Link
-              href="/roadmap"
-              onClick={() => setMobileOpen(false)}
-              className={`flex items-center justify-between px-2.5 py-2.5 rounded-xl text-[15px] transition ${
-                isExact('/roadmap')
-                  ? 'bg-white text-[#0B1628] font-bold shadow-xs border border-[#D1D5DB]'
-                  : 'text-[#1F2937] font-semibold hover:bg-black/[0.05] hover:text-[#111827]'
-              }`}
-            >
-              <span className="flex items-center gap-3">
-                <span
-                  className={`h-7 w-7 rounded-lg flex items-center justify-center shrink-0 ${
-                    isExact('/roadmap') ? 'bg-[#0B1628] text-white' : 'text-[#374151]'
+          const renderGroup = (
+            prefix: string,
+            label: string,
+            Icon: React.ComponentType<{ className?: string }>,
+            open: boolean,
+            toggle: () => void,
+            items: Array<{ label: string; href: string }>,
+            extraActive?: boolean,
+          ) => {
+            const active = isSection(prefix) || Boolean(extraActive);
+            return (
+              <div key={prefix}>
+                <button
+                  type="button"
+                  onClick={toggle}
+                  className={`relative w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-[14.5px] transition cursor-pointer ${
+                    active
+                      ? 'bg-[#E8E6DF] text-[#0B1628] font-bold'
+                      : 'text-[#374151] font-medium hover:bg-black/[0.04] hover:text-[#111827]'
                   }`}
                 >
-                  <Compass className="h-4.5 w-4.5" />
-                </span>
-                {!collapsed && <span>Roadmap</span>}
-              </span>
-              {!collapsed && (
-                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#FDEBD8] text-[#9A3412]">
-                  Soon
-                </span>
-              )}
-            </Link>
-          </div>
-        </div>
+                  {active && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute left-0 top-2 bottom-2 w-[3px] rounded-r-full bg-[#0B1628]"
+                    />
+                  )}
+                  <span className="flex items-center gap-2.5 min-w-0">
+                    <span
+                      className={`h-7 w-7 rounded-lg flex items-center justify-center shrink-0 transition ${
+                        active ? 'bg-[#0B1628] text-white' : 'text-[#4B5563]'
+                      }`}
+                    >
+                      <Icon className="h-[18px] w-[18px]" />
+                    </span>
+                    {!collapsed && <span className="truncate">{label}</span>}
+                  </span>
+                  {!collapsed &&
+                    (open ? (
+                      <ChevronDown className="h-4 w-4 text-[#4B5563] shrink-0" />
+                    ) : (
+                      <ChevronRight className="h-4 w-4 text-[#4B5563] shrink-0" />
+                    ))}
+                </button>
+
+                {!collapsed && open && (
+                  <div className="mt-1 ml-[22px] space-y-0.5">
+                    {items.map((item, idx) => {
+                      const subActive = isExact(item.href);
+                      const isLast = idx === items.length - 1;
+                      return (
+                        <div key={item.href} className="relative pl-5">
+                          {/* Vertical trunk line */}
+                          <span
+                            aria-hidden="true"
+                            className={`absolute left-0 top-0 w-[1.5px] bg-[#D4D0C5] ${
+                              isLast ? 'h-1/2' : 'bottom-0'
+                            }`}
+                          />
+                          {/* Curved elbow connector */}
+                          <span
+                            aria-hidden="true"
+                            className="absolute left-0 top-0 h-1/2 w-4 border-l-[1.5px] border-b-[1.5px] border-[#D4D0C5] rounded-bl-lg"
+                          />
+                          <Link
+                            href={item.href}
+                            onClick={() => setMobileOpen(false)}
+                            className={`flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg text-[13.5px] transition ${
+                              subActive
+                                ? 'bg-[#E5EBF2] text-[#0B1628] font-semibold'
+                                : 'text-[#4B5563] font-normal hover:text-[#111827] hover:bg-black/[0.03]'
+                            }`}
+                          >
+                            <span className="truncate">{item.label}</span>
+                            {subActive && (
+                              <span
+                                aria-hidden="true"
+                                className="h-1.5 w-1.5 rounded-full bg-[#0B1628] shrink-0"
+                              />
+                            )}
+                          </Link>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            );
+          };
+
+          const sectionLabel = (text: string) =>
+            !collapsed ? (
+              <p className="px-2.5 mb-2 text-[11px] font-semibold tracking-[0.1em] text-[#4B5563] uppercase">
+                {text}
+              </p>
+            ) : null;
+
+          return (
+            <>
+              {/* BUSINESS */}
+              <div>
+                {sectionLabel('Business')}
+                <div className="space-y-0.5">
+                  {renderLeaf('/dashboard', 'Home', Home)}
+                  {renderLeaf('/analytics', 'Analytics', BarChart3)}
+                  {renderLeaf('/payments', 'Payments & Payouts', CreditCard)}
+                  {renderGroup(
+                    '/sales',
+                    'Sales',
+                    ShoppingBag,
+                    salesOpen,
+                    () => setSalesOpen((o) => !o),
+                    SALES_SUBNAV,
+                  )}
+                  {renderLeaf('/customers', 'Customers', Users)}
+                </div>
+              </div>
+
+              {/* MARKETING */}
+              <div>
+                {sectionLabel('Marketing')}
+                <div className="space-y-0.5">
+                  {renderLeaf('/contacts', 'Contacts', BookUser)}
+                  {renderLeaf('/forms', 'Forms', ClipboardList)}
+                  {renderLeaf('/broadcast', 'Broadcast', Megaphone)}
+                  {renderLeaf('/growth', 'Coupons & Discounts', Tag)}
+                </div>
+              </div>
+
+              {/* MONETIZATION */}
+              <div>
+                {sectionLabel('Monetization')}
+                <div className="space-y-0.5">
+                  {renderGroup(
+                    '/products',
+                    'Products',
+                    Package,
+                    productsOpen,
+                    () => setProductsOpen((o) => !o),
+                    PRODUCT_SUBNAV,
+                  )}
+                  {renderGroup(
+                    '/storefront',
+                    'Storefront',
+                    Store,
+                    storefrontOpen,
+                    () => setStorefrontOpen((o) => !o),
+                    STOREFRONT_SUBNAV,
+                    isSection('/sales-pages'),
+                  )}
+                  {renderLeaf('/community', 'Community', MessagesSquare)}
+                  {renderLeaf('/courses', 'Courses', GraduationCap)}
+                  {renderLeaf('/affiliates', 'Affiliates', Handshake)}
+                  {renderLeaf('/fan-support', 'Fan Support', Heart)}
+                  {renderLeaf('/referrals', 'Refer & Earn', Gift)}
+                  {renderLeaf('/milestones', 'Milestones & Plaques', Trophy)}
+                </div>
+              </div>
+
+              {/* WORKSPACE */}
+              <div>
+                {sectionLabel('Workspace')}
+                <div className="space-y-0.5">
+                  {renderLeaf('/connected-tools', 'Connected Tools', Plug)}
+                  {renderLeaf('/billing', 'Plan & Billing', Crown)}
+                  {renderLeaf('/learning', 'Learn', BookOpen)}
+
+                  {/* Help Popover */}
+                  <div className="relative">
+                    <button
+                      type="button"
+                      onClick={() => setHelpOpen((o) => !o)}
+                      className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-[14px] font-medium transition cursor-pointer ${
+                        helpOpen
+                          ? 'bg-white text-[#0B1628] font-semibold shadow-xs border border-[#E5E2D8]'
+                          : 'text-[#374151] hover:bg-black/[0.04] hover:text-[#111827]'
+                      }`}
+                    >
+                      <HelpCircle className="h-4 w-4 shrink-0 text-[#4B5563]" />
+                      {!collapsed && <span>Help</span>}
+                    </button>
+
+                    {helpOpen && (
+                      <div className="mt-1.5 rounded-2xl bg-white border border-[#E7E4DA] shadow-xl p-1.5 space-y-0.5 z-40">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setHelpOpen(false);
+                            setMobileOpen(false);
+                            setChatOpen(true);
+                          }}
+                          className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-[#16191D] hover:bg-[#FAF9F6] cursor-pointer text-left"
+                        >
+                          <MessageCircle className="h-4 w-4 text-[#001F3F] shrink-0" />
+                          <span>Chat with support</span>
+                        </button>
+                        <a
+                          href="mailto:support@zivanahub.com?subject=ZivanaHub%20Support%20Request"
+                          onClick={() => {
+                            setHelpOpen(false);
+                            notify('Opening email to support@zivanahub.com');
+                          }}
+                          className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-[#16191D] hover:bg-[#FAF9F6] text-left"
+                        >
+                          <Mail className="h-4 w-4 text-[#001F3F] shrink-0" />
+                          <span className="truncate">Email support@zivanahub.com</span>
+                        </a>
+                        <Link
+                          href="/learning"
+                          onClick={() => {
+                            setHelpOpen(false);
+                            setMobileOpen(false);
+                          }}
+                          className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-[#16191D] hover:bg-[#FAF9F6] text-left"
+                        >
+                          <BookOpen className="h-4 w-4 text-[#001F3F] shrink-0" />
+                          <span>Help centre</span>
+                        </Link>
+                      </div>
+                    )}
+                  </div>
+
+                  {renderLeaf('/settings', 'Settings', Settings)}
+                  {renderLeaf('/roadmap', 'Roadmap', Compass, 'Soon')}
+                </div>
+              </div>
+            </>
+          );
+        })()}
       </nav>
 
       {/* Bottom Launchpad & Logout */}
-      <div className="p-3 border-t border-[#E7E4DA]/80 space-y-2">
+      <div className="p-3 border-t border-[#E5E2D8] space-y-2">
         <a
           href="https://play.google.com/store/apps/details?id=com.kingmindtech.zivanahub"
           target="_blank"
           rel="noopener noreferrer"
-          className="flex items-center justify-between px-3 py-2.5 rounded-xl bg-[#0B1628] hover:bg-[#001F3F] text-white transition shadow-2xs"
+          className="flex items-center justify-between px-3 py-2 rounded-xl bg-[#0B1628] hover:bg-[#001F3F] text-white transition"
         >
-          <span className="flex items-center gap-2 text-[13.5px] font-bold">
-            <svg className="h-4 w-4 text-[#5EEAD4] shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <span className="flex items-center gap-2 text-[13px] font-semibold">
+            <svg className="h-3.5 w-3.5 text-[#5EEAD4] shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
               <path d="M3.609 1.814L13.792 12 3.61 22.186a1.99 1.99 0 0 1-.61-1.436V3.25c0-.56.23-1.067.609-1.436zM15.208 13.416l2.633 2.633-11.21 6.382 8.577-9.015zm3.743-2.13c.73.415.73 1.463 0 1.878l-1.91 1.087-2.838-2.838 2.838-2.838 1.91 1.087v1.624zm-12.32-9.717l11.21 6.382-2.633 2.633-8.577-9.015z" />
             </svg>
             {!collapsed && <span>Get Android App</span>}
@@ -857,12 +658,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <Link
           href="/launchpad"
           onClick={() => setMobileOpen(false)}
-          className={`flex items-center justify-between px-3 py-2.5 rounded-xl bg-white border border-[#D1D5DB] shadow-2xs hover:border-[#0B1628]/50 transition ${
-            isExact('/launchpad') ? 'ring-2 ring-[#0B1628]/20 border-[#0B1628]' : ''
+          className={`flex items-center justify-between px-3 py-2.5 rounded-xl bg-white border border-[#E5E2D8] hover:border-[#0B1628]/35 transition ${
+            isExact('/launchpad') ? 'bg-[#E5EBF2] border-[#0B1628]/30' : ''
           }`}
         >
-          <span className="flex items-center gap-2.5 text-[14px] font-bold text-[#111827]">
-            <Sparkles className="h-4.5 w-4.5 text-[#0B1628]" />
+          <span className="flex items-center gap-2.5 text-[13.5px] font-semibold text-[#111827]">
+            <Sparkles className="h-4 w-4 text-[#0B1628]" />
             {!collapsed && <span>Setup Launchpad</span>}
           </span>
           {!collapsed && <ChevronRight className="h-4 w-4 text-[#4B5563]" />}
@@ -870,9 +671,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
         <button
           onClick={handleLogout}
-          className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[14px] font-semibold text-[#374151] hover:text-[#111827] hover:bg-black/[0.05] transition cursor-pointer"
+          className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13.5px] font-medium text-[#4B5563] hover:text-[#111827] hover:bg-black/[0.04] transition cursor-pointer"
         >
-          <LogOut className="h-4.5 w-4.5 shrink-0" />
+          <LogOut className="h-4 w-4 shrink-0" />
           {!collapsed && <span>Log out</span>}
         </button>
       </div>
@@ -1026,6 +827,75 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           {children}
         </main>
       </div>
+
+      {/* Floating Support Chat Widget */}
+      {chatOpen && (
+        <div className="fixed bottom-5 right-5 z-50 w-[340px] max-w-[calc(100vw-2rem)] rounded-2xl bg-white border border-[#E7E4DA] shadow-2xl overflow-hidden flex flex-col">
+          <div className="bg-[#001F3F] text-white px-4 py-3.5 flex items-center justify-between">
+            <div>
+              <p className="text-sm font-bold">ZivanaHub Support</p>
+              <p className="text-[11px] text-white/75">Usually replies in a few minutes</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setChatOpen(false)}
+              className="p-1 rounded-lg hover:bg-white/15 cursor-pointer"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+
+          <div className="p-4 space-y-2.5 max-h-72 overflow-y-auto bg-[#FAF9F6]">
+            {chatMessages.map((m, idx) => (
+              <div
+                key={idx}
+                className={`rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed max-w-[88%] ${
+                  m.from === 'user'
+                    ? 'ml-auto bg-[#001F3F] text-white'
+                    : 'bg-white border border-[#E7E4DA] text-[#1E293B]'
+                }`}
+              >
+                {m.text}
+              </div>
+            ))}
+          </div>
+
+          <div className="px-3 py-2 border-t border-[#F0EDE5] bg-white flex flex-wrap gap-1.5">
+            {['Payout & KYC help', 'Custom domain setup', 'Telegram bot help'].map((q) => (
+              <button
+                key={q}
+                type="button"
+                onClick={() => sendSupportMessage(q)}
+                className="px-2.5 py-1 rounded-full bg-[#EDF2F8] text-[#001F3F] text-[10px] font-semibold hover:bg-[#E1EBF5] cursor-pointer"
+              >
+                {q}
+              </button>
+            ))}
+          </div>
+
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              sendSupportMessage();
+            }}
+            className="p-3 border-t border-[#F0EDE5] bg-white flex items-center gap-2"
+          >
+            <input
+              value={chatInput}
+              onChange={(e) => setChatInput(e.target.value)}
+              placeholder="Write a message..."
+              className="flex-1 h-9 px-3 rounded-xl bg-[#FAF9F6] border border-[#E7E4DA] text-xs focus:outline-none focus:border-[#001F3F]"
+            />
+            <button
+              type="submit"
+              disabled={sendingChat || !chatInput.trim()}
+              className="h-9 w-9 rounded-xl bg-[#001F3F] hover:bg-[#00152B] text-white flex items-center justify-center shrink-0 cursor-pointer disabled:opacity-40"
+            >
+              <Send className="h-3.5 w-3.5" />
+            </button>
+          </form>
+        </div>
+      )}
     </div>
   );
 }
