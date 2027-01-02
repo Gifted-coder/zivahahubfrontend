@@ -833,7 +833,7 @@ export default function PublicStorefrontPage() {
                 {/* Price + Sales Count */}
                 <div className="flex items-baseline gap-3">
                   <span className="text-3xl font-extrabold font-mono text-[#141D38]">
-                    {formatMoney(detailProduct.price, currency)}
+                    {detailProduct.price <= 0 ? 'Free' : formatMoney(detailProduct.price, currency)}
                   </span>
                   {data.creator.showSalesCount !== false && (
                     <span className="text-xs font-semibold text-[#6E768A]">
@@ -874,7 +874,9 @@ export default function PublicStorefrontPage() {
                       style={{ backgroundColor: accentColor }}
                     >
                       <ShoppingBag className="h-4 w-4" />
-                      Add to cart &middot; {formatMoney(detailProduct.price * detailQty, currency)}
+                      {detailProduct.price <= 0
+                        ? 'Get it free'
+                        : `Add to cart · ${formatMoney(detailProduct.price * detailQty, currency)}`}
                     </button>
                   </div>
 
@@ -1111,7 +1113,7 @@ export default function PublicStorefrontPage() {
                           </p>
                         </div>
                         <span className="text-2xl font-extrabold font-mono text-white shrink-0">
-                          {formatMoney(featuredProduct.price, currency)}
+                          {featuredProduct.price <= 0 ? 'Free' : formatMoney(featuredProduct.price, currency)}
                         </span>
                       </div>
 
@@ -1209,7 +1211,7 @@ export default function PublicStorefrontPage() {
                             {product.title}
                           </h3>
                           <span className="text-[16px] font-extrabold font-mono text-[#141D38] shrink-0">
-                            {formatMoney(product.price, currency)}
+                            {product.price <= 0 ? 'Free' : formatMoney(product.price, currency)}
                           </span>
                         </div>
                         <p className="mt-1.5 text-xs text-[#64748B] leading-relaxed line-clamp-2">

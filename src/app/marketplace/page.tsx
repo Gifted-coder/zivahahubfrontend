@@ -245,10 +245,12 @@ export default function MarketplacePage() {
                           {item.title}
                         </h2>
                         <span className="text-[16px] font-extrabold font-mono text-[#001F3F] shrink-0">
-                          {formatMoney(
-                            item.price,
-                            item.displayCurrency || (currency === 'AUTO' ? 'NGN' : currency),
-                          )}
+                          {item.price <= 0
+                            ? 'Free'
+                            : formatMoney(
+                                item.price,
+                                item.displayCurrency || (currency === 'AUTO' ? 'NGN' : currency),
+                              )}
                         </span>
                       </div>
                       <p className="text-xs text-[#64748B] leading-relaxed line-clamp-2">
