@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import {
@@ -102,6 +102,7 @@ function getBreadcrumbs(pathname: string): string[] {
   if (pathname === '/fan-support') return ['Fan Support'];
   if (pathname === '/referrals') return ['Refer & Earn'];
   if (pathname === '/learning') return ['Learn'];
+  if (pathname === '/help') return ['Help Centre'];
   if (pathname === '/milestones') return ['Milestones & Plaques'];
   if (pathname === '/connected-tools') return ['Workspace', 'Connected Tools'];
   if (pathname === '/billing') return ['Workspace', 'Plan & Billing'];
@@ -143,48 +144,98 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
-  const [chatOpen, setChatOpen] = useState(false);
-  const [chatInput, setChatInput] = useState('');
-  const [sendingChat, setSendingChat] = useState(false);
-  const [chatMessages, setChatMessages] = useState<
-    Array<{ from: 'support' | 'user'; text: string }>
-  >([
-    {
-      from: 'support',
-      text: 'Hi! How can ZivanaHub Support help you today? Ask anything about payouts, products, courses, or integrations.',
-    },
-  ]);
+  const [helpPos, setHelpPos] = useState<{ top: number; left: number }>({ top: 420, left: 280 });
+  const helpBtnRef = useRef<HTMLButtonElement | null>(null);
 
-  const sendSupportMessage = async (textOverride?: string) => {
-    const text = (textOverride ?? chatInput).trim();
-    if (!text || sendingChat) return;
-    setChatMessages((prev) => [...prev, { from: 'user', text }]);
-    if (!textOverride) setChatInput('');
-    setSendingChat(true);
+  const [ticketModalOpen, setTicketModalOpen] = useState(false);
+  const [ticketTab, setTicketTab] = useState<'new' | 'history'>('new');
+  const [ticketSubject, setTicketSubject] = useState('');
+  const [ticketCategory, setTicketCategory] = useState('Payouts & KYC');
+  const [ticketBody, setTicketBody] = useState('');
+  const [submittingTicket, setSubmittingTicket] = useState(false);
+  const [myTickets, setMyTickets] = useState<
+    Array<{
+      id: string;
+      reference: string;
+      subject: string;
+      category: string;
+      status: string;
+      createdAt: string;
+      messages: Array<{ id: string; sender: string; senderName: string; body: string; createdAt: string }>;
+    }>
+  >([]);
+  const [activeTicketId, setActiveTicketId] = useState<string | null>(null);
+  const [ticketReplyDraft, setTicketReplyDraft] = useState('');
+  const [sendingReply, setSendingReply] = useState(false);
+
+  const loadMyTickets = async () => {
     try {
-      const res = await apiFetch<{ reply: string }>('/workspace/support-chat', {
-        method: 'POST',
-        body: JSON.stringify({ message: text }),
-      });
-      setChatMessages((prev) => [
-        ...prev,
-        {
-          from: 'support',
-          text:
-            res.reply ||
-            'Got it! Our team at support@zivanahub.com has received your message and will reply shortly.',
-        },
-      ]);
+      const res = await apiFetch<{ items: typeof myTickets }>('/workspace/support-tickets');
+      setMyTickets(res.items || []);
     } catch {
-      setChatMessages((prev) => [
-        ...prev,
+      setMyTickets([]);
+    }
+  };
+
+  const openSupportTickets = (initialTab: 'new' | 'history' = 'new') => {
+    setTicketTab(initialTab);
+    setTicketModalOpen(true);
+    loadMyTickets();
+  };
+
+  const toggleHelpPopover = () => {
+    if (!helpOpen && helpBtnRef.current) {
+      const rect = helpBtnRef.current.getBoundingClientRect();
+      const top = Math.min(window.innerHeight - 170, Math.max(16, rect.top - 40));
+      const left = Math.min(window.innerWidth - 280, rect.right + 12);
+      setHelpPos({ top, left });
+    }
+    setHelpOpen((o) => !o);
+  };
+
+  const handleCreateTicket = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!ticketBody.trim()) return;
+    setSubmittingTicket(true);
+    try {
+      const res = await apiFetch<{ ticket: { id: string; reference: string } }>(
+        '/workspace/support-tickets',
         {
-          from: 'support',
-          text: 'You can also reach us directly anytime at support@zivanahub.com.',
+          method: 'POST',
+          body: JSON.stringify({
+            subject: ticketSubject.trim() || `${ticketCategory} Support Request`,
+            category: ticketCategory,
+            message: ticketBody.trim(),
+          }),
         },
-      ]);
+      );
+      notify(`Support ticket ${res.ticket.reference} sent to ZivanaHub Admin!`);
+      setTicketSubject('');
+      setTicketBody('');
+      await loadMyTickets();
+      setActiveTicketId(res.ticket.id);
+      setTicketTab('history');
+    } catch (err) {
+      notify(err instanceof Error ? err.message : 'Could not open support ticket.');
     } finally {
-      setSendingChat(false);
+      setSubmittingTicket(false);
+    }
+  };
+
+  const handleReplyTicket = async (ticketId: string) => {
+    if (!ticketReplyDraft.trim()) return;
+    setSendingReply(true);
+    try {
+      await apiFetch(`/workspace/support-tickets/${ticketId}/reply`, {
+        method: 'POST',
+        body: JSON.stringify({ message: ticketReplyDraft.trim() }),
+      });
+      setTicketReplyDraft('');
+      await loadMyTickets();
+    } catch {
+      notify('Could not send reply');
+    } finally {
+      setSendingReply(false);
     }
   };
   const [creator, setCreator] = useState<ActiveCreator>({
@@ -214,6 +265,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     '/fan-support',
     '/referrals',
     '/learning',
+    '/help',
     '/milestones',
     '/connected-tools',
     '/billing',
@@ -574,60 +626,20 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   {renderLeaf('/billing', 'Plan & Billing', Crown)}
                   {renderLeaf('/learning', 'Learn', BookOpen)}
 
-                  {/* Help Popover */}
-                  <div className="relative">
-                    <button
-                      type="button"
-                      onClick={() => setHelpOpen((o) => !o)}
-                      className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-[14px] font-medium transition cursor-pointer ${
-                        helpOpen
-                          ? 'bg-white text-[#0B1628] font-semibold shadow-xs border border-[#E5E2D8]'
-                          : 'text-[#374151] hover:bg-black/[0.04] hover:text-[#111827]'
-                      }`}
-                    >
-                      <HelpCircle className="h-4 w-4 shrink-0 text-[#4B5563]" />
-                      {!collapsed && <span>Help</span>}
-                    </button>
-
-                    {helpOpen && (
-                      <div className="mt-1.5 rounded-2xl bg-white border border-[#E7E4DA] shadow-xl p-1.5 space-y-0.5 z-40">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setHelpOpen(false);
-                            setMobileOpen(false);
-                            setChatOpen(true);
-                          }}
-                          className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-[#16191D] hover:bg-[#FAF9F6] cursor-pointer text-left"
-                        >
-                          <MessageCircle className="h-4 w-4 text-[#001F3F] shrink-0" />
-                          <span>Chat with support</span>
-                        </button>
-                        <a
-                          href="mailto:support@zivanahub.com?subject=ZivanaHub%20Support%20Request"
-                          onClick={() => {
-                            setHelpOpen(false);
-                            notify('Opening email to support@zivanahub.com');
-                          }}
-                          className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-[#16191D] hover:bg-[#FAF9F6] text-left"
-                        >
-                          <Mail className="h-4 w-4 text-[#001F3F] shrink-0" />
-                          <span className="truncate">Email support@zivanahub.com</span>
-                        </a>
-                        <Link
-                          href="/learning"
-                          onClick={() => {
-                            setHelpOpen(false);
-                            setMobileOpen(false);
-                          }}
-                          className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-[#16191D] hover:bg-[#FAF9F6] text-left"
-                        >
-                          <BookOpen className="h-4 w-4 text-[#001F3F] shrink-0" />
-                          <span>Help centre</span>
-                        </Link>
-                      </div>
-                    )}
-                  </div>
+                  {/* Help Trigger (Side Popover rendered via fixed portal-like layer) */}
+                  <button
+                    ref={helpBtnRef}
+                    type="button"
+                    onClick={toggleHelpPopover}
+                    className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-[14px] font-medium transition cursor-pointer ${
+                      helpOpen
+                        ? 'bg-white text-[#0B1628] font-semibold shadow-xs border border-[#E5E2D8]'
+                        : 'text-[#374151] hover:bg-black/[0.04] hover:text-[#111827]'
+                    }`}
+                  >
+                    <HelpCircle className="h-4 w-4 shrink-0 text-[#4B5563]" />
+                    {!collapsed && <span>Help</span>}
+                  </button>
 
                   {renderLeaf('/settings', 'Settings', Settings)}
                   {renderLeaf('/roadmap', 'Roadmap', Compass, 'Soon')}
@@ -832,72 +844,258 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </main>
       </div>
 
-      {/* Floating Support Chat Widget */}
-      {chatOpen && (
-        <div className="fixed bottom-5 right-5 z-50 w-[340px] max-w-[calc(100vw-2rem)] rounded-2xl bg-white border border-[#E7E4DA] shadow-2xl overflow-hidden flex flex-col">
-          <div className="bg-[#001F3F] text-white px-4 py-3.5 flex items-center justify-between">
-            <div>
-              <p className="text-sm font-bold">ZivanaHub Support</p>
-              <p className="text-[11px] text-white/75">Usually replies in a few minutes</p>
-            </div>
+      {/* Side-Floating Help Popover */}
+      {helpOpen && (
+        <>
+          <div
+            className="fixed inset-0 z-40"
+            onClick={() => setHelpOpen(false)}
+          />
+          <div
+            style={{ top: helpPos.top, left: helpPos.left }}
+            className="fixed z-50 w-64 rounded-2xl bg-white border border-[#E7E4DA] shadow-2xl p-2 space-y-0.5"
+          >
             <button
               type="button"
-              onClick={() => setChatOpen(false)}
-              className="p-1 rounded-lg hover:bg-white/15 cursor-pointer"
+              onClick={() => {
+                setHelpOpen(false);
+                setMobileOpen(false);
+                openSupportTickets('new');
+              }}
+              className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13px] font-medium text-[#16191D] hover:bg-[#FAF9F6] cursor-pointer text-left"
             >
-              <X className="h-4 w-4" />
+              <MessageCircle className="h-4 w-4 text-[#4B5563] shrink-0" />
+              <span>Chat with support</span>
             </button>
+            <a
+              href="mailto:support@zivanahub.com?subject=ZivanaHub%20Support%20Request"
+              onClick={() => {
+                setHelpOpen(false);
+                notify('Opening email to support@zivanahub.com');
+              }}
+              className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13px] font-medium text-[#16191D] hover:bg-[#FAF9F6] text-left"
+            >
+              <Mail className="h-4 w-4 text-[#4B5563] shrink-0" />
+              <span>Email support@zivanahub.com</span>
+            </a>
+            <Link
+              href="/help"
+              onClick={() => {
+                setHelpOpen(false);
+                setMobileOpen(false);
+              }}
+              className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13px] font-medium text-[#16191D] hover:bg-[#FAF9F6] text-left"
+            >
+              <BookOpen className="h-4 w-4 text-[#4B5563] shrink-0" />
+              <span>Help centre</span>
+            </Link>
           </div>
+        </>
+      )}
 
-          <div className="p-4 space-y-2.5 max-h-72 overflow-y-auto bg-[#FAF9F6]">
-            {chatMessages.map((m, idx) => (
-              <div
-                key={idx}
-                className={`rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed max-w-[88%] ${
-                  m.from === 'user'
-                    ? 'ml-auto bg-[#001F3F] text-white'
-                    : 'bg-white border border-[#E7E4DA] text-[#1E293B]'
+      {/* Support Ticket Modal (Connected to Admin Control Center) */}
+      {ticketModalOpen && (
+        <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="w-full max-w-lg rounded-2xl bg-white border border-[#E7E4DA] shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
+            <div className="bg-[#001F3F] text-white px-5 py-4 flex items-center justify-between">
+              <div>
+                <p className="text-sm font-bold">ZivanaHub Support</p>
+                <p className="text-[11px] text-white/75">
+                  Open a support ticket — our admin team replies directly here &amp; by email.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setTicketModalOpen(false)}
+                className="p-1.5 rounded-lg hover:bg-white/15 cursor-pointer"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="px-5 pt-3 border-b border-[#F0EDE5] flex items-center gap-5">
+              <button
+                type="button"
+                onClick={() => setTicketTab('new')}
+                className={`pb-2.5 text-xs font-bold border-b-2 cursor-pointer ${
+                  ticketTab === 'new'
+                    ? 'border-[#001F3F] text-[#001F3F]'
+                    : 'border-transparent text-[#64686F]'
                 }`}
               >
-                {m.text}
-              </div>
-            ))}
-          </div>
-
-          <div className="px-3 py-2 border-t border-[#F0EDE5] bg-white flex flex-wrap gap-1.5">
-            {['Payout & KYC help', 'Custom domain setup', 'Telegram bot help'].map((q) => (
-              <button
-                key={q}
-                type="button"
-                onClick={() => sendSupportMessage(q)}
-                className="px-2.5 py-1 rounded-full bg-[#EDF2F8] text-[#001F3F] text-[10px] font-semibold hover:bg-[#E1EBF5] cursor-pointer"
-              >
-                {q}
+                New support ticket
               </button>
-            ))}
-          </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setTicketTab('history');
+                  loadMyTickets();
+                }}
+                className={`pb-2.5 text-xs font-bold border-b-2 cursor-pointer flex items-center gap-1.5 ${
+                  ticketTab === 'history'
+                    ? 'border-[#001F3F] text-[#001F3F]'
+                    : 'border-transparent text-[#64686F]'
+                }`}
+              >
+                My tickets
+                {myTickets.length > 0 && (
+                  <span className="px-1.5 py-0.5 rounded-full bg-[#EDF2F8] text-[#001F3F] text-[10px]">
+                    {myTickets.length}
+                  </span>
+                )}
+              </button>
+            </div>
 
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              sendSupportMessage();
-            }}
-            className="p-3 border-t border-[#F0EDE5] bg-white flex items-center gap-2"
-          >
-            <input
-              value={chatInput}
-              onChange={(e) => setChatInput(e.target.value)}
-              placeholder="Write a message..."
-              className="flex-1 h-9 px-3 rounded-xl bg-[#FAF9F6] border border-[#E7E4DA] text-xs focus:outline-none focus:border-[#001F3F]"
-            />
-            <button
-              type="submit"
-              disabled={sendingChat || !chatInput.trim()}
-              className="h-9 w-9 rounded-xl bg-[#001F3F] hover:bg-[#00152B] text-white flex items-center justify-center shrink-0 cursor-pointer disabled:opacity-40"
-            >
-              <Send className="h-3.5 w-3.5" />
-            </button>
-          </form>
+            <div className="p-5 overflow-y-auto flex-1">
+              {ticketTab === 'new' ? (
+                <form onSubmit={handleCreateTicket} className="space-y-3.5">
+                  <div>
+                    <label className="block text-xs font-semibold text-[#16191D] mb-1">
+                      Category
+                    </label>
+                    <select
+                      value={ticketCategory}
+                      onChange={(e) => setTicketCategory(e.target.value)}
+                      className="w-full h-10 px-3 rounded-xl bg-[#FAF9F6] border border-[#E7E4DA] text-xs"
+                    >
+                      <option value="Payouts & KYC">Payouts &amp; KYC</option>
+                      <option value="Products & Courses">Products &amp; Courses</option>
+                      <option value="Storefront & Domain">Storefront &amp; Custom Domain</option>
+                      <option value="Billing & Plan">Billing &amp; Plan</option>
+                      <option value="Technical Issue">Technical Issue / Bug</option>
+                      <option value="Other">Other</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-[#16191D] mb-1">
+                      Subject
+                    </label>
+                    <input
+                      value={ticketSubject}
+                      onChange={(e) => setTicketSubject(e.target.value)}
+                      placeholder="Brief summary of your issue..."
+                      required
+                      className="w-full h-10 px-3.5 rounded-xl bg-[#FAF9F6] border border-[#E7E4DA] text-xs"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-[#16191D] mb-1">
+                      How can we help?
+                    </label>
+                    <textarea
+                      rows={5}
+                      value={ticketBody}
+                      onChange={(e) => setTicketBody(e.target.value)}
+                      placeholder="Share details, order/payout reference, or screenshots info..."
+                      required
+                      className="w-full p-3.5 rounded-xl bg-[#FAF9F6] border border-[#E7E4DA] text-xs resize-none"
+                    />
+                  </div>
+                  <div className="flex justify-end gap-2 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => setTicketModalOpen(false)}
+                      className="px-4 py-2 rounded-xl border border-[#E7E4DA] text-xs font-semibold text-[#4B4F56] cursor-pointer"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={submittingTicket}
+                      className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-[#001F3F] hover:bg-[#00152B] text-white text-xs font-semibold cursor-pointer disabled:opacity-50"
+                    >
+                      <Send className="h-3.5 w-3.5" />
+                      {submittingTicket ? 'Sending...' : 'Submit ticket'}
+                    </button>
+                  </div>
+                </form>
+              ) : myTickets.length === 0 ? (
+                <div className="py-10 text-center space-y-2">
+                  <p className="text-sm font-semibold text-[#16191D]">No support tickets yet</p>
+                  <p className="text-xs text-[#64686F]">
+                    Open a ticket and our admin team will reply right here.
+                  </p>
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {myTickets.map((t) => {
+                    const expanded = activeTicketId === t.id || myTickets.length === 1;
+                    return (
+                      <div
+                        key={t.id}
+                        className="rounded-xl border border-[#E7E4DA] bg-[#FAF9F6] overflow-hidden"
+                      >
+                        <button
+                          type="button"
+                          onClick={() => setActiveTicketId(expanded ? null : t.id)}
+                          className="w-full px-4 py-3 flex items-center justify-between gap-2 text-left cursor-pointer"
+                        >
+                          <div className="min-w-0">
+                            <p className="text-xs font-bold text-[#16191D] truncate">
+                              {t.subject}
+                            </p>
+                            <p className="text-[11px] font-mono text-[#64686F]">
+                              {t.reference} · {t.category}
+                            </p>
+                          </div>
+                          <span
+                            className={`px-2 py-0.5 rounded-full text-[10px] font-bold capitalize shrink-0 ${
+                              t.status === 'resolved'
+                                ? 'bg-[#E7F5EE] text-[#147A52]'
+                                : t.status === 'replied'
+                                ? 'bg-[#EDF2F8] text-[#001F3F]'
+                                : 'bg-[#FEF4E6] text-[#B86A11]'
+                            }`}
+                          >
+                            {t.status}
+                          </span>
+                        </button>
+
+                        {expanded && (
+                          <div className="px-4 pb-4 pt-2 border-t border-[#E7E4DA] space-y-2.5 bg-white">
+                            {t.messages.map((m) => (
+                              <div
+                                key={m.id}
+                                className={`rounded-xl px-3.5 py-2.5 text-xs leading-relaxed ${
+                                  m.sender === 'admin'
+                                    ? 'bg-[#EDF2F8] border border-[#D4DFEC] text-[#0B1628]'
+                                    : 'bg-[#FAF9F6] border border-[#ECE9E0] text-[#334155]'
+                                }`}
+                              >
+                                <p className="text-[10px] font-bold uppercase text-[#64686F] mb-1">
+                                  {m.sender === 'admin' ? 'ZivanaHub Admin' : 'You'}
+                                </p>
+                                <p className="whitespace-pre-wrap">{m.body}</p>
+                              </div>
+                            ))}
+
+                            {t.status !== 'resolved' && (
+                              <div className="flex items-center gap-2 pt-1">
+                                <input
+                                  value={ticketReplyDraft}
+                                  onChange={(e) => setTicketReplyDraft(e.target.value)}
+                                  placeholder="Add a follow-up reply..."
+                                  className="flex-1 h-9 px-3 rounded-lg bg-[#FAF9F6] border border-[#E7E4DA] text-xs"
+                                />
+                                <button
+                                  type="button"
+                                  disabled={sendingReply || !ticketReplyDraft.trim()}
+                                  onClick={() => handleReplyTicket(t.id)}
+                                  className="h-9 px-3.5 rounded-lg bg-[#001F3F] text-white text-xs font-semibold cursor-pointer disabled:opacity-50"
+                                >
+                                  Reply
+                                </button>
+                              </div>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          </div>
         </div>
       )}
     </div>
