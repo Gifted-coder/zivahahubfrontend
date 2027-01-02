@@ -134,79 +134,175 @@ const TOOL_GROUPS: Array<{ title: string; keys: string[] }> = [
 ];
 
 function ToolIconBadge({ toolKey }: { toolKey: string }) {
+  const box =
+    'h-10 w-10 rounded-xl bg-white border border-[#E7E4DA] shadow-2xs flex items-center justify-center shrink-0';
+
   switch (toolKey) {
     case 'whatsapp-cloud':
     case 'whatsapp-unofficial':
       return (
-        <div className="h-9 w-9 rounded-xl bg-[#E7F8EE] border border-[#C6EED8] text-[#16A34A] flex items-center justify-center shrink-0">
-          <MessageCircle className="h-4.5 w-4.5" />
+        <div className={box}>
+          <svg viewBox="0 0 32 32" className="h-6 w-6" aria-hidden="true">
+            <path
+              fill="#25D366"
+              d="M16 3C8.82 3 3 8.82 3 16c0 2.31.61 4.48 1.68 6.36L3 29l6.85-1.64A12.93 12.93 0 0 0 16 29c7.18 0 13-5.82 13-13S23.18 3 16 3Z"
+            />
+            <path
+              fill="#FFF"
+              d="M22.4 19.35c-.35-.18-2.06-1.02-2.38-1.13-.32-.12-.55-.18-.78.18-.23.35-.9 1.13-1.1 1.36-.2.23-.41.26-.76.09-.35-.18-1.48-.55-2.82-1.74-1.04-.93-1.75-2.08-1.95-2.43-.2-.35-.02-.54.15-.71.16-.16.35-.41.52-.61.18-.2.23-.35.35-.58.12-.23.06-.44-.03-.61-.09-.18-.78-1.89-1.07-2.59-.28-.68-.57-.59-.78-.6h-.67c-.23 0-.61.09-.93.44-.32.35-1.22 1.19-1.22 2.9s1.25 3.37 1.42 3.6c.18.23 2.46 3.76 5.96 5.27.83.36 1.48.57 1.99.73.84.27 1.6.23 2.2.14.67-.1 2.06-.84 2.35-1.66.29-.81.29-1.51.2-1.66-.09-.15-.32-.23-.67-.41Z"
+            />
+          </svg>
         </div>
       );
     case 'instagram-dm':
       return (
-        <div className="h-9 w-9 rounded-xl bg-[#FCEEF5] border border-[#F6D0E4] text-[#D62976] flex items-center justify-center shrink-0">
-          <Instagram className="h-4.5 w-4.5" />
+        <div className={box}>
+          <svg viewBox="0 0 32 32" className="h-6 w-6" aria-hidden="true">
+            <defs>
+              <linearGradient id="igGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+                <stop offset="0%" stopColor="#FD5949" />
+                <stop offset="50%" stopColor="#D6249F" />
+                <stop offset="100%" stopColor="#285AEB" />
+              </linearGradient>
+            </defs>
+            <rect x="3" y="3" width="26" height="26" rx="7" fill="url(#igGrad)" />
+            <rect x="8.5" y="8.5" width="15" height="15" rx="4.5" fill="none" stroke="#FFF" strokeWidth="2.2" />
+            <circle cx="16" cy="16" r="3.6" fill="none" stroke="#FFF" strokeWidth="2.2" />
+            <circle cx="21.2" cy="10.8" r="1.2" fill="#FFF" />
+          </svg>
         </div>
       );
     case 'telegram-bot':
       return (
-        <div className="h-9 w-9 rounded-xl bg-[#E6F4FC] border border-[#C4E4F8] text-[#0088CC] flex items-center justify-center shrink-0">
-          <Send className="h-4.5 w-4.5" />
+        <div className={box}>
+          <svg viewBox="0 0 32 32" className="h-6 w-6" aria-hidden="true">
+            <circle cx="16" cy="16" r="13" fill="#26A5E4" />
+            <path
+              fill="#FFF"
+              d="M22.7 10.3 20.1 22c-.2.8-.7 1-1.4.6l-3.9-2.9-1.9 1.8c-.2.2-.4.4-.8.4l.3-4 7.3-6.6c.3-.3-.1-.4-.5-.2l-9 5.7-3.9-1.2c-.8-.3-.8-.8.2-1.2l15.1-5.8c.7-.3 1.3.2 1.1 1.2Z"
+            />
+          </svg>
         </div>
       );
     case 'google-calendar':
       return (
-        <div className="h-9 w-9 rounded-xl bg-[#EBF3FE] border border-[#CFE0FB] text-[#2563EB] flex items-center justify-center shrink-0">
-          <Calendar className="h-4.5 w-4.5" />
+        <div className={box}>
+          <svg viewBox="0 0 32 32" className="h-6 w-6" aria-hidden="true">
+            <rect x="4" y="4" width="24" height="24" rx="4" fill="#FFF" stroke="#4285F4" strokeWidth="2.2" />
+            <path fill="#4285F4" d="M4 8a4 4 0 0 1 4-4h16a4 4 0 0 1 4 4v3H4V8Z" />
+            <path fill="#EA4335" d="M22 22h6v2a4 4 0 0 1-4 4h-2v-6Z" />
+            <path fill="#34A853" d="M4 22h6v6H8a4 4 0 0 1-4-4v-2Z" />
+            <path fill="#FBBC05" d="M10 22h12v6H10v-6Z" />
+            <text x="16" y="20" textAnchor="middle" fontSize="9.5" fontWeight="800" fill="#1A73E8" fontFamily="system-ui, sans-serif">
+              31
+            </text>
+          </svg>
         </div>
       );
     case 'openai':
       return (
-        <div className="h-9 w-9 rounded-xl bg-[#F2F4F7] border border-[#DCE1E8] text-[#111827] flex items-center justify-center shrink-0">
-          <Sparkles className="h-4.5 w-4.5" />
+        <div className={box}>
+          <svg viewBox="0 0 24 24" className="h-5.5 w-5.5" fill="#111827" aria-hidden="true">
+            <path d="M22.28 9.82a5.98 5.98 0 0 0-.52-4.91 6.05 6.05 0 0 0-6.51-2.9A6.07 6.07 0 0 0 4.98 4.18a5.98 5.98 0 0 0-4 2.9 6.05 6.05 0 0 0 .74 7.1 5.98 5.98 0 0 0 .51 4.91 6.05 6.05 0 0 0 6.51 2.9 5.98 5.98 0 0 0 4.5 2.01 6.06 6.06 0 0 0 5.77-4.2 5.99 5.99 0 0 0 4-2.9 6.06 6.06 0 0 0-.73-7.08Zm-9.02 12.61a4.48 4.48 0 0 1-2.88-1.04l.14-.08 4.78-2.76a.8.8 0 0 0 .39-.68v-6.74l2.02 1.17a.07.07 0 0 1 .04.05v5.58a4.5 4.5 0 0 1-4.49 4.5Zm-9.66-4.13a4.47 4.47 0 0 1-.54-3.01l.14.09 4.78 2.76a.77.77 0 0 0 .78 0l5.84-3.37v2.33a.08.08 0 0 1-.03.06L9.74 19.95a4.5 4.5 0 0 1-6.14-1.65ZM2.34 7.9a4.49 4.49 0 0 1 2.37-1.97V11.6a.77.77 0 0 0 .39.68l5.81 3.35-2.02 1.17a.08.08 0 0 1-.07 0l-4.83-2.79A4.5 4.5 0 0 1 2.34 7.9Zm16.6 3.86L13.1 8.36l2.02-1.16a.08.08 0 0 1 .07 0l4.83 2.79a4.49 4.49 0 0 1-.68 8.1v-5.67a.79.79 0 0 0-.4-.66Zm2.01-3.02-.14-.09-4.77-2.78a.78.78 0 0 0-.79 0L9.41 9.23V6.9a.07.07 0 0 1 .03-.06l4.83-2.79a4.5 4.5 0 0 1 6.68 4.66ZM8.31 12.86l-2.02-1.16a.08.08 0 0 1-.04-.06V6.07a4.5 4.5 0 0 1 7.38-3.45l-.14.08-4.78 2.76a.8.8 0 0 0-.39.68l-.01 6.72Zm1.1-2.36 2.6-1.5 2.6 1.5v3l-2.6 1.5-2.6-1.5v-3Z" />
+          </svg>
         </div>
       );
     case 'claude-ai':
       return (
-        <div className="h-9 w-9 rounded-xl bg-[#FDF0E7] border border-[#F7D7C0] text-[#D97736] flex items-center justify-center shrink-0">
-          <Bot className="h-4.5 w-4.5" />
+        <div className="h-10 w-10 rounded-xl bg-[#D97757] flex items-center justify-center shrink-0 shadow-2xs">
+          <svg viewBox="0 0 24 24" className="h-6 w-6" stroke="#FFF" strokeWidth="1.9" strokeLinecap="round" aria-hidden="true">
+            <line x1="12" y1="3.5" x2="12" y2="20.5" />
+            <line x1="3.5" y1="12" x2="20.5" y2="12" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+            <line x1="18" y1="6" x2="6" y2="18" />
+          </svg>
         </div>
       );
     case 'groq':
       return (
-        <div className="h-9 w-9 rounded-xl bg-[#FEECE8] border border-[#FBCFC5] text-[#EA580C] flex items-center justify-center shrink-0">
-          <Zap className="h-4.5 w-4.5" />
+        <div className="h-10 w-10 rounded-xl bg-[#F55036] flex items-center justify-center shrink-0 shadow-2xs">
+          <svg viewBox="0 0 24 24" className="h-5.5 w-5.5" fill="#FFF" aria-hidden="true">
+            <path d="M13 2 4.5 13.5H11L10 22l9.5-12H13l0-8Z" />
+          </svg>
         </div>
       );
     case 'meta-pixel':
       return (
-        <div className="h-9 w-9 rounded-xl bg-[#EBF3FE] border border-[#CFE0FB] text-[#1877F2] flex items-center justify-center shrink-0">
-          <LineChart className="h-4.5 w-4.5" />
+        <div className={box}>
+          <svg viewBox="0 0 32 32" className="h-6 w-6" fill="none" aria-hidden="true">
+            <path
+              d="M7.2 21.5c-2.2 0-3.7-2-3.7-4.8 0-3.9 2.3-7.7 5.3-7.7 2.4 0 4.3 2 6.5 5.4l.7 1.1.7-1.1c2.2-3.4 4.1-5.4 6.5-5.4 3 0 5.3 3.8 5.3 7.7 0 2.8-1.5 4.8-3.7 4.8-2.1 0-3.7-1.6-5.7-4.8l-1.3-2.1-1.3 2.1c-2 3.2-3.6 4.8-5.7 4.8h-3.6Z"
+              stroke="#0081FB"
+              strokeWidth="2.6"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
         </div>
       );
     case 'tiktok-pixel':
       return (
-        <div className="h-9 w-9 rounded-xl bg-[#F3F4F6] border border-[#D8DCE3] text-[#0F172A] flex items-center justify-center shrink-0">
-          <Cpu className="h-4.5 w-4.5" />
+        <div className={box}>
+          <svg viewBox="0 0 32 32" className="h-6 w-6" aria-hidden="true">
+            <path
+              fill="#010101"
+              d="M21.4 10.6a5.4 5.4 0 0 1-3.1-4.9h-3.2v13.8a2.7 2.7 0 1 1-1.9-2.6v-3.3a6 6 0 1 0 5.1 5.9v-7a8.5 8.5 0 0 0 5 1.6v-3.2c-.7 0-1.3-.1-1.9-.3Z"
+            />
+            <path
+              fill="#25F4EE"
+              d="M14.2 13.6a6 6 0 0 0-4.9 5.9 6 6 0 0 0 2.4 4.8 6 6 0 0 1-1.4-3.9 6 6 0 0 1 3.9-5.6v-1.2Z"
+            />
+            <path
+              fill="#FE2C55"
+              d="M22.3 11.4a5.4 5.4 0 0 1-3.1-4.9h-.9v13.8a2.7 2.7 0 0 1-2.7 2.7c-.5 0-1-.1-1.4-.4a2.7 2.7 0 0 0 5-1.4v-7a8.5 8.5 0 0 0 4.1 1.5v-3.2c-.4 0-.7-.6-1-1.1Z"
+            />
+          </svg>
         </div>
       );
     case 'google-tag-manager':
+      return (
+        <div className={box}>
+          <svg viewBox="0 0 32 32" className="h-6 w-6" aria-hidden="true">
+            <path fill="#8AB4F8" d="M16 4 6 14l4.5 4.5L20.5 8.5 16 4Z" />
+            <path fill="#4285F4" d="M16 4 26 14 16 24l-4.5-4.5L17 14l-5.5-5.5L16 4Z" />
+            <path fill="#246FDB" d="M16 28a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z" />
+          </svg>
+        </div>
+      );
     case 'google-analytics':
       return (
-        <div className="h-9 w-9 rounded-xl bg-[#EBF3FE] border border-[#CFE0FB] text-[#2563EB] flex items-center justify-center shrink-0">
-          <Tag className="h-4.5 w-4.5" />
+        <div className={box}>
+          <svg viewBox="0 0 32 32" className="h-6 w-6" aria-hidden="true">
+            <rect x="21" y="5" width="5" height="22" rx="2.5" fill="#F9AB00" />
+            <rect x="13.5" y="12" width="5" height="15" rx="2.5" fill="#E37400" />
+            <circle cx="8.5" cy="24.5" r="2.5" fill="#E37400" />
+          </svg>
         </div>
       );
     case 'snapchat-pixel':
       return (
-        <div className="h-9 w-9 rounded-xl bg-[#FEF9E7] border border-[#F8E7A6] text-[#B45309] flex items-center justify-center shrink-0">
-          <Sparkles className="h-4.5 w-4.5" />
+        <div className="h-10 w-10 rounded-xl bg-[#FFFC00] border border-[#E5E200] flex items-center justify-center shrink-0 shadow-2xs">
+          <svg viewBox="0 0 24 24" className="h-5.5 w-5.5" fill="#FFF" stroke="#111827" strokeWidth="1.5" aria-hidden="true">
+            <path d="M12 3.5c-3 0-5 2.1-5 5.1 0 .9.1 1.7.2 2.2-.3.2-.8.3-1.2.3-.4 0-.7.3-.7.7 0 .5.6.9 1.6 1.2-.2 1.2-1.2 2.5-2.9 3-.5.1-.6.6-.3.9.7.6 1.9.9 2.7 1 .2.5.4 1.1 1 1.1.7 0 1.4-.4 2.6-.4h4c1.2 0 1.9.4 2.6.4.6 0 .8-.6 1-1.1.8-.1 2-.4 2.7-1 .3-.3.2-.8-.3-.9-1.7-.5-2.7-1.8-2.9-3 1-.3 1.6-.7 1.6-1.2 0-.4-.3-.7-.7-.7-.4 0-.9-.1-1.2-.3.1-.5.2-1.3.2-2.2 0-3-2-5.1-5-5.1Z" />
+          </svg>
+        </div>
+      );
+    case 'convertkit':
+      return (
+        <div className="h-10 w-10 rounded-xl bg-[#111827] text-white flex items-center justify-center shrink-0 shadow-2xs font-extrabold text-sm tracking-tight">
+          Kit
+        </div>
+      );
+    case 'mailchimp':
+      return (
+        <div className="h-10 w-10 rounded-xl bg-[#FFE01B] border border-[#E5C912] text-[#111827] flex items-center justify-center shrink-0 shadow-2xs font-extrabold text-xs">
+          MC
         </div>
       );
     default:
       return (
-        <div className="h-9 w-9 rounded-xl bg-[#EDF2F8] border border-[#D4DFEC] text-[#001F3F] flex items-center justify-center shrink-0">
-          <Mail className="h-4.5 w-4.5" />
+        <div className={box}>
+          <Mail className="h-4.5 w-4.5 text-[#001F3F]" />
         </div>
       );
   }
