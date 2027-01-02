@@ -749,8 +749,8 @@ export default function FormsPage() {
   return (
     <div className="space-y-6 w-full max-w-6xl">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-[28px] sm:text-[32px] font-bold tracking-tight text-[#111827] leading-[1.12]">
-          Forms
+        <h1 className="ed-serif text-[28px] sm:text-[32px] font-extrabold tracking-tight text-[#0B1628] leading-[1.12]">
+          Your <span className="ed-dash-accent">Forms.</span>
         </h1>
         {forms.length > 0 && (
           <button

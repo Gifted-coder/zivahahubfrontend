@@ -268,8 +268,8 @@ export default function BroadcastPage() {
     <div className="space-y-6 w-full max-w-6xl">
       {/* Page Title */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-[28px] sm:text-[32px] font-bold tracking-tight text-[#111827] leading-[1.12]">
-          Broadcast
+        <h1 className="ed-serif text-[28px] sm:text-[32px] font-extrabold tracking-tight text-[#0B1628] leading-[1.12]">
+          Audience <span className="ed-dash-accent">Broadcast.</span>
         </h1>
 
         {mode === 'overview' && broadcasts.length > 0 && (

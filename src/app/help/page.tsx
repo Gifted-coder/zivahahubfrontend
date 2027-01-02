@@ -95,7 +95,7 @@ export default function HelpCentrePage() {
       {/* Header */}
       <div className="space-y-3">
         <h1 className="ed-serif text-[28px] sm:text-[32px] font-extrabold tracking-tight text-[#0B1628] leading-[1.12]">
-          Help Centre
+          Help <span className="ed-dash-accent">Centre.</span>
         </h1>
         <p className="text-[13.5px] text-[#475569]">
           Find quick answers or open a support ticket directly with the ZivanaHub admin team.

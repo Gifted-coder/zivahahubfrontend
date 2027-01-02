@@ -699,6 +699,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     pathname.startsWith('/broadcast/') ||
     pathname === '/community' ||
     pathname.startsWith('/community/') ||
+    pathname === '/courses' ||
+    pathname.startsWith('/courses/') ||
+    pathname === '/affiliates' ||
+    pathname.startsWith('/affiliates/') ||
+    pathname === '/connected-tools' ||
+    pathname.startsWith('/connected-tools/') ||
     pathname === '/learning' ||
     pathname.startsWith('/learning/') ||
     pathname === '/referrals' ||

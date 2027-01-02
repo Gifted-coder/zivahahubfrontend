@@ -3,12 +3,16 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import {
+  ArrowRight,
   Check,
   Copy,
-  ExternalLink,
+  Handshake,
+  Link2,
   Plus,
   Search,
+  Store,
   Trash2,
+  UserPlus,
   X,
 } from 'lucide-react';
 import { apiFetch, formatMoney, resolveAssetUrl } from '@/lib/api';
@@ -214,6 +218,9 @@ export default function AffiliatesHubPage() {
   }, [marketplace, searchQ]);
 
   const mySalesLinks = useMemo(() => myLinks.filter((l) => l.salesCount > 0), [myLinks]);
+  const myTotalEarnings = myLinks.reduce((s, l) => s + l.earningsNgn, 0);
+  const myTotalSalesCount = myLinks.reduce((s, l) => s + l.salesCount, 0);
+  const listedProductsCount = myProducts.filter((p) => p.affiliateEnabled).length;
   const totalSalesFromAffiliates = myAffiliates.reduce((s, a) => s + a.salesCount, 0);
   const totalEarnedByAffiliates = myAffiliates.reduce((s, a) => s + a.earningsNgn, 0);
   const makingSalesCount = myAffiliates.filter((a) => a.salesCount > 0).length;
@@ -289,19 +296,30 @@ export default function AffiliatesHubPage() {
   };
 
   return (
-    <div className="space-y-6 w-full max-w-6xl">
+    <div className="space-y-6 w-full max-w-6xl pb-6">
       {/* Header */}
-      <div>
-        <h1 className="ed-serif text-[28px] sm:text-[32px] font-extrabold tracking-tight text-[#0B1628] leading-[1.12]">
-          Affiliates
-        </h1>
-        <p className="text-[13.5px] text-[#475569] mt-1">
-          Promote high-converting ZivanaHub products for commissions, or let affiliates sell your products for you.
-        </p>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="ed-serif text-[28px] sm:text-[32px] font-extrabold tracking-tight text-[#0B1628] leading-[1.12]">
+            Your <span className="ed-dash-accent">Affiliates.</span>
+          </h1>
+          <p className="text-[14.5px] text-[#374151] mt-1">
+            Promote high-converting ZivanaHub products for commissions, or let affiliates sell your products for you.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setInviteOpen(true)}
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#0B1628] hover:bg-[#001F3F] text-white text-[13px] font-semibold cursor-pointer transition"
+        >
+          <UserPlus className="h-4 w-4" />
+          Invite affiliate
+        </button>
       </div>
 
       {/* 6-Tab Underline Navigation */}
-      <div className="border-b border-[#E7E4DA] flex items-center gap-6 overflow-x-auto">
+      <div className="border-b border-[#E5E7EB] flex items-center gap-7 overflow-x-auto">
         {(
           [
             { id: 'overview', label: 'Overview' },
@@ -318,18 +336,17 @@ export default function AffiliatesHubPage() {
               key={tab.id}
               type="button"
               onClick={() => setActiveTab(tab.id)}
-              className={`relative pb-3 text-sm font-semibold whitespace-nowrap transition cursor-pointer flex items-center gap-1.5 ${
-                isActive ? 'text-[#0B1628]' : 'text-[#64686F] hover:text-[#16191D]'
+              className={`relative pb-3 text-[14px] whitespace-nowrap transition cursor-pointer flex items-center gap-1.5 border-b-2 -mb-px ${
+                isActive
+                  ? 'text-[#111827] font-semibold border-[#111827]'
+                  : 'text-[#4B5563] font-medium border-transparent hover:text-[#111827]'
               }`}
             >
               {tab.label}
               {typeof tab.count === 'number' && tab.count > 0 && (
-                <span className="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-[#EDF2F8] text-[#001F3F]">
+                <span className="px-1.5 py-0.5 rounded-full text-[11px] font-bold bg-[#EFF6FF] text-[#0B1628]">
                   {tab.count}
                 </span>
-              )}
-              {isActive && (
-                <span className="absolute left-0 right-0 bottom-0 h-[2.5px] rounded-full bg-[#001F3F]" />
               )}
             </button>
           );
@@ -338,34 +355,158 @@ export default function AffiliatesHubPage() {
 
       {/* ==================== TAB 1: OVERVIEW ==================== */}
       {activeTab === 'overview' && (
-        <div className="space-y-6">
-          <div className="flex items-center justify-between gap-3">
-            <h2 className="text-base font-bold text-[#16191D]">
-              You can pick a product to start promoting
-            </h2>
-            <button
-              type="button"
-              onClick={() => setActiveTab('marketplace')}
-              className="text-xs font-semibold text-[#0D9488] hover:underline cursor-pointer"
-            >
-              See all
-            </button>
-          </div>
-
-          {loading ? (
-            <div className="py-12 text-center text-xs text-[#64686F]">Loading marketplace...</div>
-          ) : marketplace.length === 0 ? (
-            <div className="rounded-2xl bg-white border border-[#E7E4DA] py-14 text-center space-y-2">
-              <p className="text-sm font-semibold text-[#16191D]">No marketplace products yet</p>
-              <p className="text-xs text-[#64686F]">
-                As creators publish products on ZivanaHub, they appear here ready to promote.
+        <div className="space-y-7 pt-1">
+          {/* Live 4-Column Summary Strip */}
+          <div className="rounded-2xl bg-white border border-[#D1D5DB] grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-[#E5E7EB]">
+            <div className="p-5">
+              <p className="text-[11.5px] font-semibold uppercase tracking-wider text-[#4B5563]">
+                My Earnings
+              </p>
+              <p className="text-[22px] font-bold font-mono text-[#0F766E] mt-1">
+                {formatMoney(myTotalEarnings, currency)}
+              </p>
+              <p className="text-[12.5px] text-[#4B5563] mt-0.5">
+                {myTotalSalesCount} referred sale{myTotalSalesCount === 1 ? '' : 's'}
               </p>
             </div>
-          ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-              {marketplace.slice(0, 6).map(renderProductCard)}
+            <div className="p-5">
+              <p className="text-[11.5px] font-semibold uppercase tracking-wider text-[#4B5563]">
+                Active Links
+              </p>
+              <p className="text-[22px] font-bold font-mono text-[#111827] mt-1">
+                {myLinks.length}
+              </p>
+              <p className="text-[12.5px] text-[#4B5563] mt-0.5">Tracking your clicks</p>
             </div>
-          )}
+            <div className="p-5">
+              <p className="text-[11.5px] font-semibold uppercase tracking-wider text-[#4B5563]">
+                Listed Products
+              </p>
+              <p className="text-[22px] font-bold font-mono text-[#111827] mt-1">
+                {listedProductsCount}
+                <span className="text-[13px] font-normal text-[#4B5563]">
+                  {' '}/ {myProducts.length}
+                </span>
+              </p>
+              <p className="text-[12.5px] text-[#4B5563] mt-0.5">Open to promoters</p>
+            </div>
+            <div className="p-5">
+              <p className="text-[11.5px] font-semibold uppercase tracking-wider text-[#4B5563]">
+                My Affiliates
+              </p>
+              <p className="text-[22px] font-bold font-mono text-[#111827] mt-1">
+                {myAffiliates.length}
+              </p>
+              <p className="text-[12.5px] text-[#4B5563] mt-0.5">
+                {totalSalesFromAffiliates} partner sale{totalSalesFromAffiliates === 1 ? '' : 's'}
+              </p>
+            </div>
+          </div>
+
+          {/* 2-Column Action Cards */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div className="rounded-2xl bg-[#0B1628] text-white p-6 flex flex-col justify-between gap-5">
+              <div className="space-y-2.5">
+                <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-white/12 text-[#5EEAD4]">
+                  <Link2 className="h-5 w-5" />
+                </span>
+                <h2 className="text-[18px] font-bold tracking-tight">Promote &amp; earn commission</h2>
+                <p className="text-[13.5px] text-white/80 leading-relaxed">
+                  Pick any creator&apos;s product from the marketplace, grab your unique tracking link, and earn 10%–70% on every sale you refer.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setActiveTab('marketplace')}
+                className="self-start inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white text-[#0B1628] hover:bg-[#F3F4F6] text-[13px] font-semibold cursor-pointer transition"
+              >
+                Browse marketplace
+                <ArrowRight className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="rounded-2xl bg-[#ECFDF5] border border-[#A7F3D0] text-[#111827] p-6 flex flex-col justify-between gap-5">
+              <div className="space-y-2.5">
+                <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#0F766E] text-white">
+                  <Handshake className="h-5 w-5" />
+                </span>
+                <h2 className="text-[18px] font-bold tracking-tight">Let others sell for you</h2>
+                <p className="text-[13.5px] text-[#1F2937] leading-relaxed">
+                  Turn on affiliates for your products or invite trusted buyers and creators directly. You only pay commission after a completed sale.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('products')}
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#0B1628] hover:bg-[#001F3F] text-white text-[13px] font-semibold cursor-pointer transition"
+                >
+                  Configure products
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setInviteOpen(true)}
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white border border-[#6EE7B7] hover:bg-[#D1FAE5] text-[#065F46] text-[13px] font-semibold cursor-pointer transition"
+                >
+                  Invite partner
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* Marketplace Picks */}
+          <div className="space-y-4">
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="text-[17px] font-bold text-[#111827]">
+                You can pick a product to start promoting
+              </h2>
+              <button
+                type="button"
+                onClick={() => setActiveTab('marketplace')}
+                className="text-[13px] font-semibold text-[#0F766E] hover:underline cursor-pointer"
+              >
+                See all
+              </button>
+            </div>
+
+            {loading ? (
+              <div className="py-12 text-center text-[14px] text-[#4B5563]">
+                Loading marketplace...
+              </div>
+            ) : marketplace.length === 0 ? (
+              <div className="rounded-2xl bg-[#F9FAFB] border border-[#D1D5DB] py-12 px-6 text-center space-y-3">
+                <span className="mx-auto h-11 w-11 rounded-2xl bg-white border border-[#E5E7EB] text-[#0B1628] flex items-center justify-center shadow-2xs">
+                  <Store className="h-5 w-5" />
+                </span>
+                <div className="space-y-1">
+                  <p className="text-[15px] font-bold text-[#111827]">Marketplace is warming up</p>
+                  <p className="text-[13.5px] text-[#4B5563] max-w-md mx-auto">
+                    As creators enable affiliates on their products, they appear here ready to promote with 1-click links.
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center justify-center gap-2.5 pt-2">
+                  <Link
+                    href="/products/new"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0B1628] hover:bg-[#001F3F] text-white text-[13px] font-semibold"
+                  >
+                    <Plus className="h-4 w-4" />
+                    Publish a product
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('products')}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white border border-[#CBD5E1] hover:bg-[#F3F4F6] text-[#111827] text-[13px] font-semibold cursor-pointer"
+                  >
+                    List my existing products
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                {marketplace.slice(0, 6).map(renderProductCard)}
+              </div>
+            )}
+          </div>
         </div>
       )}
 

@@ -586,8 +586,8 @@ export default function ReferralsPage() {
     <div className="w-full max-w-6xl space-y-8 pb-6">
       {/* Header Row */}
       <div className="pb-5 border-b border-[#E5E7EB]">
-        <h1 className="text-[28px] sm:text-[32px] font-bold tracking-tight text-[#111827] leading-[1.12]">
-          Refer &amp; Earn
+        <h1 className="ed-serif text-[28px] sm:text-[32px] font-extrabold tracking-tight text-[#0B1628] leading-[1.12]">
+          Refer &amp; <span className="ed-dash-accent">Earn.</span>
         </h1>
         <p className="text-[14.5px] text-[#374151] mt-1">
           Invite other creators to launch on ZivanaHub and earn{' '}

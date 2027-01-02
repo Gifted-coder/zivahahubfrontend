@@ -862,21 +862,16 @@ export default function CoursesStudioPage() {
 
   /* ==================== COURSES HOME / EMPTY STATE ==================== */
   return (
-    <div className="space-y-6 w-full max-w-5xl">
+    <div className="space-y-6 w-full max-w-6xl">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="ed-serif text-[28px] sm:text-[32px] font-extrabold tracking-tight text-[#0B1628] leading-[1.12]">
-            Courses
-          </h1>
-          <p className="text-[13.5px] text-[#475569] mt-1">
-            Build structured video &amp; text courses with progress tracking, quizzes, and certificates.
-          </p>
-        </div>
+        <h1 className="ed-serif text-[28px] sm:text-[32px] font-extrabold tracking-tight text-[#0B1628] leading-[1.12]">
+          Your <span className="ed-dash-accent">Courses.</span>
+        </h1>
         {courses.length > 0 && (
           <button
             type="button"
             onClick={startNewCourse}
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#001F3F] hover:bg-[#00152B] text-white text-xs font-semibold cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#0B1628] hover:bg-[#001F3F] text-white text-[13px] font-semibold cursor-pointer transition"
           >
             <Plus className="h-4 w-4" />
             Create course
@@ -885,27 +880,29 @@ export default function CoursesStudioPage() {
       </div>
 
       {loading ? (
-        <div className="py-16 text-center text-xs text-[#64686F]">Loading courses...</div>
+        <div className="py-16 text-center text-[14px] text-[#4B5563]">Loading courses...</div>
       ) : courses.length === 0 ? (
-        /* Hero Empty State matching Screenshot 1 */
-        <div className="rounded-3xl bg-white border border-[#E7E4DA] p-8 sm:p-12 grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
-          <div className="space-y-5">
-            <div className="space-y-2">
-              <h2 className="text-2xl font-extrabold text-[#16191D]">Teach what you know</h2>
-              <p className="text-sm text-[#64686F] leading-relaxed">
+        /* Hero Empty State matching Courses Reference */
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center pt-4 pb-8">
+          <div className="lg:col-span-5 space-y-6">
+            <div className="space-y-3">
+              <h2 className="text-[26px] sm:text-[28px] font-bold tracking-tight text-[#111827] leading-[1.18]">
+                Teach what you know
+              </h2>
+              <p className="text-[15px] text-[#374151] leading-relaxed">
                 Upload one lesson and start selling today. Sell it on its own or include it in your
                 community.
               </p>
             </div>
-            <ul className="space-y-2.5 text-xs font-medium text-[#374151]">
+            <ul className="space-y-3 text-[14px] font-medium text-[#1F2937]">
               {[
                 'Publish with one lesson, add the rest later',
                 'Video hosting and live classes',
                 'Module & lesson course builder',
                 'Student progress and certificates',
               ].map((item) => (
-                <li key={item} className="flex items-center gap-2.5">
-                  <Check className="h-4 w-4 text-[#0D9488] shrink-0" />
+                <li key={item} className="flex items-center gap-3">
+                  <Check className="h-4 w-4 text-[#0F766E] shrink-0" strokeWidth={2.5} />
                   <span>{item}</span>
                 </li>
               ))}
@@ -913,48 +910,69 @@ export default function CoursesStudioPage() {
             <button
               type="button"
               onClick={startNewCourse}
-              className="px-5 py-2.5 rounded-xl bg-[#001F3F] hover:bg-[#00152B] text-white text-xs font-semibold cursor-pointer"
+              className="px-5 py-2.5 rounded-xl bg-[#0B1628] hover:bg-[#001F3F] text-white text-[14px] font-semibold cursor-pointer transition"
             >
               Create course
             </button>
           </div>
 
-          {/* Visual Course Preview Card */}
-          <div className="rounded-2xl bg-[#F4F1EA] border border-[#E7E4DA] p-6 space-y-4">
-            <div className="aspect-[16/10] rounded-2xl bg-gradient-to-br from-[#001F3F] to-[#0D9488] p-5 flex flex-col justify-between text-white relative">
-              <span className="self-start px-2.5 py-1 rounded-full bg-white/15 text-[10px] font-bold">
-                Module 1 · Lesson 2
-              </span>
-              <div className="mx-auto h-12 w-12 rounded-full bg-white text-[#001F3F] flex items-center justify-center shadow-md">
-                <Play className="h-5 w-5 fill-current ml-0.5" />
-              </div>
-              <div>
-                <p className="text-xs font-bold">Find the good light</p>
-                <p className="text-[10px] text-white/75">2:14 of 6:05</p>
-              </div>
-            </div>
+          {/* Right Sunlit Video Player + Overlapping Lesson Checklist */}
+          <div className="lg:col-span-7">
+            <div className="relative rounded-[28px] bg-[#EFECE6] p-6 sm:p-10 min-h-[380px] sm:min-h-[420px] flex flex-col justify-start">
+              {/* Video Player Frame */}
+              <div className="relative w-full aspect-[16/10] rounded-2xl overflow-hidden shadow-[0_18px_40px_rgba(11,22,40,0.18)] bg-[#0B1628]">
+                <img
+                  src="/images/courses-video-preview.webp"
+                  alt="Creators filming a course lesson in a sunlit studio"
+                  className="absolute inset-0 w-full h-full object-cover object-center"
+                />
+                {/* Soft dark gradient scrim at bottom for crisp video controls */}
+                <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent" />
 
-            <div className="rounded-2xl bg-white border border-[#E7E4DA] p-4 space-y-2.5 text-xs">
-              <div className="flex items-center justify-between">
-                <span className="inline-flex items-center gap-2 font-semibold text-[#16191D]">
-                  <CheckCircle2 className="h-4 w-4 text-[#0D9488]" />
-                  Know your camera
-                </span>
-                <span className="text-[#8C9098]">5 min</span>
+                {/* Centered Play Button */}
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <span className="h-14 w-14 rounded-full bg-white/95 text-[#0B1628] flex items-center justify-center shadow-xl">
+                    <Play className="h-5.5 w-5.5 fill-current ml-0.5" />
+                  </span>
+                </div>
+
+                {/* Bottom Video Overlay */}
+                <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5 space-y-2 text-white">
+                  <p className="text-[13.5px] font-semibold drop-shadow-xs">
+                    Find the good light
+                  </p>
+                  <div className="h-1 w-full rounded-full bg-white/35 overflow-hidden">
+                    <div className="h-full w-[37%] rounded-full bg-white" />
+                  </div>
+                  <p className="text-[11px] font-medium text-white/90 font-mono">2:14 of 6:05</p>
+                </div>
               </div>
-              <div className="flex items-center justify-between">
-                <span className="inline-flex items-center gap-2 font-bold text-[#001F3F]">
-                  <span className="h-4 w-4 rounded-full border-4 border-[#0D9488]" />
-                  Find the good light
-                </span>
-                <span className="text-[#8C9098]">6 min</span>
-              </div>
-              <div className="flex items-center justify-between text-[#64686F]">
-                <span className="inline-flex items-center gap-2">
-                  <Circle className="h-4 w-4 text-[#CBD5E1]" />
-                  Keep it steady
-                </span>
-                <span className="text-[#8C9098]">4 min</span>
+
+              {/* Overlapping Floating Lesson Checklist Card */}
+              <div className="relative sm:absolute sm:bottom-6 sm:right-6 mt-4 sm:mt-0 z-20 w-full sm:w-[255px] rounded-2xl bg-white shadow-[0_18px_42px_rgba(11,22,40,0.15)] border border-black/5 p-4 space-y-3 text-[13px]">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-2.5 font-medium text-[#111827]">
+                    <span className="h-5 w-5 rounded-full bg-[#0F766E] text-white flex items-center justify-center shrink-0">
+                      <Check className="h-3 w-3" strokeWidth={3} />
+                    </span>
+                    <span>Know your camera</span>
+                  </span>
+                  <span className="text-[12px] text-[#4B5563] shrink-0">5 min</span>
+                </div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-2.5 font-semibold text-[#111827]">
+                    <span className="h-5 w-5 rounded-full border-[5px] border-[#0F766E] bg-white shrink-0" />
+                    <span>Find the good light</span>
+                  </span>
+                  <span className="text-[12px] text-[#4B5563] shrink-0">6 min</span>
+                </div>
+                <div className="flex items-center justify-between gap-2 text-[#4B5563]">
+                  <span className="inline-flex items-center gap-2.5 font-medium">
+                    <span className="h-5 w-5 rounded-full border-[1.5px] border-[#CBD5E1] bg-white shrink-0" />
+                    <span>Keep it steady</span>
+                  </span>
+                  <span className="text-[12px] text-[#4B5563] shrink-0">4 min</span>
+                </div>
               </div>
             </div>
           </div>
@@ -971,7 +989,7 @@ export default function CoursesStudioPage() {
             return (
               <div
                 key={c.id}
-                className="rounded-2xl bg-white border border-[#E7E4DA] overflow-hidden flex flex-col justify-between"
+                className="rounded-2xl bg-white border border-[#D1D5DB] hover:border-[#0B1628] overflow-hidden flex flex-col justify-between transition"
               >
                 <div>
                   <div className="aspect-[16/9] bg-[#0B1628] flex items-center justify-center overflow-hidden">
@@ -983,16 +1001,16 @@ export default function CoursesStudioPage() {
                   </div>
                   <div className="p-4 space-y-1">
                     <div className="flex items-center justify-between gap-2">
-                      <h3 className="text-sm font-bold text-[#16191D] truncate">{c.title}</h3>
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#EDF2F8] text-[#001F3F] capitalize">
+                      <h3 className="text-[15px] font-bold text-[#111827] truncate">{c.title}</h3>
+                      <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#EFF6FF] border border-[#BFDBFE] text-[#0B1628] capitalize">
                         {c.status}
                       </span>
                     </div>
-                    <p className="text-xs text-[#64686F]">
+                    <p className="text-[13px] text-[#374151]">
                       {lessonCount} lesson{lessonCount === 1 ? '' : 's'} · {c.salesCount} student
                       {c.salesCount === 1 ? '' : 's'}
                     </p>
-                    <p className="text-xs font-mono font-bold text-[#001F3F] pt-1">
+                    <p className="text-[13.5px] font-mono font-bold text-[#0B1628] pt-1">
                       {c.priceNgn <= 0 ? 'Free' : formatMoney(c.priceNgn, currency)}
                     </p>
                   </div>
@@ -1001,7 +1019,7 @@ export default function CoursesStudioPage() {
                   <button
                     type="button"
                     onClick={() => openCourseEditor(c)}
-                    className="flex-1 h-9 rounded-xl bg-[#001F3F] text-white text-xs font-semibold cursor-pointer"
+                    className="flex-1 h-9 rounded-xl bg-[#0B1628] hover:bg-[#001F3F] text-white text-xs font-semibold cursor-pointer"
                   >
                     Edit course
                   </button>
@@ -1012,7 +1030,7 @@ export default function CoursesStudioPage() {
                         navigator.clipboard?.writeText(shareUrl);
                         notify('Course link copied!');
                       }}
-                      className="h-9 px-3 rounded-xl border border-[#E7E4DA] hover:bg-[#FAF9F6] text-[#16191D] cursor-pointer"
+                      className="h-9 px-3 rounded-xl border border-[#CBD5E1] hover:bg-[#F3F4F6] text-[#111827] cursor-pointer"
                       title="Copy course link"
                     >
                       <Copy className="h-3.5 w-3.5" />
@@ -1021,7 +1039,7 @@ export default function CoursesStudioPage() {
                   <button
                     type="button"
                     onClick={() => handleDeleteCourse(c.id)}
-                    className="h-9 px-2.5 rounded-xl text-[#B91C1C] hover:bg-[#FCE8E6] cursor-pointer"
+                    className="h-9 px-2.5 rounded-xl text-[#B91C1C] hover:bg-[#FEE2E2] cursor-pointer"
                     title="Delete course"
                   >
                     <Trash2 className="h-3.5 w-3.5" />

@@ -345,8 +345,8 @@ export default function LearningResourcesPage() {
       {/* Header + Progress Pill */}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-[28px] sm:text-[32px] font-bold tracking-tight text-[#111827] leading-[1.12]">
-            Learn
+          <h1 className="ed-serif text-[28px] sm:text-[32px] font-extrabold tracking-tight text-[#0B1628] leading-[1.12]">
+            Learn &amp; <span className="ed-dash-accent">Grow.</span>
           </h1>
           <p className="text-[14.5px] text-[#374151] mt-1.5 max-w-xl">
             Step-by-step playbooks and walkthroughs to launch products, grow your list, and scale on ZivanaHub.

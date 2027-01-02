@@ -409,7 +409,7 @@ export default function ContactsPage() {
       <div className="flex items-center justify-between gap-4">
         <div>
           <h1 className="ed-serif text-[28px] sm:text-[32px] font-extrabold tracking-tight text-[#0B1628] leading-[1.12]">
-            Contacts
+            Your <span className="ed-dash-accent">Contacts.</span>
           </h1>
           <p className="text-[13.5px] text-[#475569] mt-1">
             Organize your audience into lists, import CSVs, and send targeted email broadcasts.

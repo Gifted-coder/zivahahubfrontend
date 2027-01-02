@@ -544,19 +544,19 @@ export default function ConnectedToolsPage() {
   );
 
   return (
-    <div className="space-y-6 w-full max-w-5xl">
+    <div className="space-y-6 w-full max-w-6xl pb-6">
       {/* Header */}
       <div>
         <h1 className="ed-serif text-[28px] sm:text-[32px] font-extrabold tracking-tight text-[#0B1628] leading-[1.12]">
-          Integrations
+          Connected <span className="ed-dash-accent">Tools.</span>
         </h1>
-        <p className="text-[13.5px] text-[#475569] mt-1">
+        <p className="text-[14px] text-[#374151] mt-1">
           Connect WhatsApp, Instagram, Telegram, AI models, ad pixels, webhooks, custom domains, and APIs.
         </p>
       </div>
 
       {/* Underline Navigation Tabs */}
-      <div className="border-b border-[#E7E4DA] flex items-center gap-6 overflow-x-auto">
+      <div className="border-b border-[#E5E7EB] flex items-center gap-7 overflow-x-auto">
         {(
           [
             { id: 'tools', label: 'Tools' },
@@ -571,20 +571,19 @@ export default function ConnectedToolsPage() {
               key={tab.id}
               type="button"
               onClick={() => setActiveTab(tab.id)}
-              className={`relative pb-3 text-sm font-semibold whitespace-nowrap transition cursor-pointer flex items-center gap-2 ${
-                isActive ? 'text-[#0B1628]' : 'text-[#64686F] hover:text-[#16191D]'
+              className={`relative pb-3 text-[14px] whitespace-nowrap transition cursor-pointer flex items-center gap-2 border-b-2 -mb-px ${
+                isActive
+                  ? 'text-[#111827] font-semibold border-[#111827]'
+                  : 'text-[#4B5563] font-medium border-transparent hover:text-[#111827]'
               }`}
             >
               {tab.label}
               {typeof tab.count === 'number' && tab.count > 0 && (
-                <span className="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-[#EDF2F8] text-[#001F3F]">
+                <span className="px-1.5 py-0.5 rounded-full text-[11px] font-bold bg-[#EFF6FF] text-[#0B1628]">
                   {tab.count}
                 </span>
               )}
-              {tab.dot && <span className="h-1.5 w-1.5 rounded-full bg-[#0D9488]" />}
-              {isActive && (
-                <span className="absolute left-0 right-0 bottom-0 h-[2.5px] rounded-full bg-[#001F3F]" />
-              )}
+              {tab.dot && <span className="h-1.5 w-1.5 rounded-full bg-[#0F766E]" />}
             </button>
           );
         })}
@@ -592,26 +591,37 @@ export default function ConnectedToolsPage() {
 
       {/* ==================== TAB 1: TOOLS ==================== */}
       {activeTab === 'tools' && (
-        <div className="space-y-7">
+        <div className="space-y-8 pt-1">
           {/* Toolbar */}
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-base font-bold text-[#16191D]">Tools</h2>
+            <div className="flex items-center gap-2.5">
+              <h2 className="text-[17px] font-bold text-[#111827]">Tools</h2>
+              <span className="px-2.5 py-0.5 rounded-full bg-[#F3F4F6] border border-[#E5E7EB] text-[12px] font-semibold text-[#374151]">
+                {filteredGroups.reduce(
+                  (acc, g) => acc + g.items.filter((i) => i.connected).length,
+                  0,
+                )}{' '}
+                connected
+              </span>
+            </div>
             <div className="flex items-center gap-2.5 w-full sm:w-auto">
               <div className="relative flex-1 sm:w-64">
-                <Search className="h-4 w-4 text-[#8C9098] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <Search className="h-4 w-4 text-[#4B5563] absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search tools..."
-                  className="w-full h-9 pl-9 pr-3.5 rounded-xl bg-[#F4F3EE] border border-[#E7E4DA] text-xs text-[#16191D] placeholder:text-[#8C9098] focus:outline-none focus:bg-white focus:border-[#001F3F]"
+                  aria-label="Search tools"
+                  className="w-full h-10 pl-10 pr-3.5 rounded-xl bg-white border border-[#CBD5E1] text-[13.5px] text-[#111827] placeholder:text-[#64748B] focus:outline-none focus:border-[#0B1628] focus:ring-2 focus:ring-[#0B1628]/10"
                 />
               </div>
               <div className="relative">
-                <Filter className="h-3.5 w-3.5 text-[#64686F] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Filter className="h-3.5 w-3.5 text-[#374151] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <select
                   value={statusFilter}
                   onChange={(e) => setStatusFilter(e.target.value as any)}
-                  className="h-9 pl-8 pr-7 rounded-xl bg-white border border-[#E7E4DA] text-xs font-semibold text-[#16191D] cursor-pointer focus:outline-none focus:border-[#001F3F]"
+                  aria-label="Filter tools by status"
+                  className="h-10 pl-8 pr-7 rounded-xl bg-white border border-[#CBD5E1] text-[13px] font-semibold text-[#111827] cursor-pointer focus:outline-none focus:border-[#0B1628]"
                 >
                   <option value="all">Filter: All</option>
                   <option value="connected">Connected</option>
@@ -621,40 +631,51 @@ export default function ConnectedToolsPage() {
             </div>
           </div>
 
-          {/* Grouped Clean List */}
+          {/* Spacious 2-Column Grouped Cards */}
           {filteredGroups.length === 0 ? (
-            <div className="rounded-2xl bg-white border border-[#E7E4DA] p-10 text-center">
-              <p className="text-sm font-semibold text-[#16191D]">No matching tools found</p>
-              <p className="text-xs text-[#64686F] mt-1">
+            <div className="rounded-2xl bg-[#F9FAFB] border border-[#D1D5DB] p-12 text-center">
+              <p className="text-[15px] font-bold text-[#111827]">No matching tools found</p>
+              <p className="text-[13.5px] text-[#4B5563] mt-1">
                 Try clearing your search or switching the filter to All.
               </p>
             </div>
           ) : (
-            <div className="space-y-6">
+            <div className="space-y-7">
               {filteredGroups.map((group) => (
-                <section key={group.title} className="space-y-2">
-                  <h3 className="text-xs font-bold text-[#16191D] tracking-tight">{group.title}</h3>
-                  <div className="rounded-2xl bg-white border border-[#E7E4DA] divide-y divide-[#F0EDE5] overflow-hidden">
+                <section key={group.title} className="space-y-3">
+                  <div className="flex items-center gap-2">
+                    <h3 className="text-[12.5px] font-bold text-[#374151] uppercase tracking-[0.06em]">
+                      {group.title}
+                    </h3>
+                    <span className="text-[11.5px] font-medium text-[#64748B]">
+                      {group.items.length}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
                     {group.items.map((tool) => (
                       <div
                         key={tool.id}
-                        className="px-4 sm:px-5 py-3.5 flex items-center justify-between gap-4 hover:bg-[#FAF9F6] transition"
+                        className={`rounded-2xl bg-white border p-4 sm:p-5 flex items-start justify-between gap-4 transition hover:shadow-[0_8px_24px_rgba(11,22,40,0.06)] ${
+                          tool.connected
+                            ? 'border-[#6EE7B7] bg-[#ECFDF5]/20'
+                            : 'border-[#D1D5DB] hover:border-[#0B1628]'
+                        }`}
                       >
-                        <div className="flex items-center gap-3.5 min-w-0">
+                        <div className="flex items-start gap-3.5 min-w-0">
                           <ToolIconBadge toolKey={tool.key} />
-                          <div className="min-w-0">
+                          <div className="min-w-0 space-y-1">
                             <div className="flex items-center gap-2 flex-wrap">
-                              <span className="text-[13.5px] font-semibold text-[#16191D]">
+                              <span className="text-[14.5px] font-bold text-[#111827]">
                                 {tool.name}
                               </span>
                               {tool.connected && (
-                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#E7F5EE] text-[#147A52] border border-[#CBEAD9]">
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#ECFDF5] text-[#065F46] border border-[#A7F3D0]">
                                   <CheckCircle2 className="h-3 w-3" />
                                   Connected
                                 </span>
                               )}
                             </div>
-                            <p className="text-xs text-[#64686F] truncate sm:whitespace-normal mt-0.5">
+                            <p className="text-[13px] text-[#374151] leading-relaxed">
                               {tool.description}
                             </p>
                           </div>
@@ -663,10 +684,10 @@ export default function ConnectedToolsPage() {
                         <button
                           type="button"
                           onClick={() => setActiveTool(tool)}
-                          className={`px-4 py-1.5 rounded-xl text-xs font-semibold shrink-0 cursor-pointer transition ${
+                          className={`px-3.5 py-2 rounded-xl text-[12.5px] font-semibold shrink-0 cursor-pointer transition ${
                             tool.connected
-                              ? 'bg-[#EDF2F8] text-[#001F3F] border border-[#D4DFEC] hover:bg-[#E1EBF5]'
-                              : 'bg-white text-[#16191D] border border-[#E2DFD5] hover:bg-[#F4F3EE]'
+                              ? 'bg-[#ECFDF5] text-[#065F46] border border-[#A7F3D0] hover:bg-[#D1FAE5]'
+                              : 'bg-[#0B1628] hover:bg-[#001F3F] text-white'
                           }`}
                         >
                           {tool.connected ? 'Manage' : 'Connect'}
@@ -679,12 +700,12 @@ export default function ConnectedToolsPage() {
             </div>
           )}
 
-          {/* Compact Built-In Platform Infrastructure Strip */}
-          <div className="pt-2 space-y-2.5">
-            <h3 className="text-xs font-bold text-[#64686F] uppercase tracking-wider">
+          {/* Built-In Platform Infrastructure Strip */}
+          <div className="pt-2 space-y-3">
+            <h3 className="text-[12.5px] font-bold text-[#374151] uppercase tracking-[0.06em]">
               Built into ZivanaHub (Always On)
             </h3>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
               {[
                 {
                   title: 'Paystack & Cards',
@@ -720,18 +741,24 @@ export default function ConnectedToolsPage() {
                   <Link
                     key={s.title}
                     href={s.href}
-                    className="rounded-xl bg-[#FAF9F6] border border-[#E7E4DA] px-3.5 py-3 flex items-center justify-between gap-2 hover:border-[#001F3F] transition"
+                    className="rounded-2xl bg-[#F9FAFB] border border-[#D1D5DB] px-4 py-3.5 flex items-center justify-between gap-2 hover:border-[#0B1628] hover:bg-white transition"
                   >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <Icon className="h-4 w-4 text-[#001F3F] shrink-0" />
+                    <div className="flex items-center gap-3 min-w-0">
+                      <span className="h-8 w-8 rounded-lg bg-white border border-[#E5E7EB] flex items-center justify-center shrink-0">
+                        <Icon className="h-4 w-4 text-[#0B1628]" />
+                      </span>
                       <div className="min-w-0">
-                        <p className="text-xs font-semibold text-[#16191D] truncate">{s.title}</p>
-                        <p className={`text-[10px] font-bold ${s.ok ? 'text-[#147A52]' : 'text-[#B86A11]'}`}>
+                        <p className="text-[13px] font-bold text-[#111827] truncate">{s.title}</p>
+                        <p
+                          className={`text-[11.5px] font-semibold ${
+                            s.ok ? 'text-[#065F46]' : 'text-[#9A3412]'
+                          }`}
+                        >
                           {s.status}
                         </p>
                       </div>
                     </div>
-                    <ArrowRight className="h-3.5 w-3.5 text-[#8C9098] shrink-0" />
+                    <ArrowRight className="h-4 w-4 text-[#4B5563] shrink-0" />
                   </Link>
                 );
               })}
