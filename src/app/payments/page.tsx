@@ -42,6 +42,11 @@ interface PaymentsData {
     accountMask: string;
     status: string;
     matrix: number[];
+    payoutRequireOtp?: boolean;
+    autoPayoutEnabled?: boolean;
+    autoPayoutFrequency?: string;
+    autoPayoutDay?: number;
+    autoPayoutMinNgn?: number;
   };
   payouts: Array<{
     id: string;
@@ -139,6 +144,9 @@ export default function PaymentsPage() {
   const [filterText, setFilterText] = useState('');
   const [payoutModal, setPayoutModal] = useState(false);
   const [payoutAmount, setPayoutAmount] = useState('25000');
+  const [payoutOtp, setPayoutOtp] = useState('');
+  const [sendingOtp, setSendingOtp] = useState(false);
+  const [otpSent, setOtpSent] = useState(false);
   const [virtualAcc, setVirtualAcc] = useState<{
     hasVirtualAccount: boolean;
     bankName: string | null;
@@ -208,13 +216,18 @@ export default function PaymentsPage() {
     try {
       await apiFetch('/payments/payouts', {
         method: 'POST',
-        body: JSON.stringify({ amountNgn: amount }),
+        body: JSON.stringify({
+          amountNgn: amount,
+          ...(data.bankPayoutsSummary.payoutRequireOtp ? { otpCode: payoutOtp.trim() } : {}),
+        }),
       });
       notify(
         `Payout of ${formatMoney(amount, 'NGN')} queued to ${
           data.bankPayoutsSummary.bankName
         }`,
       );
+      setPayoutOtp('');
+      setOtpSent(false);
       setPayoutModal(false);
       loadPayments();
     } catch (err) {
@@ -765,12 +778,52 @@ export default function PaymentsPage() {
               </label>
               <input
                 type="number"
-                min={1000}
+                min={100}
                 value={payoutAmount}
                 onChange={(e) => setPayoutAmount(e.target.value)}
                 className="w-full h-10 px-3.5 rounded-xl border border-[#E7E4DA] font-mono text-sm focus:outline-none focus:border-[#001F3F]"
               />
             </div>
+            {data.bankPayoutsSummary.payoutRequireOtp && (
+              <div className="rounded-xl bg-[#FAF9F6] border border-[#E7E4DA] p-3.5 space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <label className="text-xs font-semibold text-[#16191D]">
+                    Email verification code
+                  </label>
+                  <button
+                    type="button"
+                    disabled={sendingOtp}
+                    onClick={async () => {
+                      setSendingOtp(true);
+                      try {
+                        const res = await apiFetch<{ message: string }>('/payments/payouts/send-otp', {
+                          method: 'POST',
+                        });
+                        setOtpSent(true);
+                        notify(res.message || 'Verification code sent to your email');
+                      } catch (err) {
+                        notify(err instanceof Error ? err.message : 'Could not send code');
+                      } finally {
+                        setSendingOtp(false);
+                      }
+                    }}
+                    className="text-[11px] font-bold text-[#001F3F] hover:underline cursor-pointer disabled:opacity-50"
+                  >
+                    {sendingOtp ? 'Sending...' : otpSent ? 'Resend code' : 'Send code to email'}
+                  </button>
+                </div>
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  maxLength={6}
+                  placeholder="Enter 6-digit code"
+                  value={payoutOtp}
+                  onChange={(e) => setPayoutOtp(e.target.value.replace(/\D/g, ''))}
+                  required
+                  className="w-full h-10 px-3.5 rounded-xl bg-white border border-[#E7E4DA] font-mono text-sm tracking-[0.25em] focus:outline-none focus:border-[#001F3F]"
+                />
+              </div>
+            )}
             <div className="flex items-center justify-end gap-2 pt-2">
               <button
                 type="button"

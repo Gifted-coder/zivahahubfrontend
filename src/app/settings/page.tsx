@@ -5,6 +5,7 @@ import Link from 'next/link';
 import {
   ArrowRight,
   BadgeCheck,
+  Calendar,
   Check,
   Copy,
   Crown,
@@ -37,6 +38,14 @@ interface SettingsModel {
   kycPhone?: string;
   kycDocumentUrl?: string;
   payoutSchedule: string;
+  autoPayoutEnabled?: boolean;
+  autoPayoutFrequency?: 'weekly' | 'monthly';
+  autoPayoutDay?: number;
+  autoPayoutMinNgn?: number;
+  payoutRequireOtp?: boolean;
+  payoutEmailOnArrival?: boolean;
+  payoutMonthlyStatement?: boolean;
+  customDomain?: string;
   instantFulfilment: boolean;
   emailNotifications: boolean;
   abandonedCartRecovery: boolean;
@@ -196,11 +205,34 @@ export default function SettingsPage() {
     payoutAccountMask: '',
     paystackSubaccountCode: '',
     payoutSchedule: 'Auto (T+1 Business Day)',
+    autoPayoutEnabled: false,
+    autoPayoutFrequency: 'weekly',
+    autoPayoutDay: 5,
+    autoPayoutMinNgn: 5000,
+    payoutRequireOtp: false,
+    payoutEmailOnArrival: true,
+    payoutMonthlyStatement: false,
+    customDomain: '',
     instantFulfilment: true,
     emailNotifications: true,
     abandonedCartRecovery: true,
     passFeeToCustomer: false,
   });
+  const [scheduleModalOpen, setScheduleModalOpen] = useState(false);
+  const [scheduleSaving, setScheduleSaving] = useState(false);
+
+  const patchPayoutPref = async (patch: Partial<SettingsModel>, successMsg?: string) => {
+    setSettings((prev) => ({ ...prev, ...patch }));
+    try {
+      await apiFetch('/workspace/settings', {
+        method: 'PATCH',
+        body: JSON.stringify(patch),
+      });
+      if (successMsg) notify(successMsg);
+    } catch {
+      notify('Could not update payout preference right now');
+    }
+  };
 
   useEffect(() => {
     Promise.all([
@@ -679,6 +711,247 @@ export default function SettingsPage() {
                   }))
                 }
               />
+
+              {/* Automatic withdrawals */}
+              <div className="pt-2 space-y-3">
+                <h3 className="text-base font-bold text-[#16191D]">Automatic withdrawals</h3>
+                <div className="rounded-2xl bg-white border border-[#E7E4DA] px-5 py-4 flex items-center justify-between gap-4">
+                  <div className="flex items-center gap-3.5 min-w-0">
+                    <div className="h-10 w-10 rounded-full bg-[#F2F0EA] text-[#4B4F56] flex items-center justify-center shrink-0">
+                      <Calendar className="h-4.5 w-4.5" />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <p className="text-sm font-semibold text-[#16191D]">
+                          Get paid on a schedule
+                        </p>
+                        {settings.autoPayoutEnabled && (
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#E7F5EE] text-[#147A52] border border-[#CBEAD9]">
+                            Active
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-xs text-[#64686F] mt-0.5">
+                        {settings.autoPayoutEnabled
+                          ? settings.autoPayoutFrequency === 'monthly'
+                            ? `Monthly on day ${settings.autoPayoutDay || 1} · Min ₦${Number(settings.autoPayoutMinNgn || 5000).toLocaleString('en-NG')}`
+                            : `Weekly every ${['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][settings.autoPayoutDay || 5] || 'Friday'} · Min ₦${Number(settings.autoPayoutMinNgn || 5000).toLocaleString('en-NG')}`
+                          : "Choose a day and we'll send your balance to your bank."}
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setScheduleModalOpen(true)}
+                    className="px-4 py-2 rounded-xl bg-white border border-[#E2DFD5] hover:bg-[#FAF9F6] text-xs font-semibold text-[#16191D] shrink-0 cursor-pointer transition"
+                  >
+                    {settings.autoPayoutEnabled ? 'Edit' : 'Set up'}
+                  </button>
+                </div>
+              </div>
+
+              {/* Security and alerts */}
+              <div className="pt-2 space-y-3">
+                <h3 className="text-base font-bold text-[#16191D]">Security and alerts</h3>
+                <div className="rounded-2xl bg-white border border-[#E7E4DA] divide-y divide-[#F0EDE5]">
+                  <div className="px-5 py-4 flex items-center justify-between gap-4">
+                    <div>
+                      <p className="text-sm font-semibold text-[#16191D]">
+                        Ask for a code when I withdraw
+                      </p>
+                      <p className="text-xs text-[#64686F] mt-0.5">
+                        We&apos;ll email it to you each time.
+                      </p>
+                    </div>
+                    <ToggleSwitch
+                      checked={Boolean(settings.payoutRequireOtp)}
+                      onChange={(v) =>
+                        patchPayoutPref(
+                          { payoutRequireOtp: v },
+                          v ? 'Withdrawal email code enabled' : 'Withdrawal email code disabled',
+                        )
+                      }
+                    />
+                  </div>
+
+                  <div className="px-5 py-4 flex items-center justify-between gap-4">
+                    <div>
+                      <p className="text-sm font-semibold text-[#16191D]">
+                        Email me when money arrives
+                      </p>
+                      <p className="text-xs text-[#64686F] mt-0.5">
+                        One email for each withdrawal.
+                      </p>
+                    </div>
+                    <ToggleSwitch
+                      checked={settings.payoutEmailOnArrival !== false}
+                      onChange={(v) =>
+                        patchPayoutPref(
+                          { payoutEmailOnArrival: v },
+                          v ? 'Withdrawal arrival emails enabled' : 'Withdrawal arrival emails paused',
+                        )
+                      }
+                    />
+                  </div>
+
+                  <div className="px-5 py-4 flex items-center justify-between gap-4">
+                    <div>
+                      <p className="text-sm font-semibold text-[#16191D]">
+                        Email me my monthly statement
+                      </p>
+                      <p className="text-xs text-[#64686F] mt-0.5">
+                        On the 1st, for the month before.
+                      </p>
+                    </div>
+                    <ToggleSwitch
+                      checked={Boolean(settings.payoutMonthlyStatement)}
+                      onChange={(v) =>
+                        patchPayoutPref(
+                          { payoutMonthlyStatement: v },
+                          v ? 'Monthly statement emails enabled' : 'Monthly statement emails paused',
+                        )
+                      }
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Automatic Withdrawals Setup Modal */}
+              {scheduleModalOpen && (
+                <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4">
+                  <div className="w-full max-w-md rounded-2xl bg-white border border-[#E7E4DA] shadow-xl p-6 space-y-5">
+                    <div>
+                      <h3 className="text-lg font-bold text-[#16191D]">Automatic withdrawals</h3>
+                      <p className="text-xs text-[#64686F] mt-1">
+                        Automatically send your cleared balance to your connected bank account on your chosen day.
+                      </p>
+                    </div>
+
+                    <div className="flex items-center justify-between gap-3 rounded-xl bg-[#FAF9F6] border border-[#ECE9E0] px-4 py-3">
+                      <div>
+                        <p className="text-xs font-bold text-[#16191D]">Enable scheduled payouts</p>
+                        <p className="text-[11px] text-[#64686F]">Runs automatically when your cleared balance meets the minimum.</p>
+                      </div>
+                      <ToggleSwitch
+                        checked={Boolean(settings.autoPayoutEnabled)}
+                        onChange={(v) => setSettings((prev) => ({ ...prev, autoPayoutEnabled: v }))}
+                      />
+                    </div>
+
+                    <div className="space-y-3">
+                      <div>
+                        <label className="block text-xs font-semibold text-[#16191D] mb-1.5">
+                          Frequency
+                        </label>
+                        <div className="grid grid-cols-2 gap-2">
+                          {(['weekly', 'monthly'] as const).map((freq) => (
+                            <button
+                              key={freq}
+                              type="button"
+                              onClick={() =>
+                                setSettings((prev) => ({
+                                  ...prev,
+                                  autoPayoutFrequency: freq,
+                                  autoPayoutDay: freq === 'weekly' ? 5 : 1,
+                                }))
+                              }
+                              className={`h-10 rounded-xl border text-xs font-semibold capitalize cursor-pointer transition ${
+                                (settings.autoPayoutFrequency || 'weekly') === freq
+                                  ? 'bg-[#001F3F] text-white border-[#001F3F]'
+                                  : 'bg-[#FAF9F6] text-[#4B4F56] border-[#E7E4DA]'
+                              }`}
+                            >
+                              {freq}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-semibold text-[#16191D] mb-1.5">
+                          {(settings.autoPayoutFrequency || 'weekly') === 'weekly' ? 'Day of the week' : 'Day of the month'}
+                        </label>
+                        {(settings.autoPayoutFrequency || 'weekly') === 'weekly' ? (
+                          <select
+                            value={settings.autoPayoutDay || 5}
+                            onChange={(e) =>
+                              setSettings((prev) => ({ ...prev, autoPayoutDay: Number(e.target.value) }))
+                            }
+                            className="w-full h-10 px-3.5 rounded-xl bg-[#FAF9F6] border border-[#E7E4DA] text-xs font-medium text-[#16191D]"
+                          >
+                            <option value={1}>Every Monday</option>
+                            <option value={2}>Every Tuesday</option>
+                            <option value={3}>Every Wednesday</option>
+                            <option value={4}>Every Thursday</option>
+                            <option value={5}>Every Friday</option>
+                          </select>
+                        ) : (
+                          <select
+                            value={settings.autoPayoutDay || 1}
+                            onChange={(e) =>
+                              setSettings((prev) => ({ ...prev, autoPayoutDay: Number(e.target.value) }))
+                            }
+                            className="w-full h-10 px-3.5 rounded-xl bg-[#FAF9F6] border border-[#E7E4DA] text-xs font-medium text-[#16191D]"
+                          >
+                            <option value={1}>1st of every month</option>
+                            <option value={15}>15th of every month</option>
+                            <option value={28}>28th of every month</option>
+                          </select>
+                        )}
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-semibold text-[#16191D] mb-1.5">
+                          Minimum balance to trigger payout (NGN)
+                        </label>
+                        <input
+                          type="number"
+                          min={500}
+                          step={500}
+                          value={settings.autoPayoutMinNgn ?? 5000}
+                          onChange={(e) =>
+                            setSettings((prev) => ({ ...prev, autoPayoutMinNgn: Number(e.target.value) }))
+                          }
+                          className="w-full h-10 px-3.5 rounded-xl bg-[#FAF9F6] border border-[#E7E4DA] text-xs font-mono text-[#16191D]"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-end gap-2 pt-2">
+                      <button
+                        type="button"
+                        onClick={() => setScheduleModalOpen(false)}
+                        className="px-4 py-2 rounded-full text-xs font-semibold text-[#64686F] hover:bg-[#F2F0EA] cursor-pointer"
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        type="button"
+                        disabled={scheduleSaving}
+                        onClick={async () => {
+                          setScheduleSaving(true);
+                          await patchPayoutPref(
+                            {
+                              autoPayoutEnabled: Boolean(settings.autoPayoutEnabled),
+                              autoPayoutFrequency: settings.autoPayoutFrequency || 'weekly',
+                              autoPayoutDay: settings.autoPayoutDay || 5,
+                              autoPayoutMinNgn: settings.autoPayoutMinNgn || 5000,
+                            },
+                            settings.autoPayoutEnabled
+                              ? 'Automatic withdrawal schedule saved!'
+                              : 'Automatic withdrawals turned off',
+                          );
+                          setScheduleSaving(false);
+                          setScheduleModalOpen(false);
+                        }}
+                        className="px-5 py-2 rounded-full bg-[#001F3F] hover:bg-[#00152B] text-white text-xs font-semibold cursor-pointer disabled:opacity-60"
+                      >
+                        {scheduleSaving ? 'Saving...' : 'Save schedule'}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
           )}
 
