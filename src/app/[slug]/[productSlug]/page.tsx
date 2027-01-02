@@ -377,6 +377,10 @@ export default function ProductDetailPage() {
                       );
                     }
 
+                    if (lines.length === 1 && lines[0] === '---') {
+                      return <hr key={bIdx} className="border-[#E7E4DA] my-2" />;
+                    }
+
                     if (lines.length === 1 && (/^#{1,3}\s+/.test(lines[0]) || /^Step\s+\d+[:.-]/i.test(lines[0]) || (lines[0].length < 52 && !lines[0].endsWith('.')))) {
                       return (
                         <h3 key={bIdx} className="text-[16px] font-extrabold text-[#0B1628] pt-2">

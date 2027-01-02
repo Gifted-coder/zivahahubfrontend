@@ -7,15 +7,20 @@ import {
   AlertTriangle,
   ArrowLeft,
   ArrowRight,
+  Bold,
   BookOpen,
   Calendar,
   CheckCircle2,
   Circle,
   FileText,
   Image as ImageIcon,
+  Italic,
   Layers,
   Link2,
+  List,
+  ListOrdered,
   Lock,
+  Minus,
   Package,
   PlayCircle,
   Sparkles,
@@ -25,6 +30,7 @@ import {
   Truck,
   UploadCloud,
   Users,
+  Video,
   X,
 } from 'lucide-react';
 import {
@@ -175,7 +181,36 @@ export default function NewProductPage() {
   const [allowInstallments, setAllowInstallments] = useState(false);
   const [maxInstallments, setMaxInstallments] = useState('3');
   const [installmentInterval, setInstallmentInterval] = useState<'monthly' | 'weekly'>('monthly');
+  const [shortDescription, setShortDescription] = useState('');
+  const fullDescRef = useRef<HTMLTextAreaElement | null>(null);
   const isProPlan = planKey === 'pro' || planKey === 'turbo';
+
+  const insertDescSnippet = (snippet: string) => {
+    const el = fullDescRef.current;
+    if (!el) {
+      setForm((prev) => ({ ...prev, description: `${prev.description}${snippet}` }));
+      return;
+    }
+    const start = el.selectionStart ?? form.description.length;
+    const end = el.selectionEnd ?? form.description.length;
+    const next = form.description.slice(0, start) + snippet + form.description.slice(end);
+    setForm((prev) => ({ ...prev, description: next }));
+    requestAnimationFrame(() => {
+      el.focus();
+      el.setSelectionRange(start + snippet.length, start + snippet.length);
+    });
+  };
+
+  const applyDescriptionOutline = () => {
+    const outline =
+      form.format === 'Physical Goods'
+        ? `## What's Inside the Box\n- Main item with premium finish\n- Care instructions & warranty card\n\n## Specifications & Sizing\n- Material:\n- Dimensions / Weight:\n\n## Delivery & Pickup\n- Ships nationwide within 2–4 business days\n- Local pickup available upon order confirmation`
+        : `## What's Included\n- Step-by-step guide / templates ready to use today\n- Bonus checklists & real-world examples\n- Instant access immediately after checkout\n\n## Who This Is For\n- Creators, entrepreneurs, or beginners who want faster results\n- Anyone tired of guesswork who wants a proven playbook\n\n## How to Use It\nStep 1: Download or open your files right after checkout\nStep 2: Follow the quick-start checklist inside\nStep 3: Apply it to your next project and see results`;
+    setForm((prev) => ({
+      ...prev,
+      description: prev.description.trim() ? `${prev.description.trim()}\n\n${outline}` : outline,
+    }));
+  };
 
   useEffect(() => {
     apiFetch<{ key?: string; planKey?: string }>('/plans/me')
@@ -342,10 +377,11 @@ export default function NewProductPage() {
           priceNgn: isFree ? 0 : priceNum || 10000,
           deliveryType: form.deliveryType,
           featured: form.featured,
-          description: form.description,
+          description: form.description.trim() || shortDescription.trim(),
           status: 'active',
           metadata: {
             listingCurrency,
+            ...(shortDescription.trim() ? { shortDescription: shortDescription.trim() } : {}),
             ...(isFree ? { isFree: true } : {}),
             ...(isProPlan && pwyw && !isFree ? { pwyw: true } : {}),
             ...(isProPlan && preOrder
@@ -1171,19 +1207,131 @@ export default function NewProductPage() {
           </div>
           )}
 
-          <div>
-            <label className="block text-xs font-semibold text-[#16191D] mb-1.5">Description</label>
+          {/* Short Description (300 chars) */}
+          <div className="space-y-1.5">
+            <label className="block text-xs font-semibold text-[#16191D]">
+              Short description <span className="font-normal text-[#8C9098]">(optional)</span>
+            </label>
             <textarea
-              rows={4}
-              value={form.description}
-              onChange={(e) => setForm({ ...form, description: e.target.value })}
-              placeholder={
-                form.format === 'Physical Goods'
-                  ? 'Describe material, sizing, dimensions, what is included in the box, and dispatch timeline...'
-                  : 'Describe what buyers receive immediately after checkout...'
-              }
-              className="w-full p-3.5 rounded-xl bg-[#FAF9F6] border border-[#E7E4DA] text-sm focus:outline-none focus:border-[#001F3F]"
+              rows={3}
+              maxLength={300}
+              value={shortDescription}
+              onChange={(e) => setShortDescription(e.target.value)}
+              placeholder="What will buyers be able to do with it?"
+              className="w-full p-3.5 rounded-xl bg-white border border-[#E7E4DA] text-sm text-[#16191D] placeholder:text-[#9CA3AF] focus:outline-none focus:border-[#001F3F] resize-y"
             />
+            <p className="text-[11px] text-[#64686F]">
+              {Math.max(0, 300 - shortDescription.length)} characters left
+            </p>
+          </div>
+
+          {/* Full Description with Rich Formatting Toolbar + Start with an outline */}
+          <div className="space-y-1.5">
+            <label className="block text-xs font-semibold text-[#16191D]">
+              Full description <span className="font-normal text-[#8C9098]">(optional)</span>
+            </label>
+            <div className="rounded-xl bg-white border border-[#E7E4DA] overflow-hidden focus-within:border-[#001F3F]">
+              <div className="px-3 py-2 border-b border-[#F0EDE5] bg-[#FAF9F6] flex flex-wrap items-center gap-1 text-[#4B4F56]">
+                <select
+                  defaultValue=""
+                  onChange={(e) => {
+                    const v = e.target.value;
+                    if (v === 'h2') insertDescSnippet('\n## Section Heading\n');
+                    else if (v === 'h3') insertDescSnippet('\n### Subheading\n');
+                    else if (v === 'step') insertDescSnippet('\nStep 1: ');
+                    e.target.value = '';
+                  }}
+                  className="h-7 px-2 rounded-lg bg-transparent hover:bg-[#ECE9E0] text-xs font-semibold text-[#16191D] cursor-pointer focus:outline-none"
+                >
+                  <option value="">Text</option>
+                  <option value="h2">Heading (H2)</option>
+                  <option value="h3">Subheading (H3)</option>
+                  <option value="step">Step heading</option>
+                </select>
+                <span className="h-4 w-px bg-[#E2DFD5] mx-1" />
+                <button
+                  type="button"
+                  onClick={() => insertDescSnippet('**bold text**')}
+                  className="p-1.5 rounded-lg hover:bg-[#ECE9E0] cursor-pointer"
+                  title="Bold"
+                >
+                  <Bold className="h-3.5 w-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => insertDescSnippet('*italic text*')}
+                  className="p-1.5 rounded-lg hover:bg-[#ECE9E0] cursor-pointer"
+                  title="Italic"
+                >
+                  <Italic className="h-3.5 w-3.5" />
+                </button>
+                <span className="h-4 w-px bg-[#E2DFD5] mx-1" />
+                <button
+                  type="button"
+                  onClick={() => insertDescSnippet('\n- Bullet point\n- Bullet point')}
+                  className="p-1.5 rounded-lg hover:bg-[#ECE9E0] cursor-pointer"
+                  title="Bullet list"
+                >
+                  <List className="h-3.5 w-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => insertDescSnippet('\n1. First item\n2. Second item')}
+                  className="p-1.5 rounded-lg hover:bg-[#ECE9E0] cursor-pointer"
+                  title="Numbered list"
+                >
+                  <ListOrdered className="h-3.5 w-3.5" />
+                </button>
+                <span className="h-4 w-px bg-[#E2DFD5] mx-1" />
+                <button
+                  type="button"
+                  onClick={() => insertDescSnippet(' https:// ')}
+                  className="p-1.5 rounded-lg hover:bg-[#ECE9E0] cursor-pointer"
+                  title="Insert link"
+                >
+                  <Link2 className="h-3.5 w-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => insertDescSnippet('\n[Image: paste URL]\n')}
+                  className="p-1.5 rounded-lg hover:bg-[#ECE9E0] cursor-pointer"
+                  title="Insert image note"
+                >
+                  <ImageIcon className="h-3.5 w-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => insertDescSnippet('\nWatch preview: https://youtube.com/...\n')}
+                  className="p-1.5 rounded-lg hover:bg-[#ECE9E0] cursor-pointer"
+                  title="Insert video link"
+                >
+                  <Video className="h-3.5 w-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => insertDescSnippet('\n---\n')}
+                  className="p-1.5 rounded-lg hover:bg-[#ECE9E0] cursor-pointer"
+                  title="Horizontal divider"
+                >
+                  <Minus className="h-3.5 w-3.5" />
+                </button>
+              </div>
+              <textarea
+                ref={fullDescRef}
+                rows={7}
+                value={form.description}
+                onChange={(e) => setForm({ ...form, description: e.target.value })}
+                placeholder="Tell buyers what's inside, who it's for and how it helps. You can paste from Google Docs or Notion."
+                className="w-full p-4 bg-white text-sm text-[#16191D] placeholder:text-[#9CA3AF] focus:outline-none resize-y leading-relaxed"
+              />
+            </div>
+            <button
+              type="button"
+              onClick={applyDescriptionOutline}
+              className="text-xs font-semibold text-[#0D9488] hover:underline cursor-pointer pt-0.5"
+            >
+              Start with an outline
+            </button>
           </div>
 
           <label className="flex items-center gap-2.5 text-xs font-medium text-[#16191D] cursor-pointer">
