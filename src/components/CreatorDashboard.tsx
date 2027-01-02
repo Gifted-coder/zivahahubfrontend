@@ -525,7 +525,7 @@ export function CreatorDashboard() {
             </h2>
             <p className="text-xs sm:text-[13.5px] text-slate-300 leading-relaxed">
               Upload your digital file once, accept Paystack cards, transfers, and USSD across NGN,
-              USD, GHS &amp; KES, and deliver protected downloads automatically.
+              USD, GBP, GHS, KES, ZAR &amp; EUR, and deliver protected downloads automatically.
             </p>
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <Link

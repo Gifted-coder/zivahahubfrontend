@@ -1269,7 +1269,7 @@ export default function PublicStorefrontPage() {
               </p>
               <p>
                 Buy once, download or access straight away. Payments are encrypted and processed
-                across NGN, USD, GHS &amp; KES with instant automated delivery to your email.
+                across NGN, USD, GBP, GHS, KES, ZAR &amp; EUR with instant automated delivery to your email.
               </p>
 
               <div className="pt-2 flex flex-wrap items-center gap-4">

@@ -1,10 +1,13 @@
-export type CurrencyCode = 'NGN' | 'USD' | 'GHS' | 'KES';
+export type CurrencyCode = 'NGN' | 'USD' | 'GBP' | 'GHS' | 'KES' | 'ZAR' | 'EUR';
 
 export const CURRENCIES: Record<CurrencyCode, { symbol: string; flag: string; label: string }> = {
   NGN: { symbol: '₦', flag: '🇳🇬', label: 'NGN' },
   USD: { symbol: '$', flag: '🇺🇸', label: 'USD' },
+  GBP: { symbol: '£', flag: '🇬🇧', label: 'GBP' },
   GHS: { symbol: '₵', flag: '🇬🇭', label: 'GHS' },
   KES: { symbol: 'KSh ', flag: '🇰🇪', label: 'KES' },
+  ZAR: { symbol: 'R', flag: '🇿🇦', label: 'ZAR' },
+  EUR: { symbol: '€', flag: '🇪🇺', label: 'EUR' },
 };
 
 export const API_BASE =

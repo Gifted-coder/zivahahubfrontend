@@ -303,7 +303,7 @@ export default async function CreatorOpenGraphImage({
               <span style={{ fontSize: '14px', color: '#64748B', fontWeight: 700 }}>
                 INSTANT CHECKOUT
               </span>
-              <span style={{ fontSize: '22px', fontWeight: 700 }}>NGN · USD · GHS · KES</span>
+              <span style={{ fontSize: '22px', fontWeight: 700 }}>NGN · USD · GBP · GHS · KES · ZAR · EUR</span>
             </div>
           </div>
 

@@ -34,7 +34,7 @@ export async function generateMetadata({
     description: bio,
     openGraph: {
       title: `${studioName} — Official Storefront on ZivanaHub`,
-      description: `${bio} Instant digital delivery in NGN, USD, GHS & KES.`,
+      description: `${bio} Instant digital delivery in NGN, USD, GBP, GHS, KES, ZAR & EUR.`,
       url: `/${slug}`,
     },
     twitter: {

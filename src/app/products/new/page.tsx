@@ -47,8 +47,11 @@ import { useApp } from '@/components/AppContext';
 const NGN_PER_UNIT: Record<CurrencyCode, number> = {
   NGN: 1,
   USD: 1550,
+  GBP: 1980,
   GHS: 105,
   KES: 12,
+  ZAR: 85,
+  EUR: 1680,
 };
 
 const PRODUCT_TYPE_CARDS = [
