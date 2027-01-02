@@ -39,6 +39,7 @@ interface VerifiedReceipt {
 function VerifyContent() {
   const searchParams = useSearchParams();
   const reference = searchParams.get('reference') || searchParams.get('trxref') || '';
+  const checkoutId = searchParams.get('checkout_id') || '';
 
   const [loading, setLoading] = useState(true);
   const [receipt, setReceipt] = useState<VerifiedReceipt | null>(null);
@@ -51,18 +52,19 @@ function VerifyContent() {
       return;
     }
 
-    apiFetch<VerifiedReceipt>(`/storefront/verify/${encodeURIComponent(reference)}`)
+    const qs = checkoutId ? `?checkout_id=${encodeURIComponent(checkoutId)}` : '';
+    apiFetch<VerifiedReceipt>(`/storefront/verify/${encodeURIComponent(reference)}${qs}`)
       .then((res) => setReceipt(res))
       .catch((err: any) => setError(err?.message || 'Could not verify this payment reference.'))
       .finally(() => setLoading(false));
-  }, [reference]);
+  }, [reference, checkoutId]);
 
   if (loading) {
     return (
       <div className="min-h-screen bg-[#F7F6F2] flex flex-col items-center justify-center p-6 text-center gap-3">
         <Loader2 className="h-8 w-8 text-[#001F3F] animate-spin" />
         <p className="text-sm font-semibold text-[#001F3F]">
-          Verifying your Paystack payment &amp; unlocking instant access...
+          Verifying your payment &amp; unlocking instant access...
         </p>
       </div>
     );
