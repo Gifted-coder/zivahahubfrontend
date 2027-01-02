@@ -84,6 +84,10 @@ export default function ProductDetailPage() {
   const [buyerPhone, setBuyerPhone] = useState('');
   const [shippingAddress, setShippingAddress] = useState('');
   const [selectedInstallments, setSelectedInstallments] = useState<number>(1);
+  const [questionText, setQuestionText] = useState('');
+  const [questionEmail, setQuestionEmail] = useState('');
+  const [askingQ, setAskingQ] = useState(false);
+  const [questionSentMsg, setQuestionSentMsg] = useState<string | null>(null);
   const [customAmount, setCustomAmount] = useState('');
   const [buying, setBuying] = useState(false);
   const [accessUrl, setAccessUrl] = useState<string | null>(null);
@@ -173,6 +177,31 @@ export default function ProductDetailPage() {
       alert(err?.message || 'Checkout failed. Please try again.');
     } finally {
       setBuying(false);
+    }
+  };
+
+  const handleAskQuestion = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!questionText.trim() || questionText.trim().length < 4) return;
+    setAskingQ(true);
+    setQuestionSentMsg(null);
+    try {
+      const res = await apiFetch<{ message?: string }>(
+        `/storefront/${encodeURIComponent(handle)}/products/${encodeURIComponent(productSlug)}/question`,
+        {
+          method: 'POST',
+          body: JSON.stringify({
+            question: questionText.trim(),
+            buyerEmail: questionEmail.trim() || undefined,
+          }),
+        },
+      );
+      setQuestionText('');
+      setQuestionSentMsg(res.message || 'Question sent to creator!');
+    } catch (err: any) {
+      setQuestionSentMsg(err?.message || 'Could not send question.');
+    } finally {
+      setAskingQ(false);
     }
   };
 
@@ -326,9 +355,91 @@ export default function ProductDetailPage() {
                 <span>{product.salesCount} sold</span>
               </div>
 
-              <p className="text-[15px] text-[#334155] leading-relaxed whitespace-pre-line">
-                {product.description}
-              </p>
+              {/* Rich long-form product description (headings, bold, bullet points) */}
+              <div className="space-y-3 text-[15px] text-[#334155] leading-relaxed pt-1">
+                {(product.description || '')
+                  .split(/\n{2,}/)
+                  .map((block, bIdx) => {
+                    const lines = block
+                      .split('\n')
+                      .map((l) => l.trim())
+                      .filter(Boolean);
+                    if (lines.length === 0) return null;
+
+                    const isBulletBlock = lines.every((l) => /^([-•*]|\d+\.)\s+/.test(l));
+                    if (isBulletBlock) {
+                      return (
+                        <ul key={bIdx} className="list-disc pl-5 space-y-1.5 text-[14.5px] text-[#334155]">
+                          {lines.map((l, lIdx) => (
+                            <li key={lIdx}>{l.replace(/^([-•*]|\d+\.)\s+/, '')}</li>
+                          ))}
+                        </ul>
+                      );
+                    }
+
+                    if (lines.length === 1 && (/^#{1,3}\s+/.test(lines[0]) || /^Step\s+\d+[:.-]/i.test(lines[0]) || (lines[0].length < 52 && !lines[0].endsWith('.')))) {
+                      return (
+                        <h3 key={bIdx} className="text-[16px] font-extrabold text-[#0B1628] pt-2">
+                          {lines[0].replace(/^#{1,3}\s+/, '')}
+                        </h3>
+                      );
+                    }
+
+                    return (
+                      <p key={bIdx} className="whitespace-pre-line">
+                        {block}
+                      </p>
+                    );
+                  })}
+              </div>
+
+              {/* Questions about this product? + Lost download link */}
+              <div className="rounded-2xl bg-[#FAF9F6] border border-[#E7E4DA] p-5 space-y-3 mt-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-xs font-extrabold text-[#0B1628]">
+                    Questions about this product?
+                  </p>
+                  <Link
+                    href="/library"
+                    className="text-xs font-bold text-[#0D9488] hover:underline"
+                  >
+                    Lost your download link?
+                  </Link>
+                </div>
+                <form onSubmit={handleAskQuestion} className="space-y-2.5">
+                  <div className="flex flex-col sm:flex-row gap-2">
+                    <input
+                      type="text"
+                      required
+                      minLength={4}
+                      value={questionText}
+                      onChange={(e) => setQuestionText(e.target.value)}
+                      placeholder="Ask about format, file size, access, or refund policy..."
+                      className="flex-1 h-10 px-3.5 rounded-xl bg-white border border-[#DFDCD1] text-xs text-[#0B1628] placeholder:text-[#64748B] focus:outline-none focus:border-[#0B1628]"
+                    />
+                    <button
+                      type="submit"
+                      disabled={askingQ || questionText.trim().length < 4}
+                      className="h-10 px-4 rounded-xl bg-[#0B1628] hover:bg-[#162642] text-white text-xs font-bold cursor-pointer disabled:opacity-50 shrink-0"
+                    >
+                      {askingQ ? 'Sending...' : 'Ask'}
+                    </button>
+                  </div>
+                  <input
+                    type="email"
+                    value={questionEmail}
+                    onChange={(e) => setQuestionEmail(e.target.value)}
+                    placeholder="Your email so the creator can reply (optional)"
+                    className="w-full h-9 px-3.5 rounded-xl bg-white border border-[#DFDCD1] text-xs text-[#0B1628] placeholder:text-[#64748B] focus:outline-none focus:border-[#0B1628]"
+                  />
+                </form>
+                {questionSentMsg && (
+                  <p className="text-xs font-bold text-[#0F766E]">{questionSentMsg}</p>
+                )}
+                <p className="text-[11px] text-[#64748B]">
+                  Instant email delivery &middot; Link recovery available anytime in My Purchases.
+                </p>
+              </div>
             </div>
 
             <div className="rounded-2xl bg-white border border-[#E7E4DA] p-5 flex items-center gap-3.5">

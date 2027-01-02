@@ -15,6 +15,7 @@ import {
   X,
 } from 'lucide-react';
 import { apiFetch, setAuthToken } from '@/lib/api';
+import { getWebDeviceInfo } from '@/lib/device';
 import { useApp } from '@/components/AppContext';
 
 const DEFAULT_GOOGLE_CLIENT_ID =
@@ -128,7 +129,7 @@ export function GoogleAuthButton({ label = 'continue_with' }: { label?: 'signin_
         };
       }>('/auth/google', {
         method: 'POST',
-        body: JSON.stringify({ idToken, ...extra }),
+        body: JSON.stringify({ idToken, device: getWebDeviceInfo(), ...extra }),
       });
 
       if (res.requires2fa) {

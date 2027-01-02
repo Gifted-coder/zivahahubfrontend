@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, ArrowRight, Eye, EyeOff, Lock, ShieldCheck } from 'lucide-react';
 import { apiFetch, setAuthToken } from '@/lib/api';
+import { getWebDeviceInfo } from '@/lib/device';
 import { useApp } from '@/components/AppContext';
 import { GoogleAuthButton } from '@/components/GoogleAuthButton';
 
@@ -28,6 +29,7 @@ export default function LoginPage() {
           email,
           password,
           ...(needs2fa ? { totpCode } : {}),
+          device: getWebDeviceInfo(),
         }),
       });
       if (res.requires2fa) {
